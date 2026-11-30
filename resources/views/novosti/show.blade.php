@@ -2,7 +2,7 @@
     'title' => $n['title'],
     'description' => $n['excerpt'],
     'active' => 'novosti',
-    'ads' => true,
+    'ads' => false, // novosti = opis mogućnosti aplikacije, ne sadržaj za oglase (AdSense)
     'oglasMjesto' => 'novosti',
     'ogType' => 'article',
     'jsonLd' => [

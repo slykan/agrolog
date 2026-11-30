@@ -41,7 +41,7 @@
 
     <section>
         <h2 class="{{ $n }}">4. Oglasni kolačići (samo uz vašu privolu)</h2>
-        <p>Na javnim stranicama s vodičima, alatima i novostima mogu se prikazivati Googleovi oglasi (Google AdSense). Googleova skripta učitava se <strong>samo ako kliknete Prihvaćam</strong>. Tada Google i njegovi partneri mogu koristiti kolačiće za prikaz i mjerenje oglasa. Ako kliknete Odbijam, skripta se ne učitava. Googleovih oglasa nema unutar aplikacije nakon prijave.</p>
+        <p>Na javnim stranicama s vodičima i alatima mogu se prikazivati Googleovi oglasi (Google AdSense). Googleova skripta učitava se <strong>samo ako kliknete Prihvaćam</strong>. Tada Google i njegovi partneri mogu koristiti kolačiće za prikaz i mjerenje oglasa. Ako kliknete Odbijam, skripta se ne učitava. Googleovih oglasa nema unutar aplikacije nakon prijave.</p>
         <p class="mt-3">Više o tome kako Google koristi podatke: <a href="https://policies.google.com/technologies/partner-sites?hl=hr" target="_blank" rel="noopener" class="text-green-700 hover:underline">policies.google.com</a>.</p>
     </section>
 
