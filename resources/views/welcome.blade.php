@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AgroLog – Digitalni dnevnik gnojidbe i prskanja</title>
-    <meta name="description" content="AgroLog je jednostavna web aplikacija za vođenje evidencije gnojidbe i prskanja po ARKOD parcelama. Digitalizirajte svoje agro zapise i ispišite ih u standardnom obliku.">
+    <title>Evidencija prskanja i gnojidbe – besplatna aplikacija | AgroLog</title>
+    <meta name="description" content="Besplatna evidencija prskanja i gnojidbe po ARKOD parcelama: sredstva iz registra FIS-a, kg dušika po ha, ispis PDF-a i izvoz u format Ministarstva za 2027.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ route('home') }}">
     <meta name="google-adsense-account" content="ca-pub-3054841074530422">
@@ -13,13 +13,33 @@
     {{-- Open Graph --}}
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ route('home') }}">
-    <meta property="og:title" content="AgroLog – Digitalni dnevnik gnojidbe i prskanja">
-    <meta property="og:description" content="Vodite evidenciju gnojidbe i prskanja po ARKOD parcelama. Digitalizirajte svoje agro zapise i ispišite ih u standardnom obliku.">
+    <meta property="og:title" content="Evidencija prskanja i gnojidbe – besplatna aplikacija | AgroLog">
+    <meta property="og:description" content="Besplatna evidencija prskanja i gnojidbe po ARKOD parcelama: sredstva iz registra FIS-a, kg dušika po ha, ispis PDF-a i izvoz u format Ministarstva za 2027.">
     <meta property="og:image" content="{{ asset('images/naslovna/hero-polje.jpg') }}">
     <meta property="og:locale" content="hr_HR">
     <link rel="preload" as="image" href="{{ asset('images/naslovna/hero-polje.jpg') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
+    @php
+        $pitanja = [
+            ['Tko mora voditi evidenciju prskanja?', 'Svaki profesionalni korisnik sredstava za zaštitu bilja, odnosno poljoprivrednik koji prska svoje ili tuđe površine, mora voditi evidenciju o svakoj primjeni (Uredba (EZ) 1107/2009, čl. 67.). Od 1. siječnja 2026. evidencija se vodi elektronički i u strojno čitljivom obliku, uz prijelazno razdoblje do 1. siječnja 2027.'],
+            ['Tko mora voditi evidenciju gnojidbe?', 'Gospodarstva na ranjivim područjima moraju je voditi prema Akcijskom programu zaštite voda od onečišćenja nitratima (NN 95/25). I izvan ranjivih područja evidencija gnojidbe traži se kod kontrola potpora i u certificiranoj proizvodnji.'],
+            ['Što se upisuje u evidenciju prskanja?', 'Za svaku primjenu: puni naziv sredstva i registracijski broj, datum primjene, dozu, parcelu i površinu te kulturu. Od 2027. Ministarstvov format traži i EPPO kod kulture i fenofazu (BBCH).'],
+            ['Što se upisuje u evidenciju gnojidbe?', 'Gospodarstvo i MIBPG, ARKOD parcelu ili katastarsku česticu, površinu i kulturu, a za svako gnojivo datum, vrstu (formulaciju ili vrstu stajskog gnoja) te količinu po hektaru i ukupno.'],
+            ['Koliko dugo se evidencija čuva?', 'Uredba 1107/2009 traži najmanje tri godine, a savjetodavna služba preporučuje pet. U AgroLogu evidencija ostaje spremljena i kad na parceli zamijenite kulturu.'],
+            ['Je li AgroLog besplatan?', 'Da. Registracija, evidencija prskanja i gnojidbe, ispis PDF-a i izvoz u Excel su besplatni. AgroLog radi u pregledniku na mobitelu, tabletu i računalu.'],
+        ];
+        $jsonLd = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                ['@type' => 'SoftwareApplication', 'name' => 'AgroLog', 'url' => route('home'), 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Android',
+                 'inLanguage' => 'hr', 'description' => 'Besplatna aplikacija za evidenciju prskanja i gnojidbe po ARKOD parcelama.',
+                 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']],
+                ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($p) => ['@type' => 'Question', 'name' => $p[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $p[1]]], $pitanja)],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased text-gray-800 bg-white">
@@ -31,8 +51,8 @@
     @php
         $slajdovi = [
             ['slika' => 'hero-polje.jpg', 'pozicija' => 'object-[30%_center]', 'alt' => 'Poljoprivrednik na polju drži tablet s AgroLog evidencijom gnojidbe',
-             'nadnaslov' => 'Digitalni alati za poljoprivrednike', 'naslov' => 'Službeni obrazac', 'istaknuto' => 'jednim klikom.',
-             'opis' => 'Vodite evidenciju gnojidbe i prskanja po ARKOD parcelama i ispišite PDF u skladu s AGRONET zahtjevima — brzo, jednostavno i bez gubitka podataka.'],
+             'nadnaslov' => 'Evidencija prskanja i gnojidbe', 'naslov' => 'Službeni obrazac', 'istaknuto' => 'jednim klikom.',
+             'opis' => 'Besplatna aplikacija za evidenciju prskanja i gnojidbe po ARKOD parcelama. Ispišite PDF u skladu s AGRONET zahtjevima ili izvezite u format Ministarstva — brzo i bez gubitka podataka.'],
             ['slika' => 'hero-karta.jpg', 'pozicija' => 'object-[80%_center]', 'alt' => 'AgroLog na laptopu i mobitelu: karta ARKOD parcela s prognozom za prskanje i pregled gospodarstva',
              'nadnaslov' => 'Karta i prognoza', 'naslov' => 'Sve parcele', 'istaknuto' => 'na jednoj karti.',
              'opis' => 'Upišite ARKOD broj i parcela se pojavi na satelitskoj karti sa službenom površinom. Iznad karte je prognoza za pet dana — odmah vidite koji je dan za prskanje.'],
@@ -81,14 +101,14 @@
                         <div class="[grid-area:1/1] transition-all duration-700" @if($k > 0) x-cloak @endif
                              :class="i === {{ $k }} ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'" :aria-hidden="i !== {{ $k }}"
                              >
-                            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.35em] text-white/80 mb-6">{{ $sl['nadnaslov'] }}</p>
-                            {!! $k === 0 ? '<h1' : '<p' !!} class="text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.2rem] font-extrabold tracking-tight">
+                            {!! $k === 0 ? '<h1' : '<p' !!} class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.35em] text-white/80 mb-6">{{ $sl['nadnaslov'] }}{!! $k === 0 ? '</h1>' : '</p>' !!}
+                            <p class="text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.2rem] font-extrabold tracking-tight">
                                 {{ $sl['naslov'] }}<br>
                                 <span class="relative inline-block text-[#86bc25]">
                                     {{ $sl['istaknuto'] }}
                                     <svg class="absolute left-0 -bottom-3 w-[70%] h-4 text-[#86bc25]" viewBox="0 0 300 16" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12C70 4 170 2 297 6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
                                 </span>
-                            {!! $k === 0 ? '</h1>' : '</p>' !!}
+                            </p>
                             <p class="mt-8 text-lg sm:text-xl text-white/85 leading-relaxed">{{ $sl['opis'] }}</p>
                         </div>
                     @endforeach
@@ -329,7 +349,7 @@
         <div class="relative max-w-6xl mx-auto px-6">
             <div class="text-center mb-14" data-zaglavlje>
                 <span class="text-xs font-bold uppercase tracking-[0.3em] text-green-700">Što sve dobivate</span>
-                <h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Sve što vam treba za agro evidenciju</h2>
+                <h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Sve što vam treba za evidenciju prskanja i gnojidbe</h2>
                 <p class="mt-3 text-gray-600 max-w-2xl mx-auto">Dizajnirano prema stvarnim potrebama poljoprivrednika i zahtjevima AGRONET sustava — s ARKOD kartom, registrom sredstava i prognozom za vaše parcele.</p>
             </div>
             @php
@@ -381,6 +401,58 @@
                 Povezano sa službenim izvorima: ARKOD (Agencija za plaćanja), registar sredstava FIS-a i format evidencije Ministarstva poljoprivrede.
                 <a href="{{ route('novosti') }}" class="font-semibold text-green-700 hover:underline">Što je novo &rarr;</a>
             </p>
+        </div>
+    </section>
+
+    {{-- SEO: evidencija prskanja i gnojidbe, što se upisuje + česta pitanja (pitanja su i u JSON-LD u <head>) --}}
+    <section id="evidencija" class="scroll-mt-24 py-20 bg-white">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <span class="text-xs font-bold uppercase tracking-[0.3em] text-green-700">Prema propisima</span>
+                <h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Evidencija prskanja i gnojidbe: što se upisuje</h2>
+                <p class="mt-3 text-gray-600 max-w-2xl mx-auto">AgroLog traži točno ono što traže obrazac i kontrola. Parcele, površine i kulture upisujete jednom, a uz svako prskanje i gnojidbu birate ih s popisa.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="p-7 rounded-2xl bg-[#f3f7f1] ring-1 ring-black/5">
+                    <h3 class="text-xl font-extrabold text-gray-900">Evidencija prskanja (SZB)</h3>
+                    <p class="mt-1 text-sm text-gray-600">Evidencija o uporabi sredstava za zaštitu bilja, elektronički od 2026.</p>
+                    <ul class="mt-4 space-y-2 text-gray-700">
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Puni naziv sredstva i registracijski broj</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Datum i vrijeme primjene</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Doza i količina vode</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>ARKOD parcela i površina</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Kultura s EPPO kodom</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Fenofaza (BBCH) i vrsta uporabe</span></li>
+                    </ul>
+                    <a href="{{ route('vodic', 'elektronicka-evidencija-sredstava-za-zastitu-bilja') }}" class="mt-5 inline-block font-semibold text-green-700 hover:underline">Vodič: elektronička evidencija SZB &rarr;</a>
+                </div>
+                <div class="p-7 rounded-2xl bg-[#f3f7f1] ring-1 ring-black/5">
+                    <h3 class="text-xl font-extrabold text-gray-900">Evidencija gnojidbe</h3>
+                    <p class="mt-1 text-sm text-gray-600">Prema Akcijskom programu zaštite voda od nitrata (NN 95/25).</p>
+                    <ul class="mt-4 space-y-2 text-gray-700">
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Datum gnojidbe</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Gnojivo i formulacija (npr. KAN 27 % N, NPK 7-20-30)</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Stajski gnoj: vrsta životinje i gnoja</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Količina po hektaru i ukupno</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>ARKOD parcela, površina i kultura</span></li>
+                        <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>kg dušika po ha i granica od 170 kg N/ha</span></li>
+                    </ul>
+                    <a href="{{ route('vodic', 'evidencija-gnojidbe-sto-upisati') }}" class="mt-5 inline-block font-semibold text-green-700 hover:underline">Vodič: evidencija gnojidbe &rarr;</a>
+                </div>
+            </div>
+
+            <h2 class="mt-16 mb-6 text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight text-center">Česta pitanja o evidenciji</h2>
+            <div class="divide-y divide-gray-200 border-y border-gray-200">
+                @foreach ($pitanja as [$pitanje, $odgovor])
+                    <details class="group py-4" @if($loop->first) open @endif>
+                        <summary class="flex cursor-pointer list-none [&::-webkit-details-marker]:hidden items-center justify-between gap-4 font-bold text-gray-900">
+                            <h3 class="text-base md:text-lg">{{ $pitanje }}</h3>
+                            <span class="flex-none text-green-700 transition group-open:rotate-45 text-2xl leading-none" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="mt-3 text-gray-600 leading-relaxed">{{ $odgovor }}</p>
+                    </details>
+                @endforeach
+            </div>
         </div>
     </section>
 
