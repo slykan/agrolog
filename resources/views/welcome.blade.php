@@ -424,7 +424,7 @@
                         <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Kultura s EPPO kodom</span></li>
                         <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>Fenofaza (BBCH) i vrsta uporabe</span></li>
                     </ul>
-                    <a href="{{ route('vodic', 'elektronicka-evidencija-sredstava-za-zastitu-bilja') }}" class="mt-5 inline-block font-semibold text-green-700 hover:underline">Vodič: elektronička evidencija SZB &rarr;</a>
+                    <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2"><a href="{{ route('evidencija.prskanje') }}" class="font-semibold text-green-700 hover:underline">Evidencija prskanja u AgroLogu &rarr;</a><a href="{{ route('vodic', 'elektronicka-evidencija-sredstava-za-zastitu-bilja') }}" class="font-semibold text-green-700 hover:underline">Vodič: elektronička evidencija SZB &rarr;</a></div>
                 </div>
                 <div class="p-7 rounded-2xl bg-[#f3f7f1] ring-1 ring-black/5">
                     <h3 class="text-xl font-extrabold text-gray-900">Evidencija gnojidbe</h3>
@@ -437,7 +437,7 @@
                         <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>ARKOD parcela, površina i kultura</span></li>
                         <li class="flex gap-2"><span class="text-[#86bc25] font-bold" aria-hidden="true">✓</span><span>kg dušika po ha i granica od 170 kg N/ha</span></li>
                     </ul>
-                    <a href="{{ route('vodic', 'evidencija-gnojidbe-sto-upisati') }}" class="mt-5 inline-block font-semibold text-green-700 hover:underline">Vodič: evidencija gnojidbe &rarr;</a>
+                    <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2"><a href="{{ route('evidencija.gnojidba') }}" class="font-semibold text-green-700 hover:underline">Evidencija gnojidbe u AgroLogu &rarr;</a><a href="{{ route('vodic', 'evidencija-gnojidbe-sto-upisati') }}" class="font-semibold text-green-700 hover:underline">Vodič: evidencija gnojidbe &rarr;</a></div>
                 </div>
             </div>
 

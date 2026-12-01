@@ -50,7 +50,7 @@
 <p>
     Program ne propisuje oblik — dovoljna je i bilježnica, ako su upisani svi podaci. Ipak, elektronička
     evidencija ima prednosti: parcele i kulture upisuješ jednom, zbrojevi po hektaru računaju se sami, a na
-    kontroli ispišeš sve u nekoliko sekundi. U AgroLogu gnojidbu upisuješ s mobitela, na licu mjesta, uz
+    kontroli ispišeš sve u nekoliko sekundi. U <a href="{{ route('evidencija.gnojidba') }}">AgroLogovoj evidenciji gnojidbe</a> gnojidbu upisuješ s mobitela, na licu mjesta, uz
     parcelu i kulturu koje su već unesene.
 </p>
 <p>

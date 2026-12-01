@@ -42,12 +42,16 @@ Route::get('/alati', [SadrzajController::class, 'alati'])->name('alati');
 Route::get('/alati/{slug}', [SadrzajController::class, 'alat'])->name('alat');
 Route::get('/novosti', [SadrzajController::class, 'novostiIndex'])->name('novosti');
 Route::get('/novosti/{slug}', [SadrzajController::class, 'novost'])->name('novost');
+Route::view('/evidencija-prskanja', 'evidencija.prskanje')->name('evidencija.prskanje');
+Route::view('/evidencija-gnojidbe', 'evidencija.gnojidba')->name('evidencija.gnojidba');
 Route::get('/vodici', [SadrzajController::class, 'vodiciIndex'])->name('vodici');
 Route::get('/vodici/{slug}', [SadrzajController::class, 'vodic'])->name('vodic');
 
 Route::get('/sitemap.xml', function () {
     $urls = [
         ['loc' => route('home'),    'priority' => '1.0', 'changefreq' => 'weekly'],
+        ['loc' => route('evidencija.prskanje'), 'priority' => '0.9', 'changefreq' => 'monthly'],
+        ['loc' => route('evidencija.gnojidba'), 'priority' => '0.9', 'changefreq' => 'monthly'],
         ['loc' => route('about'),   'priority' => '0.7', 'changefreq' => 'monthly'],
         ['loc' => route('contact'), 'priority' => '0.6', 'changefreq' => 'monthly'],
         ['loc' => route('oglasavanje'), 'priority' => '0.5', 'changefreq' => 'monthly'],

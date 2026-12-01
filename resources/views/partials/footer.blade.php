@@ -4,6 +4,8 @@
     <div class="max-w-6xl mx-auto px-6 flex flex-col items-center gap-4 text-sm">
         <a href="{{ url('/') }}" aria-label="agro-log.app — naslovnica"><x-application-logo bijeli class="h-9" /></a>
         <div class="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <a href="{{ route('evidencija.prskanje') }}" class="hover:text-white transition">Evidencija prskanja</a>
+            <a href="{{ route('evidencija.gnojidba') }}" class="hover:text-white transition">Evidencija gnojidbe</a>
             <a href="{{ route('trznica') }}" class="hover:text-white transition">Tržnica</a>
             <a href="{{ route('gospodarstva') }}" class="hover:text-white transition">Gospodarstva</a>
             <a href="{{ route('alati') }}" class="hover:text-white transition">Alati</a>

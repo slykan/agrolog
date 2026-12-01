@@ -58,6 +58,7 @@
 </p>
 
 <h2>Kako to rješava AgroLog</h2>
+<p>Sve o tome kako izgleda <a href="{{ route('evidencija.prskanje') }}">evidencija prskanja u AgroLogu</a>, sa snimkama zaslona, imaš na posebnoj stranici. Ukratko:</p>
 <ul>
     <li>Prskanja se upisuju po ARKOD parcelama, s nazivom i <strong>registracijskim brojem</strong> sredstva, dozom, kulturom, površinom, datumom i vremenom.</li>
     <li>Registracijski broj se predlaže sam kad ponovno koristiš isto sredstvo.</li>
