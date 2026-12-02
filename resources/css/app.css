@@ -42,6 +42,8 @@
 /* karta na početnoj preko cijelog zaslona */
 .karta-puni { position: fixed !important; inset: 0; height: auto !important; z-index: 1000; background: #111827; }
 .karta-puni > .leaflet-container { border-radius: 0; }
+/* dashboard karta: zoom dolje desno, odmaknut od trake s izvorima (Esri / ARKOD) */
+.dash-karta .leaflet-bottom.leaflet-right .leaflet-control-zoom { margin-bottom: 14px; margin-right: 12px; }
 
 @layer components {
     .btn-primary {

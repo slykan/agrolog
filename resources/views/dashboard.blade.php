@@ -65,6 +65,7 @@
                     'poligon' => $p->arkod_poligon,
                     'ha'      => (float) $p->povrsina_ha,
                     'kulture' => $p->kulture->whereNull('zavrsena_at')->pluck('naziv')->join(', '),
+                    'popis'   => $p->kulture->whereNull('zavrsena_at')->pluck('naziv')->map(fn ($n) => trim($n))->filter()->unique()->values(),
                     'url'     => route('parcela.arkod', $p),
                 ])->values();
             @endphp
@@ -155,7 +156,18 @@
                 {{-- okvir karte: gumb za cijeli zaslon (Fullscreen API; na iPhoneu karta prekrije stranicu) --}}
                 <div x-ref="okvir" :class="puni && 'karta-puni'" class="relative h-[28rem]"
                      @keydown.escape.window="puni && cijeliZaslon()">
-                    <div x-ref="karta" class="h-full w-full rounded-lg ring-1 ring-gray-200 bg-gray-100"></div>
+                    <div x-ref="karta" class="dash-karta h-full w-full rounded-lg ring-1 ring-gray-200 bg-gray-100"></div>
+                    {{-- filter po kulturi (gore lijevo, gdje je bio zoom; zoom je dolje desno iznad trake s izvorima) --}}
+                    <div x-show="kulture.length" x-cloak class="absolute top-3 left-3 z-[1001] max-w-[calc(100%-9rem)]">
+                        <label for="filterKulture" class="sr-only">Prikaži kulturu</label>
+                        <select id="filterKulture" x-model="kultura" @change="filtriraj()"
+                                class="w-full max-w-xs truncate rounded-lg border-0 bg-white/95 py-2 pl-3 pr-8 text-sm font-medium text-gray-800 shadow ring-1 ring-black/10 focus:ring-2 focus:ring-green-600">
+                            <option value="">Sve kulture</option>
+                            <template x-for="k in kulture" :key="k.naziv">
+                                <option :value="k.naziv" x-text="k.naziv + ' (' + k.ha.toFixed(2).replace('.', ',') + ' ha)'"></option>
+                            </template>
+                        </select>
+                    </div>
                     <button type="button" @click="cijeliZaslon()" :title="puni ? 'Zatvori cijeli zaslon (Esc)' : 'Karta preko cijelog zaslona'"
                             class="absolute top-3 right-3 z-[1001] inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-2 text-sm font-medium text-gray-800 shadow ring-1 ring-black/10 hover:bg-white">
                         <svg x-show="! puni" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -172,6 +184,26 @@
                         prognoza: [],
                         puni: false,
                         _map: null,
+                        _sloj: null,
+                        kultura: '',
+                        // popis kultura za filter: naziv + ukupna površina parcela na kojima je (abecedno)
+                        kulture: Object.values(parcele.reduce((a, p) => {
+                            (p.popis || []).forEach(n => { a[n] = a[n] || { naziv: n, ha: 0 }; a[n].ha += p.ha || 0; });
+                            return a;
+                        }, {})).sort((x, y) => x.naziv.localeCompare(y.naziv, 'hr')),
+
+                        // prikaži samo parcele s odabranom kulturom i centriraj kartu na njih
+                        filtriraj(centriraj = true) {
+                            if (!this._map || !this._sloj) return;
+                            const sloj = this._sloj;
+                            parcele.forEach(p => {
+                                if (!p._poligon) return;
+                                const vidi = !this.kultura || (p.popis || []).includes(this.kultura);
+                                if (vidi && !sloj.hasLayer(p._poligon)) sloj.addLayer(p._poligon);
+                                if (!vidi && sloj.hasLayer(p._poligon)) sloj.removeLayer(p._poligon);
+                            });
+                            if (centriraj && sloj.getLayers().length) this._map.fitBounds(sloj.getBounds(), { padding: [40, 40], maxZoom: 16 });
+                        },
 
                         cijeliZaslon() {
                             this.puni = ! this.puni;
@@ -241,21 +273,23 @@
                         pokreni(el) {
                             const map = agroKarta.karta(el, { scrollWheelZoom: 'center' });
                             this._map = map;
+                            map.zoomControl.setPosition('bottomright');   // gore lijevo je filter kultura
                             // izlaz iz cijelog zaslona tipkom Esc (preglednik) vrati kartu na mjesto
                             document.addEventListener('fullscreenchange', () => {
                                 if (! document.fullscreenElement && this.puni) { this.puni = false; document.body.style.overflow = ''; setTimeout(() => map.invalidateSize(), 200); }
                             });
                             map.setView([45.1, 16.4], 7);   // Hrvatska dok se parcele ne učitaju
                             const sloj = L.featureGroup().addTo(map);
+                            this._sloj = sloj;
                             const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                             const crtaj = (p) => {
                                 if (!p.poligon) return;
-                                L.polygon(p.poligon, { color: '#86bc25', weight: 2.5, fillOpacity: 0.3 })
+                                p._poligon = L.polygon(p.poligon, { color: '#86bc25', weight: 2.5, fillOpacity: 0.3 })
                                     .bindTooltip(esc(p.naziv || p.arkod), { permanent: true, direction: 'center', className: 'agro-oznaka' })
-                                    .bindPopup(`<b>ARKOD ${esc(p.arkod)}</b>${p.naziv ? ' · ' + esc(p.naziv) : ''}<br>${p.ha.toFixed(2).replace('.', ',')} ha<br>${p.kulture || 'bez aktivnih kultura'}<br><a href="{{ route('parcele') }}">Parcele &amp; Kulture →</a>`)
-                                    .addTo(sloj);
+                                    .bindPopup(`<b>ARKOD ${esc(p.arkod)}</b>${p.naziv ? ' · ' + esc(p.naziv) : ''}<br>${p.ha.toFixed(2).replace('.', ',')} ha<br>${esc(p.kulture) || 'bez aktivnih kultura'}<br><a href="{{ route('parcele') }}">Parcele &amp; Kulture →</a>`);
+                                if (!this.kultura || (p.popis || []).includes(this.kultura)) p._poligon.addTo(sloj);
                             };
-                            const prilagodi = () => { if (sloj.getLayers().length) map.fitBounds(sloj.getBounds(), { padding: [30, 30], maxZoom: 16 }); };
+                            const prilagodi = () => { if (sloj.getLayers().length) map.fitBounds(sloj.getBounds(), { padding: [40, 40], maxZoom: 16 }); };
                             let odgoda;
                             map.on('moveend', () => { clearTimeout(odgoda); odgoda = setTimeout(() => { if (sloj.getLayers().length) this.ucitajPrognozu(map.getCenter()); }, 600); });
 
