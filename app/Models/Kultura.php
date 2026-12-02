@@ -15,6 +15,16 @@ class Kultura extends Model
         'orah', 'lijeska', 'badem', 'kesten', 'maslina', 'smokva', 'mandarina', 'naranča', 'limun', 'kivi', 'šipak', 'aronija', 'borovnica', 'malina', 'kupina', 'ribiz', 'lavanda'];
     protected $casts = ['zavrsena_at' => 'date', 'zetva_datum' => 'date', 'trajni' => 'boolean'];
 
+    /** Zaštita evidencije: kultura sa zapisima se ne briše (završava se), jer bi baza kaskadno obrisala i zapise. */
+    protected static function booted(): void
+    {
+        static::deleting(function (Kultura $k) {
+            if (! $k->smijeBrisanje()) {
+                throw new \LogicException('Kultura ' . $k->naziv . ' ima zapise u evidenciji ili troškove i ne smije se obrisati; označite je završenom.');
+            }
+        });
+    }
+
     public static function jeTrajniNaziv(?string $naziv): bool
     {
         $n = mb_strtolower(trim((string) $naziv));
@@ -65,5 +75,19 @@ class Kultura extends Model
     public function imaZapise(): bool
     {
         return $this->gnojidbe()->exists() || $this->prskanja()->exists() || $this->berbe()->exists() || $this->radovi()->exists();
+    }
+
+    /** Troškovi i prihod upisani uz kulturu (sjeme, ostalo, prinos, cijena, potpora) ili opći troškovi vezani uz nju. */
+    public function imaTroskove(): bool
+    {
+        return (float) $this->trosak_sjeme > 0 || (float) $this->trosak_ostalo > 0
+            || $this->prinos_t_ha !== null || $this->cijena_t !== null || $this->potpora_ha !== null
+            || OpciTrosak::where('kultura_id', $this->id)->exists();
+    }
+
+    /** Smije li se kultura stvarno obrisati: samo ako nema ni evidencije ni troškova (inače se završava ili arhivira s parcelom). */
+    public function smijeBrisanje(): bool
+    {
+        return ! $this->imaZapise() && ! $this->imaTroskove();
     }
 }

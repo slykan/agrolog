@@ -9,9 +9,35 @@ class Parcela extends Model
     protected $table = 'parcele';
     protected $fillable = [
         'user_id', 'arkod_broj', 'naziv', 'povrsina_ha',
-        'arkod_poligon', 'lat', 'lng', 'arkod_povrsina_ha', 'arkod_naziv', 'arkod_vrsta_uporabe', 'arkod_provjereno_at', 'rucno_ucrtana',
+        'arkod_poligon', 'lat', 'lng', 'arkod_povrsina_ha', 'arkod_naziv', 'arkod_vrsta_uporabe', 'arkod_provjereno_at', 'rucno_ucrtana', 'arhivirana_at',
     ];
-    protected $casts = ['arkod_poligon' => 'array', 'arkod_provjereno_at' => 'datetime', 'rucno_ucrtana' => 'boolean'];
+    protected $casts = ['arkod_poligon' => 'array', 'arkod_provjereno_at' => 'datetime', 'rucno_ucrtana' => 'boolean', 'arhivirana_at' => 'datetime'];
+
+    /**
+     * Zaštita evidencije: baza kaskadno briše kulture, a s njima prskanja, gnojidbe, berbe i radove.
+     * Parcela sa zapisima se zato nikad ne briše (arhivira se), bez obzira odakle se brisanje pozove.
+     * Brisanje cijelog računa ide kaskadom iz baze (users), mimo ovog događaja.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Parcela $p) {
+            if ($p->imaZapise()) {
+                throw new \LogicException('Parcela ' . $p->arkod_broj . ' ima zapise u evidenciji i ne smije se obrisati; arhivirajte je.');
+            }
+        });
+    }
+
+    public function imaZapise(): bool
+    {
+        // evidencija ili troškovi/prihod bilo koje kulture (i završene) — sve to ide u izvještaje i troškove
+        return Kultura::where('parcela_id', $this->id)->get()->contains(fn (Kultura $k) => ! $k->smijeBrisanje());
+    }
+
+    /** Parcele koje se obrađuju (nisu u arhivi). */
+    public function scopeAktivne($q)
+    {
+        return $q->whereNull('parcele.arhivirana_at');
+    }
 
     /** Podaci iz ARKOD-a (ArkodServis::dohvati) za spremanje uz parcelu. */
     public static function arkodPolja(?array $arkod): array

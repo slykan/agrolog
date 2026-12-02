@@ -53,7 +53,7 @@
 
             {{-- Karta mojih parcela — odmah ispod novosti --}}
             @php
-                $parcele = auth()->user()->parcele()->with(['kulture' => fn($q) => $q->orderByDesc('godina')->orderBy('naziv')])->orderBy('arkod_broj')->get();
+                $parcele = auth()->user()->parcele()->aktivne()->with(['kulture' => fn($q) => $q->orderByDesc('godina')->orderBy('naziv')])->orderBy('arkod_broj')->get();
             @endphp
             @if($parcele->isNotEmpty())
             {{-- Karta svih parcela (oblik iz ARKOD-a; parcele bez spremljenog oblika dohvate se u pozadini) --}}

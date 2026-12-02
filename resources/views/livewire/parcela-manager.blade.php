@@ -13,7 +13,7 @@
         @if($this->kultureZaFilter->isNotEmpty())
         <label for="filter-kultura" class="text-sm font-medium text-gray-700">Kultura:</label>
         <select id="filter-kultura" wire:model.live="filterKultura" class="form-input py-1.5 pr-8 text-sm w-auto max-w-full">
-            <option value="">Sve parcele ({{ \App\Models\Parcela::where('user_id', auth()->id())->count() }})</option>
+            <option value="">Sve parcele ({{ \App\Models\Parcela::where('user_id', auth()->id())->aktivne()->count() }})</option>
             @foreach($this->kultureZaFilter as $k)
                 <option value="{{ $k['naziv'] }}">{{ $k['naziv'] }} ({{ $k['parcela'] }} · {{ number_format($k['ha'], 2, ',', '.') }} ha)</option>
             @endforeach
@@ -114,7 +114,7 @@
                         <button wire:click="openKulturaForm({{ $parcela->id }})" class="btn-xs-blue" title="Slobodno {{ number_format($slobodnoP, 2, ',', '.') }} ha">+ Kultura <span class="opacity-75">({{ number_format($slobodnoP, 2, ',', '.') }} ha)</span></button>
                     @endif
                     <button wire:click="editParcela({{ $parcela->id }})" class="btn-xs-gray">Uredi</button>
-                    <button wire:click="deleteParcela({{ $parcela->id }})" wire:confirm="Obrisati parcelu i sve kulture?" class="btn-xs-red">&#10005;</button>
+                    <button wire:click="deleteParcela({{ $parcela->id }})" wire:confirm="Obrisati parcelu? Ako ima zapise prskanja, gnojidbe, berbe ili radova ili upisane troškove, neće se obrisati nego premjestiti u arhivu, a evidencija i troškovi ostaju sačuvani." class="btn-xs-red">&#10005;</button>
                 </div>
             </div>
 
@@ -332,6 +332,25 @@
         </div>
         @endforelse
     </div>
+
+    {{-- Arhiva: parcele sa zapisima koje su "obrisane" — evidencija za njih ostaje --}}
+    @if($this->arhivirane->isNotEmpty())
+    <details class="mt-6 rounded-lg border border-gray-200 bg-gray-50">
+        <summary class="cursor-pointer px-4 py-2 text-sm font-semibold text-gray-600">Arhivirane parcele ({{ $this->arhivirane->count() }})</summary>
+        <p class="px-4 pb-2 text-xs text-gray-500">Parcele koje više ne obrađujete. Njihova evidencija prskanja, gnojidbe, berbe i radova ostaje u izvještajima i izvozima.</p>
+        <ul class="divide-y divide-gray-200 border-t border-gray-200">
+            @foreach($this->arhivirane as $a)
+            <li wire:key="arhiva-{{ $a->id }}" class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
+                <span>
+                    <span class="font-semibold text-gray-700">{{ \App\Models\Parcela::oznaka($a->arkod_broj, $a->rucno_ucrtana, $a->naziv) }}</span>
+                    <span class="text-gray-500">· {{ number_format($a->povrsina_ha, 2, ',', '.') }} ha · arhivirana {{ $a->arhivirana_at->format('d.m.Y.') }}</span>
+                </span>
+                <button wire:click="vratiParcelu({{ $a->id }})" class="btn-xs-gray">Vrati na popis</button>
+            </li>
+            @endforeach
+        </ul>
+    </details>
+    @endif
     {{-- Popup s kartom parcele (ikona karte uz ARKOD broj) --}}
     <div wire:ignore x-data="{ otvoren: false, d: {} }"
          @arkod-karta.window="d = $event.detail; otvoren = true; $nextTick(() => { if (d.poligon) agroKarta.nacrtaj($refs.karta, d.poligon) })"

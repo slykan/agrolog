@@ -123,8 +123,8 @@ class PristupController extends Controller
 
                 return [
                     'pristup' => $p, 'gospodarstvo' => $v->naziv_gospodarstva ?: $v->name, 'vlasnik' => $v,
-                    'ha' => (float) Parcela::where('user_id', $v->id)->sum('povrsina_ha'),
-                    'parcela' => Parcela::where('user_id', $v->id)->count(),
+                    'ha' => (float) Parcela::where('user_id', $v->id)->aktivne()->sum('povrsina_ha'),
+                    'parcela' => Parcela::where('user_id', $v->id)->aktivne()->count(),
                     'zadnji_unos' => $zadnji ? \Illuminate\Support\Carbon::parse($zadnji) : null,
                     'dopuniti' => $upozorenja->sum(fn ($u) => preg_match('/^(?:prskanja|eppo)-(\d+)$/', $u['kljuc'], $m) ? (int) $m[1] : 0),
                     'rokovi' => $vrsta('rok-'), 'zaliha' => $vrsta('zaliha-'), 'karence' => $vrsta('karenca-'),

@@ -70,6 +70,57 @@ class ZamjenaKultureTest extends TestCase
         $this->assertSame(1, Prskanje::count());
     }
 
+    public function test_parcela_sa_zapisima_se_arhivira_a_evidencija_ostaje(): void
+    {
+        [$u, $p, $jecam] = $this->setup_();
+
+        $c = Livewire::actingAs($u)->test(ParcelaManager::class)->call('deleteParcela', $p->id);
+
+        $this->assertNotNull($p->fresh()->arhivirana_at);
+        $this->assertNotNull($jecam->fresh()->zavrsena_at);          // kultura završena kao kod zamjene
+        $this->assertSame(1, Prskanje::count());                     // zapis ostaje
+        $this->assertNotContains($p->id, $c->instance()->parcele->pluck('id')->all());
+        $this->assertContains($p->id, $c->instance()->arhivirane->pluck('id')->all());
+        $this->assertNotContains($jecam->id, Livewire::actingAs($u)->test(PrskanjeTable::class)->instance()->filteredKulture->pluck('id')->all());
+
+        // ista ARKOD parcela se ne upisuje ponovno nego vraća iz arhive
+        $c->call('novaParcela')->set('parcelaForm.arkod_broj', $p->arkod_broj)->call('saveParcela')->assertHasErrors('parcelaForm.arkod_broj');
+        $c->call('vratiParcelu', $p->id);
+        $this->assertNull($p->fresh()->arhivirana_at);
+        $this->assertSame(1, Prskanje::count());
+    }
+
+    public function test_model_ne_da_obrisati_parcelu_ni_kulturu_sa_zapisima(): void
+    {
+        [, $p, $jecam] = $this->setup_();
+
+        try { $p->delete(); $this->fail('parcela obrisana'); } catch (\LogicException) {}
+        try { $jecam->delete(); $this->fail('kultura obrisana'); } catch (\LogicException) {}
+        $this->assertSame(1, Prskanje::count());
+    }
+
+    public function test_parcela_samo_s_troskovima_se_arhivira(): void
+    {
+        $u = \App\Models\User::factory()->create();
+        $p = Parcela::create(['user_id' => $u->id, 'arkod_broj' => '8888888', 'povrsina_ha' => 2]);
+        $k = Kultura::create(['user_id' => $u->id, 'parcela_id' => $p->id, 'naziv' => 'Suncokret', 'posadjena_povrsina_ha' => 2, 'godina' => date('Y')]);
+        $k->update(['trosak_sjeme' => 350]);
+
+        Livewire::actingAs($u)->test(ParcelaManager::class)->call('deleteParcela', $p->id)->call('deleteKultura', $k->id);
+
+        $this->assertNotNull($p->fresh()->arhivirana_at);
+        $this->assertEquals(350, (float) $k->fresh()->trosak_sjeme);
+    }
+
+    public function test_parcela_bez_zapisa_se_brise(): void
+    {
+        $u = \App\Models\User::factory()->create();
+        $p = Parcela::create(['user_id' => $u->id, 'arkod_broj' => '7777777', 'povrsina_ha' => 1]);
+
+        Livewire::actingAs($u)->test(ParcelaManager::class)->call('deleteParcela', $p->id);
+        $this->assertNull($p->fresh());
+    }
+
     public function test_zavrsena_kultura_se_ne_nudi_za_nove_zapise(): void
     {
         [$u, , $jecam] = $this->setup_();

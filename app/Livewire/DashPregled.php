@@ -58,8 +58,8 @@ class DashPregled extends Component
 
         return view('livewire.dash-pregled', [
             'odDatum' => $od, 'doDatum' => $do, 'oznaka' => $oznaka,
-            'povrsina' => (float) Parcela::where('user_id', $uid)->sum('povrsina_ha'),
-            'brojParcela' => Parcela::where('user_id', $uid)->count(),
+            'povrsina' => (float) Parcela::where('user_id', $uid)->aktivne()->sum('povrsina_ha'),
+            'brojParcela' => Parcela::where('user_id', $uid)->aktivne()->count(),
             'brojKultura' => Kultura::where('user_id', $uid)->whereNull('zavrsena_at')->count(),
             'ukupno' => $ukupno, 'prskanja' => $sad['prskanje']->count(), 'gnojidbe' => $sad['gnojidba']->count(),
             'promjena' => $promjena, 'ukupnoPrije' => $ukupnoPrije,

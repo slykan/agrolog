@@ -56,7 +56,7 @@ class ParceleIspisController extends Controller
     {
         $isti = fn ($n) => mb_strtolower(trim((string) $n)) === mb_strtolower($kultura);
 
-        return Parcela::where('user_id', $userId)
+        return Parcela::where('user_id', $userId)->aktivne()
             ->with(['kulture' => fn ($q) => $q->whereNull('zavrsena_at')->orderBy('naziv')])
             ->orderBy('arkod_broj')
             ->get()

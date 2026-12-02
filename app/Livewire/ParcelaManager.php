@@ -49,7 +49,7 @@ class ParcelaManager extends Component
     public function parcele()
     {
         // Sortiraj po datumu unosa, najnovija prva
-        $sve = Parcela::where('user_id', auth()->id())
+        $sve = Parcela::where('user_id', auth()->id())->aktivne()
             ->with(['kulture' => fn($q) => $q->withCount(['gnojidbe', 'prskanja', 'berbe'])
                 ->orderByRaw('zavrsena_at IS NOT NULL')->orderByDesc('godina')->orderByDesc('zavrsena_at')->orderBy('naziv')])
             ->orderByDesc('created_at')
@@ -71,6 +71,7 @@ class ParcelaManager extends Component
         return Kultura::where('kulture.user_id', auth()->id())
             ->whereNull('kulture.zavrsena_at')
             ->join('parcele', 'parcele.id', '=', 'kulture.parcela_id')
+            ->whereNull('parcele.arhivirana_at')
             ->get(['kulture.naziv', 'kulture.parcela_id', 'kulture.posadjena_povrsina_ha', 'parcele.povrsina_ha as parcela_ha'])
             ->groupBy(fn ($k) => mb_strtolower(trim($k->naziv)))
             ->map(fn ($g) => [
@@ -256,6 +257,15 @@ class ParcelaManager extends Component
             return;
         }
 
+        // ista ARKOD parcela u arhivi: vratiti nju (s evidencijom), ne upisivati novu
+        $uArhivi = Parcela::where('user_id', auth()->id())->whereNotNull('arhivirana_at')
+            ->where('arkod_broj', trim((string) $this->parcelaForm['arkod_broj']))
+            ->when($this->editParcelaId, fn ($q) => $q->where('id', '!=', $this->editParcelaId))->exists();
+        if ($uArhivi) {
+            $this->addError('parcelaForm.arkod_broj', 'Ta je parcela u arhivi (dno stranice). Vratite je gumbom „Vrati na popis”.');
+            return;
+        }
+
         $this->validate([
             'parcelaForm.arkod_broj'  => 'required|string|max:20',
             'parcelaForm.naziv'       => 'nullable|string|max:60',
@@ -357,18 +367,37 @@ class ParcelaManager extends Component
     {
         $parcela = Parcela::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
 
-        // Brisanje parcele kaskadno briše kulture i njihovu evidenciju — ne dopuštamo ako zapisa ima
-        $kultureIds = Kultura::where('parcela_id', $parcela->id)->pluck('id');
-        $imaZapise = \App\Models\Gnojidba::whereIn('kultura_id', $kultureIds)->exists()
-            || \App\Models\Prskanje::whereIn('kultura_id', $kultureIds)->exists()
-            || \App\Models\Berba::whereIn('kultura_id', $kultureIds)->exists()
-            || \App\Models\Rad::whereIn('kultura_id', $kultureIds)->exists();
-        if ($imaZapise) {
-            $this->poruka = "Parcela " . Parcela::kratko($parcela->arkod_broj, $parcela->naziv) . " ima zapise gnojidbe, prskanja, berbe ili radova i ne može se obrisati — evidenciju je obvezno čuvati.";
+        // Brisanje parcele kaskadno briše kulture i njihovu evidenciju — parcelu sa zapisima zato arhiviramo
+        // (kao zamjena kulture: stare kulture se završe, zapisi ostaju u evidenciji, izvozima i ispisima)
+        if ($parcela->imaZapise()) {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($parcela) {
+                Kultura::where('parcela_id', $parcela->id)->whereNull('zavrsena_at')->update(['zavrsena_at' => now()->toDateString()]);
+                $parcela->update(['arhivirana_at' => now()]);
+            });
+            $this->poruka = 'Parcela ' . Parcela::kratko($parcela->arkod_broj, $parcela->naziv) . ' maknuta je s popisa i karte i premještena u arhivu (dno stranice). '
+                . 'Sva evidencija prskanja, gnojidbe, berbe i radova te troškovi i potrošnja sa skladišta za nju ostaju sačuvani.';
+            unset($this->parcele, $this->kultureZaFilter);
             return;
         }
 
         $parcela->delete();
+    }
+
+    /** Arhivirana parcela se vraća na popis; kulture ostaju završene, nova se dodaje kao i inače. */
+    public function vratiParcelu(int $id): void
+    {
+        $parcela = Parcela::where('id', $id)->where('user_id', auth()->id())->whereNotNull('arhivirana_at')->firstOrFail();
+        $parcela->update(['arhivirana_at' => null]);
+        $this->poruka = 'Parcela ' . Parcela::kratko($parcela->arkod_broj, $parcela->naziv) . ' vraćena je na popis. Dodajte joj kulturu gumbom + Kultura.';
+        unset($this->parcele, $this->arhivirane);
+    }
+
+    /** Arhivirane parcele (dno stranice, sklopljeno). */
+    #[Computed]
+    public function arhivirane()
+    {
+        return Parcela::where('user_id', auth()->id())->whereNotNull('arhivirana_at')
+            ->withCount('kulture')->orderByDesc('arhivirana_at')->get();
     }
 
     /** Slobodna površina parcele u godini: površina parcele minus aktivne (nezavršene) kulture te godine. */
@@ -589,8 +618,8 @@ class ParcelaManager extends Component
         $k = Kultura::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
 
         // Brisanje bi kaskadno obrisalo i evidenciju gnojidbe/prskanja, koju je obvezno čuvati
-        if ($k->imaZapise()) {
-            $this->poruka = "Kultura „{$k->naziv}\" ima zapise gnojidbe, prskanja, berbe ili radova i ne može se obrisati. Označi je završenom ili je zamijeni novom kulturom.";
+        if (! $k->smijeBrisanje()) {
+            $this->poruka = "Kultura „{$k->naziv}\" ima zapise gnojidbe, prskanja, berbe ili radova ili upisane troškove i prihod, pa se ne može obrisati. Označi je završenom ili je zamijeni novom kulturom.";
             return;
         }
 
