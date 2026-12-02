@@ -285,7 +285,8 @@
                             const crtaj = (p) => {
                                 if (!p.poligon) return;
                                 p._poligon = L.polygon(p.poligon, { color: '#86bc25', weight: 2.5, fillOpacity: 0.3 })
-                                    .bindTooltip(esc(p.naziv || p.arkod), { permanent: true, direction: 'center', className: 'agro-oznaka' })
+                                    // ime parcele, ispod ARKOD broj (bez vlastitog imena samo ARKOD broj; ručno ucrtana ima ime u arkod)
+                                    .bindTooltip(p.naziv ? esc(p.naziv) + '<span class="agro-oznaka-arkod">' + esc(p.arkod) + '</span>' : esc(p.arkod), { permanent: true, direction: 'center', className: 'agro-oznaka' })
                                     .bindPopup(`<b>ARKOD ${esc(p.arkod)}</b>${p.naziv ? ' · ' + esc(p.naziv) : ''}<br>${p.ha.toFixed(2).replace('.', ',')} ha<br>${esc(p.kulture) || 'bez aktivnih kultura'}<br><a href="{{ route('parcele') }}">Parcele &amp; Kulture →</a>`);
                                 if (!this.kultura || (p.popis || []).includes(this.kultura)) p._poligon.addTo(sloj);
                             };

@@ -4,6 +4,8 @@
 <style>
     .agro-oznaka { background: rgba(6, 18, 10, .78); color: #fff; border: 0; border-radius: 6px; font-weight: 700; font-size: 12px; padding: 2px 6px; box-shadow: none; }
     .agro-oznaka::before { display: none; }
+    .agro-oznaka { text-align: center; line-height: 1.25; }
+    .agro-oznaka-arkod { display: block; font-size: 10px; font-weight: 600; opacity: .8; }
 </style>
 <script>
     window.agroKarta = {
