@@ -168,6 +168,23 @@
                             </template>
                         </select>
                     </div>
+                    {{-- popis prikazanih parcela (ime – ARKOD), dolje lijevo; klik približi parcelu --}}
+                    <div x-show="vidljive.length" x-cloak
+                         class="absolute bottom-3 left-3 z-[1001] max-h-[45%] w-56 max-w-[calc(100%-5rem)] overflow-y-auto rounded-lg bg-white/80 p-2 text-xs text-gray-800 shadow ring-1 ring-black/10 backdrop-blur-sm">
+                        <div class="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500"
+                             x-text="(kultura || 'Sve parcele') + ' · ' + vidljive.length"></div>
+                        <ul>
+                            <template x-for="p in vidljive" :key="p.id">
+                                <li>
+                                    <button type="button" @click="pokaziParcelu(p)"
+                                            class="flex w-full items-baseline justify-between gap-2 rounded px-1 py-0.5 text-left hover:bg-green-50">
+                                        <span class="truncate font-medium" x-text="p.naziv || p.arkod"></span>
+                                        <span class="shrink-0 tabular-nums text-gray-500" x-text="p.naziv ? p.arkod : ''"></span>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
                     <button type="button" @click="cijeliZaslon()" :title="puni ? 'Zatvori cijeli zaslon (Esc)' : 'Karta preko cijelog zaslona'"
                             class="absolute top-3 right-3 z-[1001] inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-2 text-sm font-medium text-gray-800 shadow ring-1 ring-black/10 hover:bg-white">
                         <svg x-show="! puni" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -191,6 +208,21 @@
                             (p.popis || []).forEach(n => { a[n] = a[n] || { naziv: n, ha: 0 }; a[n].ha += p.ha || 0; });
                             return a;
                         }, {})).sort((x, y) => x.naziv.localeCompare(y.naziv, 'hr')),
+
+                        // parcele za popis dolje lijevo (prate filter), abecedno po imenu pa ARKOD broju
+                        get vidljive() {
+                            return parcele
+                                .filter(p => !this.kultura || (p.popis || []).includes(this.kultura))
+                                .map(p => ({ id: p.id, naziv: p.naziv, arkod: p.arkod }))
+                                .sort((a, b) => String(a.naziv || a.arkod).localeCompare(String(b.naziv || b.arkod), 'hr', { numeric: true }));
+                        },
+
+                        pokaziParcelu(stavka) {
+                            const p = parcele.find(x => x.id === stavka.id);
+                            if (!p || !p._poligon || !this._map) return;
+                            this._map.fitBounds(p._poligon.getBounds(), { padding: [60, 60], maxZoom: 17 });
+                            p._poligon.openPopup();
+                        },
 
                         // prikaži samo parcele s odabranom kulturom i centriraj kartu na njih
                         filtriraj(centriraj = true) {
