@@ -4,6 +4,35 @@
         <button wire:click="novaParcela" class="btn-primary">+ Nova parcela</button>
     </div>
 
+    {{-- filter po kulturi + ispis / PDF popisa (ARKOD broj, kultura, površina) --}}
+    @php
+        $zaIspis = array_filter(['kultura' => $filterKultura]);
+        $mobilni = \App\Support\Uredjaj::jeMobilni();   // na mobitelu i u aplikaciji odmah PDF, na računalu ispis iz preglednika
+    @endphp
+    <div class="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
+        @if($this->kultureZaFilter->isNotEmpty())
+        <label for="filter-kultura" class="text-sm font-medium text-gray-700">Kultura:</label>
+        <select id="filter-kultura" wire:model.live="filterKultura" class="form-input py-1.5 pr-8 text-sm w-auto max-w-full">
+            <option value="">Sve parcele ({{ \App\Models\Parcela::where('user_id', auth()->id())->count() }})</option>
+            @foreach($this->kultureZaFilter as $k)
+                <option value="{{ $k['naziv'] }}">{{ $k['naziv'] }} ({{ $k['parcela'] }} · {{ number_format($k['ha'], 2, ',', '.') }} ha)</option>
+            @endforeach
+        </select>
+        @if($filterKultura !== '')
+            <button type="button" wire:click="$set('filterKultura', '')" class="text-xs text-gray-500 underline hover:text-gray-700">poništi</button>
+        @endif
+        @endif
+        <span class="flex-1"></span>
+        @if($mobilni)
+            <a href="{{ route('parcele.pdf', $zaIspis) }}" class="btn-xs-green inline-flex items-center gap-1.5">
+        @else
+            <a href="{{ route('parcele.ispis', $zaIspis) }}" target="_blank" rel="noopener" class="btn-xs-green inline-flex items-center gap-1.5">
+        @endif
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M7 14h10v7H7z"/></svg>
+            {{ $mobilni ? 'PDF' : 'Ispis / PDF' }}{{ $filterKultura !== '' ? ': ' . $filterKultura : '' }}
+        </a>
+    </div>
+
     {{-- Forma za parcelu --}}
     @if($showParcelaForm)
     <div class="bg-yellow-50 border border-yellow-200 rounded p-4 mb-4">

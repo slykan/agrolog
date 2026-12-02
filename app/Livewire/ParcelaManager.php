@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
 use App\Models\Parcela;
 use App\Models\Kultura;
 use App\Support\ArkodServis;
@@ -40,15 +41,45 @@ class ParcelaManager extends Component
         $this->kulturaForm['godina'] = date('Y');
     }
 
+    /** Filter po kulturi (naziv aktivne kulture); prazno = sve parcele. */
+    #[Url(as: 'kultura', except: '')]
+    public string $filterKultura = '';
+
     #[Computed]
     public function parcele()
     {
         // Sortiraj po datumu unosa, najnovija prva
-        return Parcela::where('user_id', auth()->id())
+        $sve = Parcela::where('user_id', auth()->id())
             ->with(['kulture' => fn($q) => $q->withCount(['gnojidbe', 'prskanja', 'berbe'])
                 ->orderByRaw('zavrsena_at IS NOT NULL')->orderByDesc('godina')->orderByDesc('zavrsena_at')->orderBy('naziv')])
             ->orderByDesc('created_at')
             ->get();
+
+        if ($this->filterKultura === '') {
+            return $sve;
+        }
+        $trazi = mb_strtolower(trim($this->filterKultura));
+
+        return $sve->filter(fn ($p) => $p->kulture->whereNull('zavrsena_at')
+            ->contains(fn ($k) => mb_strtolower(trim($k->naziv)) === $trazi))->values();
+    }
+
+    /** Aktivne kulture za filter: naziv, broj parcela i ukupna posađena površina. */
+    #[Computed]
+    public function kultureZaFilter()
+    {
+        return Kultura::where('kulture.user_id', auth()->id())
+            ->whereNull('kulture.zavrsena_at')
+            ->join('parcele', 'parcele.id', '=', 'kulture.parcela_id')
+            ->get(['kulture.naziv', 'kulture.parcela_id', 'kulture.posadjena_povrsina_ha', 'parcele.povrsina_ha as parcela_ha'])
+            ->groupBy(fn ($k) => mb_strtolower(trim($k->naziv)))
+            ->map(fn ($g) => [
+                'naziv' => trim($g->first()->naziv),
+                'parcela' => $g->pluck('parcela_id')->unique()->count(),
+                'ha' => (float) $g->sum(fn ($k) => (float) ($k->posadjena_povrsina_ha ?: $k->parcela_ha)),
+            ])
+            ->sortBy('naziv', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
     }
 
     #[Computed]
