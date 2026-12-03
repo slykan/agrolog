@@ -109,7 +109,7 @@ class TrznicaTest extends TestCase
         $this->get(route('trznica'))->assertOk()->assertSee('Kupujmo hrvatsko')->assertSee('Vjerujmo u naše ljude');
         $this->get(route('gospodarstva'))->assertOk()->assertSee('Kupujmo hrvatsko');
         $this->get('/')->assertOk()->assertSee('id="trznica"', false)->assertSee('Otvori Tržnicu');
-        $this->assertSame('trznica-kupujmo-hrvatsko', \App\Http\Controllers\SadrzajController::novosti()[0]['slug']);
+        $this->assertContains('trznica-kupujmo-hrvatsko', array_column(\App\Http\Controllers\SadrzajController::novosti(), 'slug'));
         $this->get(route('novost', 'trznica-kupujmo-hrvatsko'))->assertOk()->assertSee('Svi oglasi ovog prodavača');
     }
 

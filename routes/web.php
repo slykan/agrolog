@@ -92,6 +92,8 @@ Route::get('/dashboard', function () {
 Route::middleware('auth')->group(function () {
     Route::get('/parcele', fn() => view('parcele'))->name('parcele');
     Route::get('/parcele/ispis', [\App\Http\Controllers\ParceleIspisController::class, 'ispis'])->name('parcele.ispis');
+    Route::get('/jedinstveni-zahtjev', [\App\Http\Controllers\JedinstveniZahtjevController::class, 'ispis'])->name('jedinstveni-zahtjev');
+    Route::get('/jedinstveni-zahtjev/pdf', [\App\Http\Controllers\JedinstveniZahtjevController::class, 'pdf'])->middleware('throttle:20,1')->name('jedinstveni-zahtjev.pdf');
     Route::get('/parcele/pdf', [\App\Http\Controllers\ParceleIspisController::class, 'pdf'])->middleware('throttle:20,1')->name('parcele.pdf');
     Route::get('/gnojidba', fn() => view('gnojidba'))->name('gnojidba');
     Route::get('/prskanje', fn() => view('prskanje'))->name('prskanje');

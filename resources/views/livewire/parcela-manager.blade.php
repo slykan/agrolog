@@ -31,6 +31,11 @@
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M7 14h10v7H7z"/></svg>
             {{ $mobilni ? 'PDF' : 'Ispis / PDF' }}{{ $filterKultura !== '' ? ': ' . $filterKultura : '' }}
         </a>
+        {{-- radni list za AGRONET: parcele, kulture, provjere i podsjetnik --}}
+        <a href="{{ $mobilni ? route('jedinstveni-zahtjev.pdf') : route('jedinstveni-zahtjev') }}" @unless($mobilni) target="_blank" rel="noopener" @endunless
+           class="inline-flex items-center gap-1.5 rounded-md border border-green-700 px-2.5 py-1 text-xs font-semibold text-green-800 hover:bg-green-50">
+            📋 Priprema za Jedinstveni zahtjev {{ \App\Http\Controllers\JedinstveniZahtjevController::godina() }}.
+        </a>
     </div>
 
     {{-- Forma za parcelu --}}
