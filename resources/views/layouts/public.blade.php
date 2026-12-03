@@ -71,6 +71,16 @@
         .tbl th, .tbl td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid #e5e7eb; }
         .tbl th { background: #f3f8ed; color: #0d4f34; font-weight: 700; }
         .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        /* mobitel: svaki red tablice je kartica (naslovi stupaca u data-label, postavlja ih skripta na dnu) */
+        @media (max-width: 640px) {
+            .tbl.tbl-kartice, .tbl.tbl-kartice tbody, .tbl.tbl-kartice tr, .tbl.tbl-kartice td { display: block; width: 100%; }
+            .tbl.tbl-kartice thead, .tbl.tbl-kartice tr.tbl-zaglavlje { display: none; }
+            .tbl.tbl-kartice tr { border: 1px solid #e5e7eb; border-radius: .75rem; margin-bottom: .75rem; overflow: hidden; background: #fff; }
+            .tbl.tbl-kartice td { border-bottom: 1px solid #f1f5f2; padding: .5rem .85rem; text-align: left !important; white-space: normal !important; }
+            .tbl.tbl-kartice td:last-child { border-bottom: 0; }
+            .tbl.tbl-kartice td:first-child { background: #f3f8ed; color: #0d4f34; font-weight: 700; }
+            .tbl.tbl-kartice td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; font-size: .78rem; font-weight: 600; color: #6b7280; margin-bottom: .1rem; }
+        }
         .box-note { background: #f3f8ed; border-left: 4px solid #2b7d3b; border-radius: .75rem; padding: 1rem 1.25rem; margin: 1.25rem 0; color: #033b2c; }
         .box-warn { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: .75rem; padding: 1rem 1.25rem; margin: 1.25rem 0; color: #78350f; }
         .fld label { display: block; font-size: .85rem; font-weight: 600; color: #4b5563; margin-bottom: .35rem; }
@@ -105,6 +115,21 @@
     </main>
 
     @include('partials.footer')
+    <script>
+        // tablice .tbl: naslove stupaca prepiši u data-label ćelija, da se na mobitelu red prikaže kao kartica
+        document.querySelectorAll('table.tbl').forEach(function (t) {
+            var zag = t.querySelector('thead tr') || t.querySelector('tr');
+            if (!zag || zag.querySelector('td')) return;   // nema retka samo s naslovima
+            var naslovi = Array.from(zag.children).map(function (c) { return c.textContent.trim(); });
+            if (naslovi.length < 2) return;
+            if (!zag.parentElement.matches('thead')) zag.classList.add('tbl-zaglavlje');
+            t.querySelectorAll('tr').forEach(function (r) {
+                if (r === zag) return;
+                Array.from(r.children).forEach(function (c, i) { if (naslovi[i]) c.setAttribute('data-label', naslovi[i]); });
+            });
+            t.classList.add('tbl-kartice');
+        });
+    </script>
     @stack('scripts')
     @include('partials.puls')
 </body>
