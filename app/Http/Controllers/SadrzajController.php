@@ -97,6 +97,15 @@ class SadrzajController extends Controller
         return view('alati.'.$slug, ['alat' => self::ALATI[$slug], 'ostali' => array_diff_key(self::ALATI, [$slug => true])]);
     }
 
+    /** Slika za dijeljenje (og:image) vodiča, novosti ili alata; izrađuje se jednom i čuva u storage/app/og. */
+    public function ogSlika(string $vrsta, string $slug)
+    {
+        $putanja = \App\Support\OgSlika::putanja($vrsta, $slug);
+        abort_unless($putanja, 404);
+
+        return response()->file($putanja, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=604800']);
+    }
+
     public function vodiciIndex(): View
     {
         return view('vodici.index', ['vodici' => self::vodici()]);

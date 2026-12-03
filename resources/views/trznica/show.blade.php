@@ -4,6 +4,7 @@
     'active' => 'trznica',
     'ads' => false,
     'ogType' => 'product',
+    'ogImage' => $proizvod->slikaUrl() ?: $p->slikaUrl(),
     'jsonLd' => array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'Product',

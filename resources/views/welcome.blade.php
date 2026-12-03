@@ -16,7 +16,10 @@
     <meta property="og:title" content="Evidencija prskanja i gnojidbe – besplatna aplikacija | AgroLog">
     <meta property="og:description" content="Besplatna evidencija prskanja i gnojidbe po ARKOD parcelama: sredstva iz registra FIS-a, kg dušika po ha, ispis PDF-a i izvoz u format Ministarstva za 2027.">
     <meta property="og:image" content="{{ asset('images/naslovna/hero-polje.jpg') }}">
+    <meta property="og:image:alt" content="AgroLog: evidencija prskanja i gnojidbe">
+    <meta property="og:site_name" content="AgroLog">
     <meta property="og:locale" content="hr_HR">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" as="image" href="{{ asset('images/naslovna/hero-polje.jpg') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -676,6 +679,17 @@
         </div>
     </section>
 
+    {{-- PODIJELI --}}
+    <section class="bg-white px-6 py-10">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-gray-50 px-6 py-5">
+            <div>
+                <div class="font-bold text-gray-900">Znate nekoga kome bi AgroLog olakšao posao?</div>
+                <div class="text-sm text-gray-500">Pošaljite mu link: aplikacija je besplatna za poljoprivrednike.</div>
+            </div>
+            @include('partials.podijeli', ['url' => route('home'), 'naslov' => 'AgroLog: besplatna evidencija prskanja i gnojidbe', 'tekst' => 'Evidencija prskanja i gnojidbe po ARKOD parcelama, ispis PDF-a i izvoz u format Ministarstva.', 'traka' => true])
+        </div>
+    </section>
+
     {{-- FOOTER --}}
     @include('partials.footer')
 
@@ -729,6 +743,7 @@
             };
         }
     </script>
+    @stack('scripts')
     @include('partials.puls')
 </body>
 </html>

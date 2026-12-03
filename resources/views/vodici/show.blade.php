@@ -20,7 +20,10 @@
 @section('content')
     <a href="{{ route('vodici') }}" class="text-sm text-gray-500 hover:text-green-700">← Svi vodiči</a>
     <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mt-3 mb-3 leading-tight">{{ $v['title'] }}</h1>
-    <div class="text-sm text-gray-400 mb-8">Uredništvo AgroLog · {{ \Illuminate\Support\Carbon::parse($v['date'])->format('d.m.Y.') }} · {{ $v['read'] }} čitanja</div>
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-sm text-gray-400">Uredništvo AgroLog · {{ \Illuminate\Support\Carbon::parse($v['date'])->format('d.m.Y.') }} · {{ $v['read'] }} čitanja</div>
+        @include('partials.podijeli', ['naslov' => $v['title'], 'tekst' => $v['excerpt']])
+    </div>
 
     <article class="prose-agro">
         @include('vodici.posts.'.$v['slug'])

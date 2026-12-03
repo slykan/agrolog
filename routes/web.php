@@ -44,6 +44,7 @@ Route::get('/novosti', [SadrzajController::class, 'novostiIndex'])->name('novost
 Route::get('/novosti/{slug}', [SadrzajController::class, 'novost'])->name('novost');
 Route::view('/evidencija-prskanja', 'evidencija.prskanje')->name('evidencija.prskanje');
 Route::view('/evidencija-gnojidbe', 'evidencija.gnojidba')->name('evidencija.gnojidba');
+Route::get('/og/{vrsta}/{slug}.png', [SadrzajController::class, 'ogSlika'])->where(['vrsta' => 'vodic|novost|alat', 'slug' => '[a-z0-9-]+'])->name('og');
 Route::get('/vodici', [SadrzajController::class, 'vodiciIndex'])->name('vodici');
 Route::get('/vodici/{slug}', [SadrzajController::class, 'vodic'])->name('vodic');
 

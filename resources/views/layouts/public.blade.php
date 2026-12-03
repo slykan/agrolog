@@ -12,7 +12,29 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="{{ $title }} – AgroLog">
     <meta property="og:description" content="{{ $description }}">
+    @php
+        // slika za dijeljenje: zadana na stranici (proizvod, gospodarstvo), inače izrađena za vodič / novost / alat, inače fotografija s naslovne
+        $ruta = request()->route();
+        $ogVrsta = ['vodic' => 'vodic', 'novost' => 'novost', 'alat' => 'alat'][$ruta?->getName()] ?? null;
+        $ogSlika = $ogImage ?? null;
+        $ogVelicina = null;
+        if (! $ogSlika && $ogVrsta && \App\Support\OgSlika::sadrzaj($ogVrsta, (string) $ruta->parameter('slug'))) {
+            $ogSlika = route('og', [$ogVrsta, $ruta->parameter('slug')]);
+            $ogVelicina = [\App\Support\OgSlika::SIRINA, \App\Support\OgSlika::VISINA];
+        }
+        if (! $ogSlika) {
+            $ogSlika = asset('images/naslovna/hero-polje.jpg');
+        }
+    @endphp
+    <meta property="og:image" content="{{ $ogSlika }}">
+    @if($ogVelicina)
+    <meta property="og:image:width" content="{{ $ogVelicina[0] }}">
+    <meta property="og:image:height" content="{{ $ogVelicina[1] }}">
+    @endif
+    <meta property="og:image:alt" content="{{ $title }}">
+    <meta property="og:site_name" content="AgroLog">
     <meta property="og:locale" content="hr_HR">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="google-adsense-account" content="ca-pub-3054841074530422">
     @if ($ads ?? false)
         {{-- Oglasi samo na sadržajnim stranicama (alati, vodiči) i tek uz privolu za kolačiće (partials/cookie-consent) --}}
@@ -70,6 +92,16 @@
             @include('partials.oglas', ['mjesto' => $oglasMjesto, 'klasa' => 'mb-8'])
         @endif
         @yield('content')
+
+        @unless($bezDijeljenja ?? false)
+        <div class="no-print mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-gray-50 px-6 py-5">
+            <div>
+                <div class="font-bold text-gray-900">Korisno? Podijelite s drugima</div>
+                <div class="text-sm text-gray-500">Pošaljite link kolegi, susjedu ili u grupu poljoprivrednika.</div>
+            </div>
+            @include('partials.podijeli', ['naslov' => $title, 'tekst' => $description, 'traka' => true])
+        </div>
+        @endunless
     </main>
 
     @include('partials.footer')

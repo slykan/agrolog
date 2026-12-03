@@ -3,6 +3,7 @@
     'description' => 'Odjava od obavijesti AgroLoga.',
     'active' => '',
     'ads' => false,
+    'bezDijeljenja' => true,
 ])
 
 @section('content')

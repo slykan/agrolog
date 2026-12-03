@@ -3,6 +3,7 @@
     'description' => \Illuminate\Support\Str::limit($p->naziv . ' iz mjesta ' . $p->mjesto . ': ' . implode(', ', $p->oznake ?? []) . '. ' . $p->opis, 155),
     'active' => 'gospodarstva',
     'ads' => false,
+    'ogImage' => $p->slikaUrl(),
     'jsonLd' => array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'LocalBusiness',
