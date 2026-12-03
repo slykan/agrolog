@@ -222,6 +222,10 @@
                             if (!p || !p._poligon || !this._map) return;
                             this._map.fitBounds(p._poligon.getBounds(), { padding: [60, 60], maxZoom: 17 });
                             p._poligon.openPopup();
+                            // na mobitelu je popis ispod karte: vrati pogled na kartu
+                            if (!this.puni && window.matchMedia('(max-width: 639.98px)').matches) {
+                                this.$refs.karta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
                         },
 
                         // prikaži samo parcele s odabranom kulturom i centriraj kartu na njih
