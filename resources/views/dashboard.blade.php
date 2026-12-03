@@ -169,8 +169,8 @@
                         </select>
                     </div>
                     {{-- popis prikazanih parcela (ime – ARKOD): na računalu dolje lijevo na karti, na mobitelu ispod karte (u cijelom zaslonu opet na karti); klik približi parcelu --}}
-                    <div x-show="vidljive.length" x-cloak
-                         class="dash-popis mt-2 max-h-60 w-full overflow-y-auto sm:absolute sm:bottom-3 sm:left-3 sm:z-[1001] sm:mt-0 sm:max-h-[45%] sm:w-56 sm:max-w-[calc(100%-5rem)] rounded-lg bg-white/80 p-2 text-sm sm:text-xs text-gray-800 shadow ring-1 ring-black/10 backdrop-blur-sm">
+                    <div x-show="vidljive.length" x-cloak :class="kultura ? 'sm:w-56' : 'sm:w-80'"
+                         class="dash-popis mt-2 max-h-60 w-full overflow-y-auto sm:absolute sm:bottom-3 sm:left-3 sm:z-[1001] sm:mt-0 sm:max-h-[45%] sm:max-w-[calc(100%-5rem)] rounded-lg bg-white/80 p-2 text-sm sm:text-xs text-gray-800 shadow ring-1 ring-black/10 backdrop-blur-sm">
                         <div class="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500"
                              x-text="(kultura || 'Sve parcele') + ' · ' + vidljive.length"></div>
                         <ul>
@@ -178,7 +178,7 @@
                                 <li>
                                     <button type="button" @click="pokaziParcelu(p)"
                                             class="flex w-full items-baseline justify-between gap-2 rounded px-1 py-1 sm:py-0.5 text-left hover:bg-green-50">
-                                        <span class="truncate font-medium" x-text="p.naziv || p.arkod"></span>
+                                        <span class="min-w-0 flex-1 truncate"><span class="font-medium" x-text="p.naziv || p.arkod"></span><span x-show="! kultura && p.kultura" class="text-gray-500" x-text="' · ' + p.kultura"></span></span>
                                         <span class="shrink-0 tabular-nums text-gray-500" x-text="p.naziv ? p.arkod : ''"></span>
                                     </button>
                                 </li>
@@ -213,7 +213,7 @@
                         get vidljive() {
                             return parcele
                                 .filter(p => !this.kultura || (p.popis || []).includes(this.kultura))
-                                .map(p => ({ id: p.id, naziv: p.naziv, arkod: p.arkod }))
+                                .map(p => ({ id: p.id, naziv: p.naziv, arkod: p.arkod, kultura: (p.popis || []).join(', ') }))
                                 .sort((a, b) => String(a.naziv || a.arkod).localeCompare(String(b.naziv || b.arkod), 'hr', { numeric: true }));
                         },
 
