@@ -135,3 +135,6 @@
     .max-w-7xl { max-width: 100% !important; }
     .sm\:px-6, .lg\:px-8, .sm\:px-4, .lg\:px-6, .px-2, .p-6 { padding: 0 !important; }
 }
+/* dashboard karta: na mobitelu je popis parcela ispod karte; u cijelom zaslonu karta puni okvir, popis dolje lijevo na njoj */
+.karta-puni > .dash-karta { height: 100% !important; }
+.karta-puni .dash-popis { position: absolute; left: .75rem; bottom: .75rem; z-index: 1001; margin: 0; width: 14rem; max-width: calc(100% - 5rem); max-height: 45%; }

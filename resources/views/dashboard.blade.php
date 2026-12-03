@@ -154,9 +154,9 @@
                     </div>
                 </div>
                 {{-- okvir karte: gumb za cijeli zaslon (Fullscreen API; na iPhoneu karta prekrije stranicu) --}}
-                <div x-ref="okvir" :class="puni && 'karta-puni'" class="relative h-[28rem]"
+                <div x-ref="okvir" :class="puni && 'karta-puni'" class="relative sm:h-[28rem]"
                      @keydown.escape.window="puni && cijeliZaslon()">
-                    <div x-ref="karta" class="dash-karta h-full w-full rounded-lg ring-1 ring-gray-200 bg-gray-100"></div>
+                    <div x-ref="karta" class="dash-karta h-[28rem] sm:h-full w-full rounded-lg ring-1 ring-gray-200 bg-gray-100"></div>
                     {{-- filter po kulturi (gore lijevo, gdje je bio zoom; zoom je dolje desno iznad trake s izvorima) --}}
                     <div x-show="kulture.length" x-cloak class="absolute top-3 left-3 z-[1001] max-w-[calc(100%-9rem)]">
                         <label for="filterKulture" class="sr-only">Prikaži kulturu</label>
@@ -168,16 +168,16 @@
                             </template>
                         </select>
                     </div>
-                    {{-- popis prikazanih parcela (ime – ARKOD), dolje lijevo; klik približi parcelu --}}
+                    {{-- popis prikazanih parcela (ime – ARKOD): na računalu dolje lijevo na karti, na mobitelu ispod karte (u cijelom zaslonu opet na karti); klik približi parcelu --}}
                     <div x-show="vidljive.length" x-cloak
-                         class="absolute bottom-3 left-3 z-[1001] max-h-[45%] w-56 max-w-[calc(100%-5rem)] overflow-y-auto rounded-lg bg-white/80 p-2 text-xs text-gray-800 shadow ring-1 ring-black/10 backdrop-blur-sm">
+                         class="dash-popis mt-2 max-h-60 w-full overflow-y-auto sm:absolute sm:bottom-3 sm:left-3 sm:z-[1001] sm:mt-0 sm:max-h-[45%] sm:w-56 sm:max-w-[calc(100%-5rem)] rounded-lg bg-white/80 p-2 text-sm sm:text-xs text-gray-800 shadow ring-1 ring-black/10 backdrop-blur-sm">
                         <div class="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500"
                              x-text="(kultura || 'Sve parcele') + ' · ' + vidljive.length"></div>
                         <ul>
                             <template x-for="p in vidljive" :key="p.id">
                                 <li>
                                     <button type="button" @click="pokaziParcelu(p)"
-                                            class="flex w-full items-baseline justify-between gap-2 rounded px-1 py-0.5 text-left hover:bg-green-50">
+                                            class="flex w-full items-baseline justify-between gap-2 rounded px-1 py-1 sm:py-0.5 text-left hover:bg-green-50">
                                         <span class="truncate font-medium" x-text="p.naziv || p.arkod"></span>
                                         <span class="shrink-0 tabular-nums text-gray-500" x-text="p.naziv ? p.arkod : ''"></span>
                                     </button>
