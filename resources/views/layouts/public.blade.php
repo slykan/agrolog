@@ -79,7 +79,8 @@
             .tbl.tbl-kartice td { border-bottom: 1px solid #f1f5f2; padding: .5rem .85rem; text-align: left !important; white-space: normal !important; }
             .tbl.tbl-kartice td:last-child { border-bottom: 0; }
             .tbl.tbl-kartice td:first-child { background: #f3f8ed; color: #0d4f34; font-weight: 700; }
-            .tbl.tbl-kartice td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; font-size: .78rem; font-weight: 600; color: #6b7280; margin-bottom: .1rem; }
+            .tbl.tbl-kartice td[data-label]:not(:first-child) { display: flex; gap: .75rem; }
+            .tbl.tbl-kartice td[data-label]:not(:first-child)::before { content: attr(data-label); flex: 0 0 38%; font-size: .82rem; font-weight: 600; color: #6b7280; }
         }
         .box-note { background: #f3f8ed; border-left: 4px solid #2b7d3b; border-radius: .75rem; padding: 1rem 1.25rem; margin: 1.25rem 0; color: #033b2c; }
         .box-warn { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: .75rem; padding: 1rem 1.25rem; margin: 1.25rem 0; color: #78350f; }
