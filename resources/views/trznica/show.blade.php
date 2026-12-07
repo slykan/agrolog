@@ -5,16 +5,18 @@
     'ads' => false,
     'ogType' => 'product',
     'ogImage' => $proizvod->slikaUrl() ?: $p->slikaUrl(),
-    'jsonLd' => array_filter([
+    // Google (merchant listings) traži sliku: proizvod, inače slika gospodarstva; bez ijedne nema Product podataka
+    'jsonLd' => ($proizvod->slikaUrl() ?: $p->slikaUrl()) ? array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'Product',
         'name' => $proizvod->naziv,
         'description' => $proizvod->opis ? \Illuminate\Support\Str::limit($proizvod->opis, 300) : null,
-        'image' => $proizvod->slikaUrl(),
+        'image' => $proizvod->slikaUrl() ?: $p->slikaUrl(),
+        'brand' => ['@type' => 'Brand', 'name' => $p->naziv],
         'category' => $proizvod->vrsta,
         'offers' => ['@type' => 'Offer', 'price' => number_format((float) $proizvod->cijena, 2, '.', ''), 'priceCurrency' => 'EUR',
             'availability' => 'https://schema.org/InStock', 'seller' => ['@type' => 'Organization', 'name' => $p->naziv]],
-    ]),
+    ]) : null,
 ])
 
 @section('content')
