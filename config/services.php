@@ -49,7 +49,7 @@ return [
 
     'turnstile' => [
         'site_key' => env('CF_TURNSTILE_SITE_KEY'),
-        'secret'   => env('CF_TURNSTILE_SECRET'),
+        'secret' => env('CF_TURNSTILE_SECRET'),
     ],
 
     'firebase' => [
@@ -58,17 +58,18 @@ return [
     ],
 
     'google' => [
-        'client_id'     => env('GOOGLE_CLIENT_ID'),
+        'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect'      => env('GOOGLE_REDIRECT_URI'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
-
 
     // Puls (puls.on-click.hr): statistika posjeta; s ključem ide preko /s/ na agro-log.app da je blokeri (Brave) ne zaustave
     'puls' => [
         'url' => env('PULS_URL', 'https://puls.on-click.hr'),
         'site' => env('PULS_SITE', 'xoezhr0zcs'),
         'key' => env('PULS_PROXY_KEY'),
+        // tajni ključ stranice u Pulsu (Kod i postavke → ID posjetitelja): Puls njime potpisuje upit /s/podaci
+        'veza_tajna' => env('PULS_VEZA_TAJNA'),
     ],
 
 ];
