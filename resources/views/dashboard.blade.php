@@ -76,14 +76,43 @@
                     <h3 class="text-sm font-semibold text-gray-700">Karta mojih parcela</h3>
                     <span class="text-xs text-gray-400" x-text="status"></span>
                 </div>
-                {{-- Prognoza za 5 dana za središte karte (Open-Meteo); prati pomicanje karte --}}
-                <div class="mb-4" x-show="prognoza.length" x-cloak>
+                {{-- Prognoza za 5 dana za središte karte (Open-Meteo); prati pomicanje karte.
+                     Dok se učitava, kostur iste visine drži mjesto (stranica ne skoči); ako prognoza ne stigne, blok se skrije. --}}
+                <div class="mb-4" x-show="prognozaStanje !== 'nema'">
                     <div class="flex items-baseline justify-between mb-2">
                         <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">Prognoza za područje na karti</span>
                         <span class="hidden sm:inline text-[11px] text-gray-400">Prskanje povoljno: vjetar &lt; 15 km/h, kiša &lt; 40 %, bez mraza, 5–30 °C</span>
                     </div>
+                    {{-- kostur: ista oznaka kao prava kartica, sadržaj nevidljiv --}}
+                    <div class="sm:hidden" x-show="! prognoza.length" aria-hidden="true">
+                        <div class="rounded-2xl ring-1 ring-gray-200 bg-gray-100 animate-pulse px-14 py-4">
+                            <div class="invisible">
+                                <div class="flex items-center justify-between">
+                                    <div><p class="text-sm font-bold">danas</p><p class="text-xs">vedro</p></div>
+                                    <span class="text-5xl leading-none">☀️</span>
+                                </div>
+                                <p class="mt-2"><b class="text-3xl">10°</b> <span class="text-lg">2°</span></p>
+                                <div class="mt-2 grid grid-cols-2 gap-2 text-xs"><span>💧 0,0 mm</span><span>💨 vjetar</span></div>
+                                <div class="mt-3 text-xs font-semibold rounded-lg px-2.5 py-1 inline-block">Povoljno za prskanje ✓</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 flex justify-center gap-1.5"><span class="h-1.5 w-6 rounded-full bg-gray-200"></span>@for($k = 1; $k < 5; $k++)<span class="h-1.5 w-1.5 rounded-full bg-gray-200"></span>@endfor</div>
+                    </div>
+                    <div class="hidden sm:grid grid-cols-5 gap-2" x-show="! prognoza.length" aria-hidden="true">
+                        @for($k = 0; $k < 5; $k++)
+                            <div class="rounded-lg border border-gray-200 bg-gray-100 animate-pulse px-3 py-2 text-sm">
+                                <div class="invisible">
+                                    <div class="flex items-center justify-between"><span class="font-semibold">danas</span><span class="text-xl">☀️</span></div>
+                                    <div><b>10°</b> 2°</div>
+                                    <div class="text-xs">0,0 mm · 0 %</div>
+                                    <div class="text-xs">vjetar 0 km/h</div>
+                                    <div class="mt-1 text-[11px] font-semibold rounded px-1.5 py-0.5 inline-block">za prskanje ✓</div>
+                                </div>
+                            </div>
+                        @endfor
+                    </div>
                     {{-- mobitel: jedan veći dan, strelice, povlačenje prstom i sama se vrti svakih 7 s --}}
-                    <div class="sm:hidden" x-data="{
+                    <div class="sm:hidden" x-show="prognoza.length" x-cloak x-data="{
                             i: 0, t: null, x0: null,
                             init() { this.kreni() },
                             destroy() { clearInterval(this.t) },
@@ -136,7 +165,7 @@
                             </template>
                         </div>
                     </div>
-                    <div class="hidden sm:grid grid-cols-5 gap-2">
+                    <div class="hidden sm:grid grid-cols-5 gap-2" x-show="prognoza.length" x-cloak>
                         <template x-for="d in prognoza" :key="d.datum">
                             <div class="rounded-lg border border-gray-200 px-3 py-2 text-sm">
                                 <div class="flex items-center justify-between">
@@ -199,6 +228,7 @@
                     return {
                         status: '',
                         prognoza: [],
+                        prognozaStanje: 'ucitava',   // ucitava | ok | nema
                         puni: false,
                         _map: null,
                         _sloj: null,
@@ -289,7 +319,8 @@
                                 + '&timezone=Europe%2FZagreb&forecast_days=5';
                             const dani = ['ned', 'pon', 'uto', 'sri', 'čet', 'pet', 'sub'];
                             fetch(url).then(r => r.ok ? r.json() : null).then(j => {
-                                if (!j || !j.daily) return;
+                                if (!j || !j.daily) { if (! this.prognoza.length) this.prognozaStanje = 'nema'; return; }
+                                this.prognozaStanje = 'ok';
                                 const d = j.daily;
                                 this.prognoza = d.time.map((datum, i) => {
                                     const [ikona, opis] = this.vrijeme(d.weather_code[i]);
@@ -303,7 +334,7 @@
                                         ...this.ocjenaPrskanja(vjetar, vjerojatnost, d.temperature_2m_min[i], d.temperature_2m_max[i]),
                                     };
                                 });
-                            }).catch(() => {});
+                            }).catch(() => { if (! this.prognoza.length) this.prognozaStanje = 'nema'; });
                         },
 
                         pokreni(el) {
@@ -326,7 +357,8 @@
                                     .bindPopup(`<b>ARKOD ${esc(p.arkod)}</b>${p.naziv ? ' · ' + esc(p.naziv) : ''}<br>${p.ha.toFixed(2).replace('.', ',')} ha<br>${esc(p.kulture) || 'bez aktivnih kultura'}<br><a href="{{ route('parcele') }}">Parcele &amp; Kulture →</a>`);
                                 if (!this.kultura || (p.popis || []).includes(this.kultura)) p._poligon.addTo(sloj);
                             };
-                            const prilagodi = () => { if (sloj.getLayers().length) map.fitBounds(sloj.getBounds(), { padding: [40, 40], maxZoom: 16 }); };
+                            // prognoza odmah za središte parcela, ne čeka kraj pomicanja karte
+                            const prilagodi = () => { if (sloj.getLayers().length) { map.fitBounds(sloj.getBounds(), { padding: [40, 40], maxZoom: 16 }); this.ucitajPrognozu(sloj.getBounds().getCenter()); } };
                             let odgoda;
                             map.on('moveend', () => { clearTimeout(odgoda); odgoda = setTimeout(() => { if (sloj.getLayers().length) this.ucitajPrognozu(map.getCenter()); }, 600); });
 
@@ -343,6 +375,7 @@
                                     const nema = rez.filter(x => !x).length;
                                     this.status = nema ? nema + ' parcela nije pronađeno u ARKOD-u' : '';
                                     prilagodi();
+                                    if (! sloj.getLayers().length) this.prognozaStanje = 'nema';   // nijedna parcela na karti → nema ni prognoze
                                 });
                         },
                     };
