@@ -12,7 +12,9 @@ class ParcelaArkodController extends Controller
 {
     public function __invoke(Request $request, Parcela $parcela): JsonResponse
     {
-        abort_unless($parcela->user_id === $request->user()->id, 404);
+        $vlasnik = $parcela->user_id === $request->user()->id;
+        abort_unless($vlasnik || $request->user()->can('admin'), 404);
+        $poligon = $parcela->arkod_poligon;
 
         if (! $parcela->arkod_poligon && ! $parcela->rucno_ucrtana) {
             try {
@@ -22,13 +24,18 @@ class ParcelaArkodController extends Controller
                 $arkod = null;
             }
             if ($arkod) {
-                $parcela->update(Parcela::arkodPolja($arkod));
+                $polja = Parcela::arkodPolja($arkod);
+                $poligon = $polja['arkod_poligon'] ?? null;
+                // admin samo gleda: podatke korisnikove parcele mijenja jedino vlasnik
+                if ($vlasnik) {
+                    $parcela->update($polja);
+                }
             }
         }
 
         return response()->json([
             'arkod'   => $parcela->arkod_broj,
-            'poligon' => $parcela->arkod_poligon,
+            'poligon' => $poligon,
         ]);
     }
 }

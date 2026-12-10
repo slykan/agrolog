@@ -58,7 +58,8 @@
                 </div>
 
                 {{-- Brojke --}}
-                <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4 content-start">
+                <div class="lg:col-span-2 flex flex-col gap-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     @foreach ([
                         ['Parcela', $user->parcele_count, $ha($parcele->sum('povrsina_ha'))],
                         ['Kultura', $user->kulture_count, $parcele->flatMap->kulture->whereNull('zavrsena_at')->count() . ' aktivnih'],
@@ -71,6 +72,8 @@
                             <div class="text-xs text-gray-400 mt-1">{{ $opis }}</div>
                         </div>
                     @endforeach
+                    </div>
+                    @include('admin.partials.karta-korisnika')
                 </div>
             </div>
 

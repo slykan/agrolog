@@ -43,6 +43,7 @@ class AdminKorisniciTest extends TestCase
             ->assertOk()
             ->assertSee('ARKOD 1708275')
             ->assertSee('Folicur')
+            ->assertSee('karta-korisnika')
             ->assertSee('KAN');
 
         // stavka u izborniku samo adminu

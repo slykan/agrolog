@@ -575,6 +575,7 @@
         $zadnjiKorisnik = \App\Models\User::latest()->value('naziv_gospodarstva') ?: \App\Models\User::latest()->value('name');
         $statsPrskanja  = \App\Models\Prskanje::count();
         $statsGnojidbe  = \App\Models\Gnojidba::count();
+        $statsHektari   = (int) floor((float) \App\Models\Parcela::aktivne()->sum('povrsina_ha'));
     @endphp
     <section class="py-16 bg-white">
         <div class="max-w-5xl mx-auto px-6">
@@ -582,14 +583,18 @@
                 <span class="text-xs font-bold uppercase tracking-[0.3em] text-green-700">Zajednica koja raste</span>
                 <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 mt-2 tracking-tight">Već koriste AgroLog</h2>
             </div>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="text-center p-6 rounded-2xl bg-[#022a20] text-white flex flex-col items-center justify-center">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="col-span-2 md:col-span-1 text-center p-6 rounded-2xl bg-[#022a20] text-white flex flex-col items-center justify-center">
                     <div class="text-4xl font-extrabold text-[#86bc25] mb-1">{{ $statsKorisnici }}+</div>
                     <div class="text-xs text-white/60 font-semibold uppercase tracking-wider">Korisnika</div>
                 </div>
                 <div class="text-center p-6 rounded-2xl bg-[#f3f7f1] ring-1 ring-green-900/10 flex flex-col items-center justify-center">
                     <div class="text-sm font-bold text-green-800 mb-1 leading-snug">{{ $zadnjiKorisnik }}</div>
                     <div class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Zadnji korisnik</div>
+                </div>
+                <div class="text-center p-6 rounded-2xl bg-[#f3f7f1] ring-1 ring-green-900/10 flex flex-col items-center justify-center">
+                    <div class="text-4xl font-extrabold text-green-700 mb-1">{{ number_format($statsHektari, 0, ',', '.') }}+</div>
+                    <div class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Hektara uneseno</div>
                 </div>
                 <div class="text-center p-6 rounded-2xl bg-[#f3f7f1] ring-1 ring-green-900/10 flex flex-col items-center justify-center">
                     <div class="text-4xl font-extrabold text-green-700 mb-1">{{ $statsPrskanja }}+</div>
