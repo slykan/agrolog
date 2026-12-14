@@ -8,7 +8,7 @@
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-[72px]">
-            <div class="flex">
+            <div class="flex flex-1 min-w-0">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
@@ -17,7 +17,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-4 2xl:space-x-6 xl:-my-px xl:ms-6 2xl:ms-8 xl:flex">
+                <div class="hidden xl:flex items-center gap-3 2xl:gap-4 whitespace-nowrap xl:ms-auto">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         Početna
                     </x-nav-link>
@@ -27,7 +27,7 @@
                     {{-- Aktivnosti: podizbornik s gnojidbom i prskanjem --}}
                     <div class="relative inline-flex" x-data="{ akt: false }" @click.outside="akt = false" @keydown.escape.window="akt = false">
                         <button type="button" @click="akt = ! akt" :aria-expanded="akt"
-                                class="inline-flex items-center gap-1 px-1 pt-1 border-b-2 text-sm font-medium leading-5 focus:outline-none transition duration-150 ease-in-out {{ request()->routeIs('kalendar', 'gnojidba', 'prskanje', 'berba', 'radovi') ?'border-green-400 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                                class="inline-flex items-center gap-1 text-sm font-medium focus:outline-none transition {{ request()->routeIs('kalendar', 'gnojidba', 'prskanje', 'berba', 'radovi') ? 'text-green-700' : 'text-gray-600 hover:text-green-700' }}">
                             Aktivnosti
                             <svg class="h-4 w-4 transition" :class="akt && 'rotate-180'" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                         </button>
@@ -52,7 +52,7 @@
                     {{-- Tržnica: svi oglasi (javno) i moji proizvodi --}}
                     <div class="relative inline-flex" x-data="{ trz: false }" @click.outside="trz = false" @keydown.escape.window="trz = false">
                         <button type="button" @click="trz = ! trz" :aria-expanded="trz"
-                                class="inline-flex items-center gap-1 px-1 pt-1 border-b-2 text-sm font-medium leading-5 focus:outline-none transition duration-150 ease-in-out {{ request()->routeIs('trznica*') ? 'border-green-400 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                                class="inline-flex items-center gap-1 text-sm font-medium focus:outline-none transition {{ request()->routeIs('trznica*') ? 'text-green-700' : 'text-gray-600 hover:text-green-700' }}">
                             Tržnica
                             <svg class="h-4 w-4 transition" :class="trz && 'rotate-180'" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                         </button>
@@ -72,7 +72,7 @@
             <div class="hidden xl:flex xl:items-center xl:ms-2">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+                        <button class="inline-flex items-center ps-2 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-600 bg-white hover:text-green-700 focus:outline-none transition ease-in-out duration-150">
                             <div>{{ $jaStvarni->name }}</div>
 
                             <div class="ms-1">
