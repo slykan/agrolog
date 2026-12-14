@@ -75,15 +75,17 @@
                  idi(k) { this.i = (k + this.n) % this.n; this.kreni() },
              }"
              x-init="kreni()" @mouseenter="stani()" @mouseleave="kreni()">
-        <div class="absolute inset-0 lg:left-[40%] 2xl:left-[34%] overflow-hidden">
+        <div class="absolute inset-0 lg:left-[max(40%,calc(50%-140px))] overflow-hidden">
             @foreach($slajdovi as $k => $sl)
                 <img src="{{ asset('images/naslovna/' . $sl['slika']) }}" alt="{{ $sl['alt'] }}"
                      class="absolute inset-0 w-full h-full object-cover {{ $sl['pozicija'] }} transition-opacity duration-1000" @if($k > 0) x-cloak @endif
                      :class="i === {{ $k }} ? 'opacity-100' : 'opacity-0'" @if($k === 0) fetchpriority="high" @else loading="lazy" decoding="async" @endif>
             @endforeach
+            {{-- na računalu prijelaz s lijevog ruba slike; slika počinje uz desni kraj teksta (tekst je u max-w-6xl) --}}
+            <div class="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#022a20] via-[#022a20]/70 via-20% to-transparent to-55%"></div>
         </div>
-        {{-- zatamnjenje: na mobitelu preko cijele slike, na računalu prijelaz s lijeva --}}
-        <div class="absolute inset-0 bg-[#022a20]/80 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#022a20] lg:from-[40%] lg:via-[#022a20]/70 lg:via-[52%] lg:to-transparent lg:to-[75%] 2xl:from-[34%] 2xl:via-[44%] 2xl:to-[66%]"></div>
+        {{-- zatamnjenje na mobitelu preko cijele slike --}}
+        <div class="absolute inset-0 bg-[#022a20]/80 lg:hidden"></div>
         <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#022a20] to-transparent"></div>
 
         <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-14 lg:pt-24 lg:pb-20">
