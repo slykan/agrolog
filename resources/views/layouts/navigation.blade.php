@@ -49,9 +49,6 @@
                     <x-nav-link :href="route('troskovi')" :active="request()->routeIs('troskovi')">
                         Troškovi
                     </x-nav-link>
-                    <x-nav-link :href="route('izvjestaji')" :active="request()->routeIs('izvjestaji*')">
-                        Izvještaji
-                    </x-nav-link>
                     {{-- Tržnica: svi oglasi (javno) i moji proizvodi --}}
                     <div class="relative inline-flex" x-data="{ trz: false }" @click.outside="trz = false" @keydown.escape.window="trz = false">
                         <button type="button" @click="trz = ! trz" :aria-expanded="trz"
@@ -92,6 +89,9 @@
                             Profil
                         </x-dropdown-link>
                         @endunless
+                        <x-dropdown-link :href="route('izvjestaji')">
+                            Izvještaji
+                        </x-dropdown-link>
                         @if($brojKlijenata || $jaStvarni->je_savjetnik)
                         <x-dropdown-link :href="route('klijenti')">
                             Klijenti ({{ $brojKlijenata }})
@@ -159,7 +159,6 @@
             <x-responsive-nav-link :href="route('skladiste')" :active="request()->routeIs('skladiste')">Skladište</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('mehanizacija')" :active="request()->routeIs('mehanizacija')">Mehanizacija</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('troskovi')" :active="request()->routeIs('troskovi')">Troškovi</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('izvjestaji')" :active="request()->routeIs('izvjestaji*')">Izvještaji</x-responsive-nav-link>
             <div class="ps-4 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Tržnica</div>
             <x-responsive-nav-link :href="route('trznica')" :active="request()->routeIs('trznica')" class="ps-7">Svi oglasi</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('trznica.moji')" :active="request()->routeIs('trznica.moji*')" class="ps-7">Moji proizvodi</x-responsive-nav-link>
@@ -179,6 +178,9 @@
                     Profil
                 </x-responsive-nav-link>
                 @endunless
+                <x-responsive-nav-link :href="route('izvjestaji')" :active="request()->routeIs('izvjestaji*')">
+                    Izvještaji
+                </x-responsive-nav-link>
                 @if($brojKlijenata || $jaStvarni->je_savjetnik)
                 <x-responsive-nav-link :href="route('klijenti')">
                     Klijenti ({{ $brojKlijenata }})
