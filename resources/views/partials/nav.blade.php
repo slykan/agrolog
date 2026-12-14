@@ -1,6 +1,6 @@
 @php $active = $active ?? ''; @endphp
 <header x-data="{ open: false }" class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-100">
-    <div class="{{ ($siroko ?? false) ? 'px-6 sm:px-10 lg:px-14 xl:px-20' : 'max-w-6xl mx-auto px-6' }} py-4 flex items-center justify-between">
+    <div class="{{ ($siroko ?? false) ? 'px-6 sm:px-10 lg:px-14 xl:px-20' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8' }} py-4 flex items-center justify-between">
         <a href="/" class="flex items-center">
             <x-application-logo class="h-10" />
         </a>

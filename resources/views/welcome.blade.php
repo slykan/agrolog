@@ -88,7 +88,7 @@
         <div class="absolute inset-0 bg-[#022a20]/80 lg:hidden"></div>
         <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#022a20] to-transparent"></div>
 
-        <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-14 lg:pt-24 lg:pb-20">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 lg:pt-24 lg:pb-20">
             <div class="max-w-xl">
                 {{-- istaknuta novost --}}
                 @php
