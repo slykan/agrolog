@@ -48,7 +48,7 @@
 <body class="font-sans antialiased text-gray-800 bg-white">
 
     {{-- NAV --}}
-    @include('partials.nav', ['siroko' => true])
+    @include('partials.nav')
 
     {{-- HERO: tamno, slike koje se izmjenjuju desno (lijevo zatamnjeno), uz svaku sliku svoj tekst --}}
     @php
@@ -86,7 +86,7 @@
         <div class="absolute inset-0 bg-[#022a20]/80 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#022a20] lg:from-[40%] lg:via-[#022a20]/70 lg:via-[52%] lg:to-transparent lg:to-[75%] 2xl:from-[34%] 2xl:via-[44%] 2xl:to-[66%]"></div>
         <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#022a20] to-transparent"></div>
 
-        <div class="relative px-6 sm:px-10 lg:px-14 xl:px-20 pt-16 pb-14 lg:pt-24 lg:pb-20">
+        <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-14 lg:pt-24 lg:pb-20">
             <div class="max-w-xl">
                 {{-- istaknuta novost --}}
                 @php
