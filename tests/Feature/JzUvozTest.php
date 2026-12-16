@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\CitajJz;
 use App\Livewire\JzUvoz;
 use App\Models\Parcela;
 use App\Models\User;
@@ -9,6 +10,7 @@ use App\Support\JzUvoz as Citac;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use RuntimeException;
 use Tests\TestCase;
@@ -71,6 +73,36 @@ class JzUvozTest extends TestCase
         $this->assertSame('Velika', Parcela::where('user_id', $u->id)->where('arkod_broj', '1513440')->value('naziv'));
         $this->assertStringContainsString('Uvezeno parcela: 2, vraćeno iz arhive: 1', session('jz-uvoz'));
         Process::assertRan(fn ($p) => $p->command[0] === 'pdftotext');
+    }
+
+    public function test_na_serveru_pdf_cita_worker_a_komponenta_ceka_rezultat(): void
+    {
+        config(['agrolog.jz_u_pozadini' => true]);   // kao na serveru: PHP-FPM bez proc_open
+        Process::fake(['*' => Process::result($this->tekst())]);
+        Queue::fake();
+        $u = User::factory()->create();
+
+        $c = Livewire::actingAs($u)->test(JzUvoz::class)
+            ->call('otvori')
+            ->set('pdf', UploadedFile::fake()->create('zahtjev.pdf', 50, 'application/pdf'))
+            ->assertSee('Čitam zahtjev');
+        $this->assertNotNull($c->get('cita'));
+        $this->assertSame([], $c->get('pregled'));
+
+        $posao = null;
+        Queue::assertPushedOn('jz', CitajJz::class, function (CitajJz $j) use (&$posao, $u) {
+            $posao = $j;
+
+            return str_starts_with($j->kljuc, $u->id . ':') && is_file($j->putanja);
+        });
+        $c->call('provjeri')->assertSet('pregled', []);   // worker još nije gotov
+
+        $posao->handle();
+        $this->assertFileDoesNotExist($posao->putanja);   // PDF se briše odmah nakon čitanja
+
+        $c->call('provjeri')->assertSet('cita', null);
+        $this->assertCount(5, $c->get('pregled'));
+        $this->assertSame(['1513440', '1838616', '1612597', '1700001', '1871953'], $c->get('odabrane'));
     }
 
     public function test_pogresan_pdf_pokazuje_poruku(): void

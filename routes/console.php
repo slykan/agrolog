@@ -95,4 +95,4 @@ Schedule::command('kalendar:jutro')->dailyAt('06:30')->timezone('Europe/Zagreb')
 Schedule::command('kalendar:vecer')->dailyAt('18:00')->timezone('Europe/Zagreb');
 
 // red čekanja (obavijesti mailom): obrađuje se svake minute preko cron schedule:run
-Schedule::command('queue:work database --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();
+Schedule::command('queue:work database --queue=jz,default --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();

@@ -2,10 +2,13 @@
 
 namespace App\Livewire;
 
+use App\Jobs\CitajJz;
 use App\Models\Parcela;
 use App\Support\JzUvoz as Citac;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -34,6 +37,11 @@ class JzUvoz extends Component
 
     public string $greska = '';
 
+    /** PDF se čita u redu čekanja (CitajJz); dok čeka, ovdje je slučajni ključ rezultata. */
+    public ?string $cita = null;
+
+    public ?string $citaOd = null;
+
     public function otvori(): void
     {
         $this->otvoren = true;
@@ -41,7 +49,7 @@ class JzUvoz extends Component
 
     public function zatvori(): void
     {
-        $this->reset(['otvoren', 'pdf', 'pregled', 'odabrane', 'godina', 'greska']);
+        $this->reset(['otvoren', 'pdf', 'pregled', 'odabrane', 'godina', 'greska', 'cita', 'citaOd']);
     }
 
     public function updatedPdf(): void
@@ -50,17 +58,65 @@ class JzUvoz extends Component
         $this->pregled = [];
         $this->validate(['pdf' => 'required|file|mimes:pdf|max:12288'], [], ['pdf' => 'PDF zahtjeva']);
 
-        try {
-            $podaci = Citac::procitaj(Citac::tekst($this->pdf->getRealPath()));
-        } catch (RuntimeException $e) {
-            $this->greska = $e->getMessage();
+        if (! self::uPozadini()) {
+            try {
+                $this->prikazi(Citac::procitaj(Citac::tekst($this->pdf->getRealPath())));
+            } catch (RuntimeException $e) {
+                $this->greska = $e->getMessage();
+            } finally {
+                $this->pdf->delete();   // osobni podaci (OIB, IBAN) se ne čuvaju
+                $this->pdf = null;
+            }
 
             return;
-        } finally {
-            $this->pdf->delete();   // osobni podaci (OIB, IBAN) se ne čuvaju
-            $this->pdf = null;
         }
 
+        // web (PHP-FPM) nema proc_open: PDF ide workeru, koji ga pročita i obriše
+        $dir = storage_path('app/jz-uvoz');
+        @mkdir($dir, 0700, true);
+        $this->cita = Str::random(32);
+        $this->citaOd = now()->toIso8601String();
+        $putanja = $dir . '/' . $this->cita . '.pdf';
+        copy($this->pdf->getRealPath(), $putanja);
+        $this->pdf->delete();
+        $this->pdf = null;
+        CitajJz::dispatch($this->kljucZaKorisnika(), $putanja)->onConnection('database')->onQueue('jz');
+    }
+
+    /** wire:poll dok worker čita PDF. */
+    public function provjeri(): void
+    {
+        if (! $this->cita) {
+            return;
+        }
+        $rezultat = Cache::pull(CitajJz::cacheKljuc($this->kljucZaKorisnika()));
+        if (! $rezultat) {
+            if ($this->citaOd && now()->diffInMinutes($this->citaOd, true) >= 4) {
+                $this->reset(['cita', 'citaOd']);
+                $this->greska = 'Čitanje traje predugo. Pokušajte ponovno za nekoliko minuta.';
+            }
+
+            return;
+        }
+        $this->reset(['cita', 'citaOd']);
+        isset($rezultat['podaci']) ? $this->prikazi($rezultat['podaci']) : $this->greska = $rezultat['greska'];
+    }
+
+    /** Lokalno i u testovima PHP može pokrenuti pdftotext odmah; na serveru FPM ima isključen proc_open. */
+    public static function uPozadini(): bool
+    {
+        return (bool) (config('agrolog.jz_u_pozadini')
+            ?? in_array('proc_open', array_map('trim', explode(',', (string) ini_get('disable_functions'))), true));
+    }
+
+    private function kljucZaKorisnika(): string
+    {
+        return auth()->id() . ':' . $this->cita;
+    }
+
+    /** @param array{godina: ?int, parcele: list<array{arkod: string, naziv: string, uporaba: string, povrsina_ha: float}>} $podaci */
+    private function prikazi(array $podaci): void
+    {
         $postojece = $this->postojece();
         $this->godina = $podaci['godina'];
         $this->pregled = array_map(function (array $p) use ($postojece) {

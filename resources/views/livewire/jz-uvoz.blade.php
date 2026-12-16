@@ -19,7 +19,12 @@
                 <button type="button" wire:click="zatvori" class="text-gray-400 hover:text-gray-600" aria-label="Zatvori">✕</button>
             </div>
 
-            @if(! $pregled)
+            @if($cita)
+                <div wire:poll.2s="provjeri" class="flex items-center gap-3 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">
+                    <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"/><path d="M22 12a10 10 0 00-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                    Čitam zahtjev… obično traje do jedne minute. Možete ostati na stranici.
+                </div>
+            @elseif(! $pregled)
                 <label class="block">
                     <span class="sr-only">PDF Jedinstvenog zahtjeva</span>
                     <input type="file" wire:model="pdf" accept="application/pdf,.pdf"
