@@ -682,23 +682,20 @@
     <section class="relative overflow-hidden bg-[#022a20] -mb-8">
         <img src="{{ asset('images/naslovna/polja-zalazak.jpg') }}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
         <div class="absolute inset-0 bg-gradient-to-b from-[#022a20]/70 via-[#022a20]/75 to-[#022a20]/95"></div>
-        <div class="relative max-w-2xl mx-auto px-6 py-24 text-center text-white">
-            <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">Počnite danas — <span class="text-[#86bc25]">besplatno</span></h2>
-            <p class="text-white/85 mb-9 text-lg">Digitalizirajte svoje agro zapise i uvijek imajte pregled nad parcelama.</p>
-            <a href="{{ route('register') }}" class="inline-flex items-center gap-2 bg-[#86bc25] hover:bg-[#9ccf3e] text-[#022a20] font-extrabold px-9 py-4 rounded-xl transition text-lg shadow-[0_10px_40px_-10px_rgba(134,188,37,.8)]">
-                Kreirajte račun <span aria-hidden="true">→</span>
-            </a>
-        </div>
-    </section>
-
-    {{-- PODIJELI --}}
-    <section class="bg-white px-6 py-10">
-        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-gray-50 px-6 py-5">
-            <div>
-                <div class="font-bold text-gray-900">Znate nekoga kome bi AgroLog olakšao posao?</div>
-                <div class="text-sm text-gray-500">Pošaljite mu link: aplikacija je besplatna za poljoprivrednike.</div>
+        {{-- lijevo: poziv na registraciju, desno: podijeli (na mobitelu jedno ispod drugog) --}}
+        <div class="relative max-w-6xl mx-auto px-6 py-20 md:py-24 grid md:grid-cols-2 gap-10 md:gap-14 items-center text-white">
+            <div class="text-center md:text-left">
+                <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">Počnite danas — <span class="text-[#86bc25]">besplatno</span></h2>
+                <p class="text-white/85 mb-9 text-lg">Digitalizirajte svoje agro zapise i uvijek imajte pregled nad parcelama.</p>
+                <a href="{{ route('register') }}" class="inline-flex items-center gap-2 bg-[#86bc25] hover:bg-[#9ccf3e] text-[#022a20] font-extrabold px-9 py-4 rounded-xl transition text-lg shadow-[0_10px_40px_-10px_rgba(134,188,37,.8)]">
+                    Kreirajte račun <span aria-hidden="true">→</span>
+                </a>
             </div>
-            @include('partials.podijeli', ['url' => route('home'), 'naslov' => 'AgroLog: besplatna evidencija prskanja i gnojidbe', 'tekst' => 'Evidencija prskanja i gnojidbe po ARKOD parcelama, ispis PDF-a i izvoz u format Ministarstva.', 'traka' => true])
+            <div class="rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur-md p-7 md:p-8 text-center md:text-left">
+                <div class="text-xl font-bold mb-2">Znate nekoga kome bi AgroLog olakšao posao?</div>
+                <p class="text-white/75 mb-6">Pošaljite mu link: aplikacija je besplatna za poljoprivrednike.</p>
+                @include('partials.podijeli', ['url' => route('home'), 'naslov' => 'AgroLog: besplatna evidencija prskanja i gnojidbe', 'tekst' => 'Evidencija prskanja i gnojidbe po ARKOD parcelama, ispis PDF-a i izvoz u format Ministarstva.', 'traka' => true])
+            </div>
         </div>
     </section>
 
