@@ -145,6 +145,25 @@
                             <p><strong>Nemate ARKOD?</strong> Parcelu možete <a href="#parcela-bez-arkoda" class="font-medium underline">ručno ucrtati na karti</a>.</p>
                         </div>
 
+                        <h3 id="uvoz-jedinstvenog-zahtjeva" class="scroll-mt-24 font-semibold text-gray-800 text-lg mt-6">Sve parcele odjednom: uvoz iz Jedinstvenog zahtjeva (PDF)</h3>
+                        <p>Ako ste već predali Jedinstveni zahtjev, ne morate parcele upisivati jednu po jednu. Iz AGRONET-a preuzmite PDF zahtjeva i učitajte ga u AgroLog.</p>
+                        <p class="font-medium text-gray-800">1. PDF iz AGRONET-a</p>
+                        <ol class="list-decimal pl-6 space-y-1">
+                            <li>Prijavite se na <a href="https://agronet.apprrr.hr" target="_blank" rel="noopener" class="text-green-700 underline">agronet.apprrr.hr</a> (e-Građani ili korisničko ime i zaporka Agencije)</li>
+                            <li>Odaberite <strong>Izravna plaćanja i IAKS mjere ruralnog razvoja</strong></li>
+                            <li>U popisu zahtjeva, kod zadnjeg podnesenog zahtjeva, kliknite <strong>Ažuriraj</strong></li>
+                            <li>Kod <strong>Predispis zahtjeva</strong> kliknite <strong>Preuzmi dokument</strong> i spremite PDF</li>
+                            <li>Izađite iz AGRONET-a bez izmjena. Ne klikajte <strong>Uredi list</strong> ni <strong>Podnesi</strong>, da ne pokrenete izmjenu zahtjeva</li>
+                        </ol>
+                        <p class="font-medium text-gray-800">2. Uvoz u AgroLog</p>
+                        <ol class="list-decimal pl-6 space-y-1">
+                            <li>Na stranici <strong>Parcele &amp; Kulture</strong> kliknite <strong>Uvezi parcele iz Jedinstvenog zahtjeva (PDF)</strong> (isto je i na početnoj stranici)</li>
+                            <li>Odaberite spremljeni PDF. AgroLog iz Lista B i B1 pročita sve ARKOD parcele s domaćim nazivom, vrstom uporabe i površinom</li>
+                            <li>U pregledu su nove parcele već označene. Parcele koje već imate preskaču se, a one iz arhive vratite kvačicom</li>
+                            <li>Kliknite <strong>Uvezi označene</strong>. Parcele se pokažu na karti, a kulture im dodajete gumbom <strong>+ Kultura</strong></li>
+                        </ol>
+                        <p class="text-sm text-gray-500">PDF se briše odmah nakon čitanja. Spremaju se samo ARKOD broj, naziv i površina parcela, a OIB, IBAN i ostali osobni podaci iz zahtjeva ne spremaju se nigdje. AgroLog ništa ne šalje Agenciji.</p>
+
                         <h3 class="font-semibold text-gray-800 text-lg mt-6">Dodavanje parcele — ARKOD broj i karta</h3>
                         <ol class="list-decimal pl-6 space-y-1">
                             <li>Kliknite <strong>+ Nova parcela</strong></li>

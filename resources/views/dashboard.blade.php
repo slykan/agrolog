@@ -386,6 +386,10 @@
                     <span class="text-3xl" aria-hidden="true">&#128506;</span>
                     <span class="text-sm text-gray-600"><b class="block text-gray-900">Vaše parcele na karti</b>Dodajte prvu ARKOD parcelu i AgroLog će je pokazati na satelitskoj karti sa službenom površinom.</span>
                 </a>
+                <a href="{{ route('parcele', ['uvoz' => 1]) }}#uvoz-jz" class="mt-2 flex items-center gap-4 bg-white shadow-sm rounded-xl p-4 border border-dashed border-green-300 hover:bg-green-50 transition">
+                    <span class="text-2xl" aria-hidden="true">&#128196;</span>
+                    <span class="text-sm text-gray-600"><b class="block text-gray-900">Imate Jedinstveni zahtjev iz AGRONET-a?</b>Učitajte PDF i sve parcele uvezite odjednom.</span>
+                </a>
             @endif
 
             @include('partials.oglas', ['mjesto' => 'dashboard'])
@@ -453,7 +457,7 @@
             <div class="bg-white shadow-sm rounded-xl p-6">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-semibold text-gray-700">Moje parcele</h3>
-                    <a href="{{ route('parcele') }}" class="text-xs text-green-700 hover:underline">Upravljaj &rarr;</a>
+                    <span class="flex items-center gap-3"><a href="{{ route('parcele', ['uvoz' => 1]) }}#uvoz-jz" class="text-xs text-green-700 hover:underline">Uvezi iz zahtjeva (PDF)</a><a href="{{ route('parcele') }}" class="text-xs text-green-700 hover:underline">Upravljaj &rarr;</a></span>
                 </div>
                 <table class="w-full text-sm">
                     <thead>

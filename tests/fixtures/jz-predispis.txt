@@ -1,0 +1,30 @@
+                                                                      LIST A           barcode
+                                                           Zahtjev za intervenciju za
+
+                                                                   2026. godinu
+
+OPG HORVAT IVAN                                 12345 6
+                                                                         (MIBPG)
+21. 01. Osnovna potpora dohotku za održivost                                                                                 ha
+31.05. Minimalni udio leguminoza od 20% unutar poljoprivrednih površina                                                      ha
+   70.01.01. Korištenje feromonskih klopki 2026 1234567 Oranica 1,00
+                                                                                                         LIST B                            barcode
+                                                                                   Prijava proizvodnje za izravna plaćanja za
+
+                                                                                                      2026. godinu
+
+MIBPG 1             2  3              4     5           6                                                           OPG HORVAT IVAN, ULICA 1, SELO
+
+1 TABLA                1513440              182723 Oranica         16,19 0                                                   0
+
+2 TABLA                1513440              182724 Oranica         16,19 0                                                   0
+
+3 KOD GROBLJA 1        1838616                          Oranica    0,56 0                                                    0
+
+4 KRČEVINE             1612597              182952 Oranica         5,76 0                                                    0
+
+5                      1700001                          Trajni travnjak   2,40 0                                             0
+                                                                                                                    LIST B1                         barcode
+1       ŠIMUNIĆ KLENJE    1871953 Oranica                          0,70                          0
+                                                          LIST C              barcode
+1  HR123456  1234567 Krava 12,50
