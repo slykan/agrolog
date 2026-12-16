@@ -164,6 +164,15 @@
                         </ol>
                         <p class="text-sm text-gray-500">PDF se briše odmah nakon čitanja. Spremaju se samo ARKOD broj, naziv i površina parcela, a OIB, IBAN i ostali osobni podaci iz zahtjeva ne spremaju se nigdje. AgroLog ništa ne šalje Agenciji.</p>
 
+                        <h3 id="eko-sheme" class="scroll-mt-24 font-semibold text-gray-800 text-lg mt-6">Eko sheme: obveze, provjere i dokumenti za Agenciju</h3>
+                        <p>U izborniku <strong>Aktivnosti → Eko sheme</strong> (ili gumbom <strong>🌱 Eko sheme</strong> na stranici Parcele &amp; Kulture) označite eko sheme za koje ste u Listu A Jedinstvenog zahtjeva tražili potporu (31.01. do 31.08.). Za svaku odabranu shemu AgroLog pokaže:</p>
+                        <ul class="list-disc pl-6 space-y-1">
+                            <li><strong>obveze</strong> prepisane iz Izjave o provođenju aktivnosti za Eko sheme u zahtjevu,</li>
+                            <li><strong>provjere iz vaše evidencije</strong>: udio leguminoza na oranicama i mineralna gnojidba leguminoza (31.05), primjena stajskog gnoja po parcelama i granica 170 kg N/ha (31.04), oranje u Ostalim radovima (31.06), mineralna gnojiva na trajnim nasadima (31.08),</li>
+                            <li><strong>popis dokumenata</strong> koje treba dostaviti Agenciji do 31.12. (plan gnojidbe, analize tla i gnoja, Obrazac 1. ili 2. iz Priloga 4. Pravilnika, računi) s kvačicama za ono što ste već pripremili.</li>
+                        </ul>
+                        <p>Stranicu možete ispisati ili spremiti kao PDF gumbom <strong>Ispis / PDF</strong>. Provjere su pomoć; mjerodavni su Pravilnik i upute Agencije.</p>
+
                         <h3 class="font-semibold text-gray-800 text-lg mt-6">Dodavanje parcele — ARKOD broj i karta</h3>
                         <ol class="list-decimal pl-6 space-y-1">
                             <li>Kliknite <strong>+ Nova parcela</strong></li>

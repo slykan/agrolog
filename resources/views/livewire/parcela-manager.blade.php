@@ -36,6 +36,9 @@
            class="inline-flex items-center gap-1.5 rounded-md border border-green-700 px-2.5 py-1 text-xs font-semibold text-green-800 hover:bg-green-50">
             📋 Priprema za Jedinstveni zahtjev {{ \App\Http\Controllers\JedinstveniZahtjevController::godina() }}.
         </a>
+        <a href="{{ route('eko-sheme') }}" class="inline-flex items-center gap-1.5 rounded-md border border-green-700 px-2.5 py-1 text-xs font-semibold text-green-800 hover:bg-green-50">
+            🌱 Eko sheme
+        </a>
     </div>
 
     {{-- Forma za parcelu --}}
