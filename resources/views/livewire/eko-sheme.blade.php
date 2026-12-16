@@ -72,4 +72,5 @@
     @endforelse
 
     <p class="text-xs text-gray-400">Obveze su prepisane iz obrasca Jedinstvenog zahtjeva za 2026. (List A, Izjava o provođenju aktivnosti za Eko sheme). Provjere iz evidencije su pomoć; mjerodavni su Pravilnik i upute Agencije.</p>
+    @include('partials.napomena', ['klasa' => 'rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900'])
 </div>

@@ -88,6 +88,9 @@
             <main>
                 {{ $slot }}
             </main>
+            <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 pt-2 sm:pb-8 print:hidden">
+                @include('partials.napomena', ['klasa' => 'text-center text-xs text-gray-400'])
+            </footer>
             </div>
         </div>
         @include('partials.instaliraj')

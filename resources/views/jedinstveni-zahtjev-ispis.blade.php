@@ -179,6 +179,7 @@
             Oznake „→” su samo podsjetnik na intervencije koje bi mogle doći u obzir; uvjete i iznose provjerite u pravilniku i uputama Agencije.
             AgroLog nije povezan s Agencijom za plaćanja i ne podnosi zahtjev umjesto vas. Izrađeno u AgroLogu, agro-log.app.
         </p>
+        @include('partials.napomena', ['klasa' => 'podnozje'])
     </div>
 </body>
 </html>

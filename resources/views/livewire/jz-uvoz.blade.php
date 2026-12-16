@@ -34,6 +34,7 @@
                 @error('pdf')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
                 @if($greska)<p class="mt-2 text-sm text-red-600">{{ $greska }}</p>@endif
                 <p class="mt-2 text-[11px] text-gray-400">PDF se odmah briše nakon čitanja; spremaju se samo ARKOD broj, naziv i površina parcela.</p>
+                @include('partials.napomena', ['klasa' => 'mt-2 text-[11px] text-gray-400'])
             @else
                 @php
                     $nove = collect($pregled)->where('stanje', 'nova')->count();

@@ -122,6 +122,10 @@ class JzUvozTest extends TestCase
         $this->actingAs($u)->get(route('parcele'))->assertOk()->assertSee('Uvezi parcele iz Jedinstvenog zahtjeva');
         $this->actingAs($u)->get(route('dashboard'))->assertOk()->assertSee('Imate Jedinstveni zahtjev iz AGRONET-a?');
         $this->get(route('docs'))->assertOk()->assertSee('uvoz-jedinstvenog-zahtjeva', false);
+        // napomena da je AgroLog pomoć, a ne službeni sustav: aplikacija, javne stranice, radni list JZ
+        foreach ([route('dashboard'), url('/'), route('jedinstveni-zahtjev'), route('eko-sheme')] as $url) {
+            $this->get($url)->assertOk()->assertSee('AgroLog je pomoć za vođenje evidencije i pripremu, a ne službeni sustav');
+        }
         $this->get(route('novost', 'uvoz-parcela-iz-jedinstvenog-zahtjeva'))->assertOk()->assertSee('Preuzmi dokument');
     }
 }

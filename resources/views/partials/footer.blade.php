@@ -25,6 +25,7 @@
             <a href="{{ route('brisanje') }}" class="hover:text-white transition">Brisanje računa</a>
             <button type="button" onclick="window.dispatchEvent(new CustomEvent('agro-kolacici'))" class="hover:text-white transition">Postavke kolačića</button>
         </div>
+        @include('partials.napomena', ['klasa' => 'max-w-3xl text-center text-xs text-gray-500'])
         <span class="text-gray-500 text-center">© {{ date('Y') }} AgroLog. Sva prava pridržana. Izradio <a href="https://on-click.hr" target="_blank" class="hover:text-white transition">@on-click.hr</a></span>
     </div>
 </footer>
