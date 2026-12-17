@@ -381,17 +381,19 @@
                     ['Ostali radovi i vožnja', 'Oranje, rezidba, košnja i vožnja do parcele s troškom, pa vidite pravu cijenu proizvodnje po hektaru.', 'M13 10V3L4 14h7v7l9-11h-7z', true],
                 ];
             @endphp
-            {{-- klizač: 2 reda, stranica = 3 stupca (računalo) / 2 (tablet) / 1 (mobitel); strelice, točkice, povlačenje prstom --}}
+            {{-- klizač: 1 red, sam se vrti u krug (stoji dok je miš/prst na njemu), stranica = 3 stupca (računalo) / 2 (tablet) / 1 (mobitel); strelice, točkice, povlačenje prstom --}}
             <div x-data="{
                     str: 0, ukupno: 1,
                     korak() { const t = this.$refs.traka; return t.clientWidth + parseFloat(getComputedStyle(t).columnGap || 0); },
                     izracunaj() { const t = this.$refs.traka; this.ukupno = Math.max(1, Math.round((t.scrollWidth - t.clientWidth) / this.korak()) + 1); this.str = Math.min(this.ukupno - 1, Math.round(t.scrollLeft / this.korak())); },
-                    idi(i) { i = (i + this.ukupno) % this.ukupno; this.$refs.traka.scrollTo({ left: i * this.korak(), behavior: 'smooth' }); },
-                 }" x-init="$nextTick(() => izracunaj())" @resize.window.debounce.150ms="izracunaj()"
+                    idi(i) { i = (i + this.ukupno) % this.ukupno; this.$refs.traka.scrollTo({ left: i * this.korak(), behavior: 'smooth' }); this.kreni(); },
+                    stoji: false, sat: null,
+                    kreni() { clearInterval(this.sat); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.sat = setInterval(() => { if (!this.stoji && !document.hidden) this.idi(this.str + 1); }, 4500); },
+                 }" x-init="$nextTick(() => { izracunaj(); kreni(); })" @mouseenter="stoji = true" @mouseleave="stoji = false" @touchstart.passive="stoji = true" @touchend.passive="setTimeout(() => stoji = false, 3000)" @focusin="stoji = true" @focusout="stoji = false" @resize.window.debounce.150ms="izracunaj()"
                  role="region" aria-roledescription="klizač" aria-label="Mogućnosti AgroLoga">
             <div class="relative">
             <div x-ref="traka" @scroll.debounce.80ms="izracunaj()" data-kartice
-                 class="grid grid-rows-2 grid-flow-col gap-5 auto-cols-[100%] sm:auto-cols-[calc((100%_-_1.25rem)/2)] lg:auto-cols-[calc((100%_-_2.5rem)/3)] overflow-x-auto snap-x snap-mandatory scroll-smooth py-3 -my-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                 class="grid grid-rows-1 grid-flow-col gap-5 auto-cols-[100%] sm:auto-cols-[calc((100%_-_1.25rem)/2)] lg:auto-cols-[calc((100%_-_2.5rem)/3)] overflow-x-auto snap-x snap-mandatory scroll-smooth py-3 -my-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 @foreach ($znacajke as $i => [$naslov, $opis, $ikona, $nova])
                     <div class="snap-start group relative p-7 rounded-2xl bg-white ring-1 ring-black/5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
                         @if($nova)
