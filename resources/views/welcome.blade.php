@@ -301,7 +301,7 @@
                     </div>
                 </div>
                 {{-- 3. Skladište --}}
-                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === REPL ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 1">
+                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === 1 ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 1">
                     <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
                     <h3 class="text-lg font-bold text-gray-900">Skladište koje se samo vodi</h3>
                     <p class="mt-2 text-sm text-gray-600 leading-relaxed">Upišete nabavu, a potrošnju iz prskanja i gnojidbe AgroLog oduzima sam. Više skladišta, prijenos i inventura.</p>
@@ -311,7 +311,7 @@
                     </div>
                 </div>
                 {{-- 4. Troškovi i dobit --}}
-                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === REPL ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 2">
+                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === 2 ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 2">
                     <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
                     <h3 class="text-lg font-bold text-gray-900">Troškovi i dobit po hektaru</h3>
                     <p class="mt-2 text-sm text-gray-600 leading-relaxed">Koliko vas stoji hektar pšenice, a koliko donosi kukuruz? Prinos, cijena i potpore — dobit po parceli i kulturi.</p>
@@ -326,7 +326,7 @@
                     </div>
                 </div>
                 {{-- 5. Mehanizacija --}}
-                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === REPL ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 3">
+                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === 3 ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 3">
                     <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 17a2 2 0 104 0 2 2 0 00-4 0zm10 0a2 2 0 104 0 2 2 0 00-4 0M5 17H3v-4l2-5h7l2 5h3a2 2 0 012 2v2h-2M9 17h6M12 8V5"/></svg></div>
                     <h3 class="text-lg font-bold text-gray-900">Strojevi bez propuštenih rokova</h3>
                     <p class="mt-2 text-sm text-gray-600 leading-relaxed">Registracija, osiguranje, servis i pregled prskalice — podsjetnik mailom prije isteka, obnova jednim klikom.</p>
@@ -336,7 +336,7 @@
                     </div>
                 </div>
                 {{-- 6. Izvještaji i pregled --}}
-                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === REPL ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 4">
+                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === 4 ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 4">
                     <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
                     <h3 class="text-lg font-bold text-gray-900">Izvještaji i zvono s upozorenjima</h3>
                     <p class="mt-2 text-sm text-gray-600 leading-relaxed">Pregled gospodarstva s grafom, izvještaji za bilo koje razdoblje (PDF, Excel, CSV) i zvono koje javi karence, rokove i što treba dopuniti.</p>
