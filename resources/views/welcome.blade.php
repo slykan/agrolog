@@ -432,7 +432,6 @@
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </button>
             </div>
-            <p class="mt-3 text-center text-xs text-gray-500">{{ count($znacajke) }} mogućnosti · povucite ili kliknite strelice</p>
             </div>
             <p class="mt-8 text-center text-sm text-gray-500">
                 Povezano sa službenim izvorima: ARKOD (Agencija za plaćanja), registar sredstava FIS-a i format evidencije Ministarstva poljoprivrede.
