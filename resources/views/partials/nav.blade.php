@@ -16,7 +16,9 @@
             <a href="{{ route('about') }}" class="text-sm font-medium transition {{ $active === 'about' ? 'text-green-700' : 'text-gray-600 hover:text-green-700' }}">O nama</a>
             <a href="{{ route('contact') }}" class="text-sm font-medium transition {{ $active === 'contact' ? 'text-green-700' : 'text-gray-600 hover:text-green-700' }}">Kontakt</a>
             @auth
-                <a href="{{ route('dashboard') }}" class="text-sm font-medium text-gray-600 hover:text-green-700 transition">Moj račun</a>
+                <a href="{{ route('dashboard') }}" title="Moj račun" aria-label="Moj račun" class="w-9 h-9 inline-flex items-center justify-center rounded-full bg-green-600 text-white hover:bg-green-700 transition">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.1a7.5 7.5 0 0115 0A17.9 17.9 0 0112 21.75c-2.68 0-5.22-.58-7.5-1.65z"/></svg>
+                </a>
             @else
                 <a href="{{ route('login') }}" title="Prijava" aria-label="Prijava" class="w-9 h-9 inline-flex items-center justify-center rounded-full text-gray-600 ring-1 ring-gray-200 hover:text-green-700 hover:ring-green-400 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.1a7.5 7.5 0 0115 0A17.9 17.9 0 0112 21.75c-2.68 0-5.22-.58-7.5-1.65z"/></svg>
