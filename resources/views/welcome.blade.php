@@ -381,10 +381,19 @@
                     ['Ostali radovi i vožnja', 'Oranje, rezidba, košnja i vožnja do parcele s troškom, pa vidite pravu cijenu proizvodnje po hektaru.', 'M13 10V3L4 14h7v7l9-11h-7z', true],
                 ];
             @endphp
-            <div x-data="{ sve: false }">
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" data-kartice>
+            {{-- klizač: 2 reda, stranica = 3 stupca (računalo) / 2 (tablet) / 1 (mobitel); strelice, točkice, povlačenje prstom --}}
+            <div x-data="{
+                    str: 0, ukupno: 1,
+                    korak() { const t = this.$refs.traka; return t.clientWidth + parseFloat(getComputedStyle(t).columnGap || 0); },
+                    izracunaj() { const t = this.$refs.traka; this.ukupno = Math.max(1, Math.round((t.scrollWidth - t.clientWidth) / this.korak()) + 1); this.str = Math.min(this.ukupno - 1, Math.round(t.scrollLeft / this.korak())); },
+                    idi(i) { i = (i + this.ukupno) % this.ukupno; this.$refs.traka.scrollTo({ left: i * this.korak(), behavior: 'smooth' }); },
+                 }" x-init="$nextTick(() => izracunaj())" @resize.window.debounce.150ms="izracunaj()"
+                 role="region" aria-roledescription="klizač" aria-label="Mogućnosti AgroLoga">
+            <div class="relative">
+            <div x-ref="traka" @scroll.debounce.80ms="izracunaj()" data-kartice
+                 class="grid grid-rows-2 grid-flow-col gap-5 auto-cols-[100%] sm:auto-cols-[calc((100%_-_1.25rem)/2)] lg:auto-cols-[calc((100%_-_2.5rem)/3)] overflow-x-auto snap-x snap-mandatory scroll-smooth py-3 -my-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 @foreach ($znacajke as $i => [$naslov, $opis, $ikona, $nova])
-                    <div @if($i >= 6) x-show="sve" x-cloak x-transition.opacity.duration.400ms @endif class="group relative p-7 rounded-2xl bg-white ring-1 ring-black/5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                    <div class="snap-start group relative p-7 rounded-2xl bg-white ring-1 ring-black/5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
                         @if($nova)
                             <span class="absolute top-5 right-5 text-[10px] font-extrabold uppercase tracking-wider bg-[#86bc25] text-[#022a20] rounded-full px-2 py-0.5">Novo</span>
                         @endif
@@ -396,15 +405,32 @@
                     </div>
                 @endforeach
             </div>
-            @if(count($znacajke) > 6)
-                <div class="mt-8 text-center">
-                    <button type="button" @click="sve = !sve; if (!sve) $el.closest('section').scrollIntoView({ behavior: 'smooth' })"
-                            class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 ring-1 ring-black/10 shadow-sm text-[#022a20] font-semibold px-5 py-2.5 rounded-xl transition">
-                        <span x-text="sve ? 'Prikaži manje' : 'Prikaži sve mogućnosti ({{ count($znacajke) }})'">Prikaži sve mogućnosti ({{ count($znacajke) }})</span>
-                        <svg class="w-4 h-4 transition-transform" :class="sve && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
+            {{-- strelice sa strane (računalo) --}}
+            <button type="button" @click="idi(str - 1)" aria-label="Prethodne mogućnosti" x-show="ukupno > 1"
+                    class="hidden lg:flex absolute top-1/2 -left-5 xl:-left-14 -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-white ring-1 ring-black/10 shadow-md text-[#022a20] hover:bg-[#86bc25] transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button type="button" @click="idi(str + 1)" aria-label="Sljedeće mogućnosti" x-show="ukupno > 1"
+                    class="hidden lg:flex absolute top-1/2 -right-5 xl:-right-14 -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-white ring-1 ring-black/10 shadow-md text-[#022a20] hover:bg-[#86bc25] transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            </div>
+            {{-- točkice + strelice (mobitel) --}}
+            <div class="mt-8 flex items-center justify-center gap-4" x-show="ukupno > 1">
+                <button type="button" @click="idi(str - 1)" aria-label="Prethodne mogućnosti" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white ring-1 ring-black/10 shadow-sm text-[#022a20]">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <div class="flex items-center gap-2">
+                    <template x-for="i in ukupno" :key="i">
+                        <button type="button" @click="idi(i - 1)" :aria-label="'Stranica ' + i" :aria-current="str === i - 1"
+                                class="h-2.5 rounded-full transition-all duration-300" :class="str === i - 1 ? 'w-8 bg-[#022a20]' : 'w-2.5 bg-[#022a20]/25 hover:bg-[#022a20]/50'"></button>
+                    </template>
                 </div>
-            @endif
+                <button type="button" @click="idi(str + 1)" aria-label="Sljedeće mogućnosti" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white ring-1 ring-black/10 shadow-sm text-[#022a20]">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+            <p class="mt-3 text-center text-xs text-gray-500">{{ count($znacajke) }} mogućnosti · povucite ili kliknite strelice</p>
             </div>
             <p class="mt-8 text-center text-sm text-gray-500">
                 Povezano sa službenim izvorima: ARKOD (Agencija za plaćanja), registar sredstava FIS-a i format evidencije Ministarstva poljoprivrede.
