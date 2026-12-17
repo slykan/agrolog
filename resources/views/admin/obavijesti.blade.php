@@ -60,6 +60,14 @@
                             Pošalji svima ({{ $primatelja }})
                         </button>
                     </div>
+                    <div class="flex flex-wrap gap-2 pt-2 border-t">
+                        <span class="w-full text-xs text-gray-500">Samo push u mobilnoj aplikaciji, bez maila (naslov + početak teksta, klik otvara poveznicu gumba):</span>
+                        <button name="akcija" value="proba_app" class="btn-secondary">Proba pusha meni</button>
+                        <button name="akcija" value="aplikacija" class="btn-primary"
+                                onclick="return confirm('Poslati push svim korisnicima aplikacije ({{ $korisnikaAplikacije }})? Mail se ne šalje.')">
+                            Samo korisnicima aplikacije ({{ $korisnikaAplikacije }})
+                        </button>
+                    </div>
                     <p class="text-xs text-gray-400">Savjet: prvo pošaljite probu i pogledajte mail u svom sandučiću. Svaki mail ima link za odjavu.</p>
                 </div>
 

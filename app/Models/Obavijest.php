@@ -22,6 +22,12 @@ class Obavijest extends Model
                 ->where(fn ($q) => $q->whereHas('pushPretplate')->orWhereHas('mobilePushDevices'))));
     }
 
+    /** Korisnici s AgroLog aplikacijom na mobitelu i uključenim push obavijestima. */
+    public static function primateljiAplikacije()
+    {
+        return User::where('push_obavijesti', true)->whereHas('mobilePushDevices');
+    }
+
     public static function primatelji()
     {
         return User::whereNull('obavijesti_odjava_at');

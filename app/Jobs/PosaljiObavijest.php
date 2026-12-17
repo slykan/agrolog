@@ -21,7 +21,7 @@ class PosaljiObavijest implements ShouldQueue
     public int $tries = 3;
     public int $backoff = 300;
 
-    public function __construct(public int $obavijestId, public int $userId) {}
+    public function __construct(public int $obavijestId, public int $userId, public bool $samoAplikacija = false) {}
 
     public function handle(): void
     {
@@ -30,6 +30,13 @@ class PosaljiObavijest implements ShouldQueue
 
         if (! $obavijest || ! $user) {
             return;   // u međuvremenu obrisan
+        }
+
+        if ($this->samoAplikacija) {
+            \App\Support\MobilePush::korisniku($user, $obavijest->naslov, Str::limit(trim(html_entity_decode(strip_tags($obavijest->tekst))), 140),
+                $obavijest->gumb_url ?: route('novosti'));
+
+            return;
         }
 
         if (! $user->obavijesti_odjava_at) {

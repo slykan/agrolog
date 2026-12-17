@@ -23,6 +23,7 @@ class ObavijestController extends Controller
         return view('admin.obavijesti', [
             'obavijesti' => Obavijest::latest()->limit(20)->get(),
             'primatelja' => Obavijest::primatelji()->count(),
+            'korisnikaAplikacije' => Obavijest::primateljiAplikacije()->count(),
             'odjavljenih' => User::whereNotNull('obavijesti_odjava_at')->count(),
             'naCekanju' => \Illuminate\Support\Facades\DB::table('jobs')->where('payload', 'like', '%PosaljiObavijest%')->count(),
         ]);
@@ -37,7 +38,7 @@ class ObavijestController extends Controller
             'tekst'      => 'required|string|max:10000',
             'gumb_tekst' => 'nullable|required_with:gumb_url|string|max:60',
             'gumb_url'   => 'nullable|required_with:gumb_tekst|url|max:500',
-            'akcija'     => 'required|in:proba,svima',
+            'akcija'     => 'required|in:proba,svima,proba_app,aplikacija',
         ], [], ['gumb_tekst' => 'tekst gumba', 'gumb_url' => 'poveznica gumba']);
 
         if ($podaci['akcija'] === 'proba') {
@@ -45,6 +46,30 @@ class ObavijestController extends Controller
             Mail::to($request->user()->email)->send(new ObavijestMail($proba, $request->user()));
 
             return back()->withInput()->with('poruka', 'Probni mail poslan na ' . $request->user()->email . '. Provjerite ga pa pošaljite svima.');
+        }
+
+        if ($podaci['akcija'] === 'proba_app') {
+            $n = \App\Support\MobilePush::korisniku($request->user(), $podaci['naslov'],
+                \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags($podaci['tekst']))), 140), $podaci['gumb_url'] ?? route('novosti'));
+
+            return back()->withInput()->with('poruka', $n
+                ? "Probni push poslan na vaše uređaje s aplikacijom ({$n})."
+                : 'Nemate prijavljen uređaj s aplikacijom ili su push obavijesti isključene u vašem profilu.');
+        }
+
+        if ($podaci['akcija'] === 'aplikacija') {
+            $obavijest = Obavijest::create($podaci + ['user_id' => $request->user()->id, 'poslano_at' => now()]);
+            $i = 0;
+            Obavijest::primateljiAplikacije()->orderBy('id')->select('id')->chunkById(500, function ($korisnici) use ($obavijest, &$i) {
+                foreach ($korisnici as $k) {
+                    PosaljiObavijest::dispatch($obavijest->id, $k->id, true)->onConnection('database');
+                    $i++;
+                }
+            });
+            $obavijest->update(['primatelja' => $i]);
+
+            return redirect()->route('admin.obavijesti')->with('poruka',
+                "Push obavijest je u redu za slanje korisnicima aplikacije: {$i}. Stiže u roku od minute, bez maila.");
         }
 
         $obavijest = Obavijest::create($podaci + ['user_id' => $request->user()->id, 'poslano_at' => now()]);
