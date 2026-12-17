@@ -642,26 +642,6 @@
         </div>
     </section>
 
-    {{-- ALATI I VODIČI --}}
-    <section class="pb-16 bg-white">
-        <div class="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-5">
-            <a href="{{ route('alati') }}" class="group flex items-center gap-5 p-6 rounded-2xl ring-1 ring-black/5 bg-white hover:ring-[#86bc25] hover:shadow-lg transition">
-                <span class="w-12 h-12 flex-none rounded-xl bg-[#86bc25]/15 text-green-700 flex items-center justify-center">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                </span>
-                <span class="flex-1"><b class="block text-gray-900">Besplatni alati</b><span class="text-sm text-gray-600">Kalkulator škropiva, gnojiva i karence, pretvornik površina.</span></span>
-                <span class="text-green-700 text-xl group-hover:translate-x-1 transition" aria-hidden="true">→</span>
-            </a>
-            <a href="{{ route('vodici') }}" class="group flex items-center gap-5 p-6 rounded-2xl ring-1 ring-black/5 bg-white hover:ring-[#86bc25] hover:shadow-lg transition">
-                <span class="w-12 h-12 flex-none rounded-xl bg-[#86bc25]/15 text-green-700 flex items-center justify-center">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                </span>
-                <span class="flex-1"><b class="block text-gray-900">Vodiči za evidenciju</b><span class="text-sm text-gray-600">Elektronička evidencija SZB, karenca, gnojidba dušikom i više.</span></span>
-                <span class="text-green-700 text-xl group-hover:translate-x-1 transition" aria-hidden="true">→</span>
-            </a>
-        </div>
-    </section>
-
     {{-- PARTNER PROMO --}}
     <section class="py-14 bg-[#f3f7f1]">
         <div class="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-6">
