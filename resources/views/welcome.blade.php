@@ -123,6 +123,7 @@
                 </div>
 
                 {{-- mobilne aplikacije: Android = izravno preuzimanje APK-a (public/preuzimanje/agrolog.apk, nije u gitu, diže se ručno; ?v= jer Cloudflare drži datoteku u predmemoriji), iPhone još uskoro. Bez službenih Google Play / App Store oznaka. --}}
+                @unless(str_contains((string) request()->userAgent(), 'AgroLogNative/'))
                 <div class="mt-5 flex flex-wrap items-center gap-3">
                     <a href="/preuzimanje/agrolog.apk?v={{ @filemtime(public_path('preuzimanje/agrolog.apk')) ?: 1 }}" download="AgroLog.apk"
                        title="Aplikacija za Android: preuzmi APK (instalacija izvan Google Playa)"
@@ -144,6 +145,7 @@
                         <span class="ml-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white/80">Uskoro</span>
                     </span>
                 </div>
+                @endunless
 
                 <ul class="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-y-5 sm:divide-x sm:divide-white/15 text-sm">
                     <li class="flex items-center gap-2.5 sm:pr-4">
