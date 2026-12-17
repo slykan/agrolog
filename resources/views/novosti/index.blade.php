@@ -32,7 +32,7 @@
     </div>
 
     @if ($novosti->hasPages())
-        <div class="mt-8">{{ $novosti->links() }}</div>
+        <div class="mt-8">@include('partials.stranice', ['p' => $novosti])</div>
     @endif
 
     @if ($novosti->onFirstPage())
