@@ -9,6 +9,16 @@ use Illuminate\View\View;
  */
 class SadrzajController extends Controller
 {
+    /** Česta pitanja o evidenciji (stranica Novosti + FAQPage JSON-LD). */
+    public const PITANJA = [
+        ['Tko mora voditi evidenciju prskanja?', 'Svaki profesionalni korisnik sredstava za zaštitu bilja, odnosno poljoprivrednik koji prska svoje ili tuđe površine, mora voditi evidenciju o svakoj primjeni (Uredba (EZ) 1107/2009, čl. 67.). Od 1. siječnja 2026. evidencija se vodi elektronički i u strojno čitljivom obliku, uz prijelazno razdoblje do 1. siječnja 2027.'],
+        ['Tko mora voditi evidenciju gnojidbe?', 'Gospodarstva na ranjivim područjima moraju je voditi prema Akcijskom programu zaštite voda od onečišćenja nitratima (NN 95/25). I izvan ranjivih područja evidencija gnojidbe traži se kod kontrola potpora i u certificiranoj proizvodnji.'],
+        ['Što se upisuje u evidenciju prskanja?', 'Za svaku primjenu: puni naziv sredstva i registracijski broj, datum primjene, dozu, parcelu i površinu te kulturu. Od 2027. Ministarstvov format traži i EPPO kod kulture i fenofazu (BBCH).'],
+        ['Što se upisuje u evidenciju gnojidbe?', 'Gospodarstvo i MIBPG, ARKOD parcelu ili katastarsku česticu, površinu i kulturu, a za svako gnojivo datum, vrstu (formulaciju ili vrstu stajskog gnoja) te količinu po hektaru i ukupno.'],
+        ['Koliko dugo se evidencija čuva?', 'Uredba 1107/2009 traži najmanje tri godine, a savjetodavna služba preporučuje pet. U AgroLogu evidencija ostaje spremljena i kad na parceli zamijenite kulturu.'],
+        ['Je li AgroLog besplatan?', 'Da. Registracija, evidencija prskanja i gnojidbe, ispis PDF-a i izvoz u Excel su besplatni. AgroLog radi u pregledniku na mobitelu, tabletu i računalu.'],
+    ];
+
     public const ALATI = [
         'kalkulator-skropiva' => ['naziv' => 'Kalkulator škropiva', 'ico' => '💧', 'opis' => 'Koliko sredstva i vode ide u spremnik prskalice i koliko punjenja treba za tvoju površinu.'],
         'kalkulator-gnojiva' => ['naziv' => 'Kalkulator gnojiva', 'ico' => '🌱', 'opis' => 'Iz željenih kg dušika, fosfora ili kalija po hektaru izračunaj koliko KAN-a, UREE ili NPK gnojiva treba.'],
@@ -76,9 +86,14 @@ class SadrzajController extends Controller
         ];
     }
 
-    public function novostiIndex(): View
+    public function novostiIndex(\Illuminate\Http\Request $request): View
     {
-        return view('novosti.index', ['novosti' => self::novosti()]);
+        $sve = collect(self::novosti());
+        $str = max(1, (int) $request->query('page', 1));
+        $novosti = new \Illuminate\Pagination\LengthAwarePaginator($sve->forPage($str, 10)->values(), $sve->count(), 10, $str, ['path' => route('novosti')]);
+        abort_if($str > 1 && $novosti->isEmpty(), 404);
+
+        return view('novosti.index', ['novosti' => $novosti, 'pitanja' => self::PITANJA]);
     }
 
     public function novost(string $slug): View

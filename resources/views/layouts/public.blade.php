@@ -6,7 +6,7 @@
     <title>{{ $title }} – AgroLog</title>
     <meta name="description" content="{{ $description }}">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
     @include('partials.favicon')
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -55,6 +55,7 @@
     @endisset
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+    @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .prose-agro { color: #374151; font-size: 1.05rem; line-height: 1.75; }

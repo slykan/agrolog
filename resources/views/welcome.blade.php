@@ -24,21 +24,12 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
     @php
-        $pitanja = [
-            ['Tko mora voditi evidenciju prskanja?', 'Svaki profesionalni korisnik sredstava za zaštitu bilja, odnosno poljoprivrednik koji prska svoje ili tuđe površine, mora voditi evidenciju o svakoj primjeni (Uredba (EZ) 1107/2009, čl. 67.). Od 1. siječnja 2026. evidencija se vodi elektronički i u strojno čitljivom obliku, uz prijelazno razdoblje do 1. siječnja 2027.'],
-            ['Tko mora voditi evidenciju gnojidbe?', 'Gospodarstva na ranjivim područjima moraju je voditi prema Akcijskom programu zaštite voda od onečišćenja nitratima (NN 95/25). I izvan ranjivih područja evidencija gnojidbe traži se kod kontrola potpora i u certificiranoj proizvodnji.'],
-            ['Što se upisuje u evidenciju prskanja?', 'Za svaku primjenu: puni naziv sredstva i registracijski broj, datum primjene, dozu, parcelu i površinu te kulturu. Od 2027. Ministarstvov format traži i EPPO kod kulture i fenofazu (BBCH).'],
-            ['Što se upisuje u evidenciju gnojidbe?', 'Gospodarstvo i MIBPG, ARKOD parcelu ili katastarsku česticu, površinu i kulturu, a za svako gnojivo datum, vrstu (formulaciju ili vrstu stajskog gnoja) te količinu po hektaru i ukupno.'],
-            ['Koliko dugo se evidencija čuva?', 'Uredba 1107/2009 traži najmanje tri godine, a savjetodavna služba preporučuje pet. U AgroLogu evidencija ostaje spremljena i kad na parceli zamijenite kulturu.'],
-            ['Je li AgroLog besplatan?', 'Da. Registracija, evidencija prskanja i gnojidbe, ispis PDF-a i izvoz u Excel su besplatni. AgroLog radi u pregledniku na mobitelu, tabletu i računalu.'],
-        ];
         $jsonLd = [
             '@context' => 'https://schema.org',
             '@graph' => [
                 ['@type' => 'SoftwareApplication', 'name' => 'AgroLog', 'url' => route('home'), 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Android',
                  'inLanguage' => 'hr', 'description' => 'Besplatna aplikacija za evidenciju prskanja i gnojidbe po ARKOD parcelama.',
                  'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']],
-                ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($p) => ['@type' => 'Question', 'name' => $p[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $p[1]]], $pitanja)],
             ],
         ];
     @endphp
@@ -460,7 +451,7 @@
         </div>
     </section>
 
-    {{-- SEO: evidencija prskanja i gnojidbe, što se upisuje + česta pitanja (pitanja su i u JSON-LD u <head>) --}}
+    {{-- SEO: evidencija prskanja i gnojidbe, što se upisuje --}}
     <section id="evidencija" class="scroll-mt-24 py-20 bg-white">
         <div class="max-w-5xl mx-auto px-6">
             <div class="text-center mb-12">
@@ -495,19 +486,6 @@
                     </ul>
                     <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2"><a href="{{ route('evidencija.gnojidba') }}" class="font-semibold text-green-700 hover:underline">Evidencija gnojidbe u AgroLogu &rarr;</a><a href="{{ route('vodic', 'evidencija-gnojidbe-sto-upisati') }}" class="font-semibold text-green-700 hover:underline">Vodič: evidencija gnojidbe &rarr;</a></div>
                 </div>
-            </div>
-
-            <h2 class="mt-16 mb-6 text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight text-center">Česta pitanja o evidenciji</h2>
-            <div class="divide-y divide-gray-200 border-y border-gray-200">
-                @foreach ($pitanja as [$pitanje, $odgovor])
-                    <details class="group py-4" @if($loop->first) open @endif>
-                        <summary class="flex cursor-pointer list-none [&::-webkit-details-marker]:hidden items-center justify-between gap-4 font-bold text-gray-900">
-                            <h3 class="text-base md:text-lg">{{ $pitanje }}</h3>
-                            <span class="flex-none text-green-700 transition group-open:rotate-45 text-2xl leading-none" aria-hidden="true">+</span>
-                        </summary>
-                        <p class="mt-3 text-gray-600 leading-relaxed">{{ $odgovor }}</p>
-                    </details>
-                @endforeach
             </div>
         </div>
     </section>
