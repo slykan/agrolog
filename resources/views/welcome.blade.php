@@ -281,9 +281,17 @@
                         </div>
                     </div>
                 </div>
-
+                {{-- 2.–6. klizač: savjetnik, skladište, troškovi, strojevi, izvještaji (sam se vrti, stoji pod mišem/prstom) --}}
+                <div class="rounded-3xl bg-[#f3f7f1] ring-1 ring-black/5 p-7 flex flex-col"
+                     x-data="{ i: 0, n: 5, sat: null, stoji: false,
+                        kreni() { clearInterval(this.sat); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.sat = setInterval(() => { if (!this.stoji && !document.hidden) this.i = (this.i + 1) % this.n; }, 4500); },
+                        idi(k) { this.i = (k + this.n) % this.n; this.kreni(); } }"
+                     x-init="kreni()" @mouseenter="stoji = true" @mouseleave="stoji = false" @focusin="stoji = true" @focusout="stoji = false"
+                     @touchstart.passive="stoji = true" @touchend.passive="setTimeout(() => stoji = false, 3000)"
+                     role="region" aria-roledescription="klizač" aria-label="Upravljanje gospodarstvom">
+                    <div class="grid flex-1 overflow-hidden">
                 {{-- 2. Pristup savjetniku --}}
-                <div class="rounded-3xl bg-[#f3f7f1] ring-1 ring-black/5 p-7 flex flex-col">
+                <div class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === 0 ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 0">
                     <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
                     <h3 class="text-lg font-bold text-gray-900">Pozovite savjetnika</h3>
                     <p class="mt-2 text-sm text-gray-600 leading-relaxed">Agronom, savjetodavna služba ili zadruga vidi — ili vodi — vašu evidenciju. Svaka izmjena se bilježi, a pristup ukidate jednim klikom.</p>
@@ -292,9 +300,8 @@
                         <p class="text-gray-500 px-1">05.11.2026. · Prskanje: novi zapis</p>
                     </div>
                 </div>
-
                 {{-- 3. Skladište --}}
-                <div class="rounded-3xl bg-[#f3f7f1] ring-1 ring-black/5 p-7 flex flex-col">
+                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === REPL ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 1">
                     <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
                     <h3 class="text-lg font-bold text-gray-900">Skladište koje se samo vodi</h3>
                     <p class="mt-2 text-sm text-gray-600 leading-relaxed">Upišete nabavu, a potrošnju iz prskanja i gnojidbe AgroLog oduzima sam. Više skladišta, prijenos i inventura.</p>
@@ -303,9 +310,8 @@
                         <p class="flex justify-between rounded-lg bg-amber-50 px-3 py-2 ring-1 ring-amber-200"><span class="text-gray-800">Roundup</span><span class="font-semibold text-amber-800">4 L · pri kraju</span></p>
                     </div>
                 </div>
-
                 {{-- 4. Troškovi i dobit --}}
-                <div class="rounded-3xl bg-[#f3f7f1] ring-1 ring-black/5 p-7 flex flex-col">
+                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === REPL ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 2">
                     <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
                     <h3 class="text-lg font-bold text-gray-900">Troškovi i dobit po hektaru</h3>
                     <p class="mt-2 text-sm text-gray-600 leading-relaxed">Koliko vas stoji hektar pšenice, a koliko donosi kukuruz? Prinos, cijena i potpore — dobit po parceli i kulturi.</p>
@@ -319,9 +325,8 @@
                         @endforeach
                     </div>
                 </div>
-
                 {{-- 5. Mehanizacija --}}
-                <div class="rounded-3xl bg-[#f3f7f1] ring-1 ring-black/5 p-7 flex flex-col">
+                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === REPL ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 3">
                     <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 17a2 2 0 104 0 2 2 0 00-4 0zm10 0a2 2 0 104 0 2 2 0 00-4 0M5 17H3v-4l2-5h7l2 5h3a2 2 0 012 2v2h-2M9 17h6M12 8V5"/></svg></div>
                     <h3 class="text-lg font-bold text-gray-900">Strojevi bez propuštenih rokova</h3>
                     <p class="mt-2 text-sm text-gray-600 leading-relaxed">Registracija, osiguranje, servis i pregled prskalice — podsjetnik mailom prije isteka, obnova jednim klikom.</p>
@@ -330,18 +335,33 @@
                         <p class="flex justify-between rounded-lg bg-white px-3 py-2 ring-1 ring-black/5"><span class="text-gray-800">Prskalica · Pregled</span><span class="font-semibold text-green-700">vrijedi</span></p>
                     </div>
                 </div>
-
-                {{-- 6. Izvještaji i pregled (preko cijele širine, da ne ostane sama u redu) --}}
-                <div class="lg:col-span-3 rounded-3xl bg-[#f3f7f1] ring-1 ring-black/5 p-7 flex flex-col lg:grid lg:grid-cols-[auto_1fr_16rem] lg:items-center lg:gap-x-8">
-                    <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4 lg:mb-0 lg:row-span-2"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
-                    <h3 class="text-lg font-bold text-gray-900 lg:col-start-2 lg:self-end">Izvještaji i zvono s upozorenjima</h3>
-                    <p class="mt-2 text-sm text-gray-600 leading-relaxed lg:col-start-2 lg:row-start-2 lg:self-start">Pregled gospodarstva s grafom, izvještaji za bilo koje razdoblje (PDF, Excel, CSV) i zvono koje javi karence, rokove i što treba dopuniti.</p>
-                    <div class="mt-auto pt-5 lg:pt-0 lg:col-start-3 lg:row-start-1 lg:row-span-2 flex items-end gap-1.5 h-16" aria-hidden="true">
+                {{-- 6. Izvještaji i pregled --}}
+                <div x-cloak class="col-start-1 row-start-1 flex flex-col transition duration-500" :class="i === REPL ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none invisible'" :aria-hidden="i !== 4">
+                    <div class="w-11 h-11 rounded-xl bg-[#022a20] flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+                    <h3 class="text-lg font-bold text-gray-900">Izvještaji i zvono s upozorenjima</h3>
+                    <p class="mt-2 text-sm text-gray-600 leading-relaxed">Pregled gospodarstva s grafom, izvještaji za bilo koje razdoblje (PDF, Excel, CSV) i zvono koje javi karence, rokove i što treba dopuniti.</p>
+                    <div class="mt-auto pt-5 flex items-end gap-1.5 h-20" aria-hidden="true">
                         @foreach([30, 55, 40, 90, 65, 35, 50] as $i => $v)
                             <span class="flex-1 rounded-t {{ $i === 3 ? 'bg-green-600' : 'bg-green-300' }}" style="height: {{ $v }}%"></span>
                         @endforeach
                     </div>
                 </div>
+
+                    </div>
+                    <div class="mt-5 flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <template x-for="k in n" :key="k">
+                                <button type="button" @click="idi(k - 1)" :aria-label="'Kartica ' + k" :aria-current="i === k - 1"
+                                        class="h-2 rounded-full transition-all duration-300" :class="i === k - 1 ? 'w-6 bg-[#022a20]' : 'w-2 bg-[#022a20]/25 hover:bg-[#022a20]/50'"></button>
+                            </template>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" @click="idi(i - 1)" aria-label="Prethodna" class="w-8 h-8 flex items-center justify-center rounded-full bg-white ring-1 ring-black/10 text-[#022a20] hover:bg-[#86bc25] transition"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+                            <button type="button" @click="idi(i + 1)" aria-label="Sljedeća" class="w-8 h-8 flex items-center justify-center rounded-full bg-white ring-1 ring-black/10 text-[#022a20] hover:bg-[#86bc25] transition"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <div class="mt-10 flex flex-wrap items-center gap-4">
