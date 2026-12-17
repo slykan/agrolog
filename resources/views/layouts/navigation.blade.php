@@ -64,6 +64,9 @@
                             <a href="{{ route('gospodarstva') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Gospodarstva</a>
                         </div>
                     </div>
+                    <x-nav-link :href="route('docs')" :active="request()->routeIs('docs')">
+                        Upute
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -165,6 +168,7 @@
             <x-responsive-nav-link :href="route('trznica')" :active="request()->routeIs('trznica')" class="ps-7">Svi oglasi</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('trznica.moji')" :active="request()->routeIs('trznica.moji*')" class="ps-7">Moji proizvodi</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('gospodarstva')" class="ps-7">Gospodarstva</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('docs')" :active="request()->routeIs('docs')">Upute</x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
