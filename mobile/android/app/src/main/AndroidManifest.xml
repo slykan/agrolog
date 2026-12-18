@@ -25,6 +25,32 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="agrolog" android:host="auth" android:path="/google" />
             </intent-filter>
+            <!-- Android App Links: linkovi iz maila na agro-log.app otvaraju aplikaciju (assetlinks.json na serveru).
+                 Samo stranice aplikacije; /auth (Google prijava) i odjava iz maila ostaju u pregledniku. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="agro-log.app" />
+                <data android:pathPrefix="/dashboard" />
+                <data android:pathPrefix="/novosti" />
+                <data android:pathPrefix="/vodici" />
+                <data android:pathPrefix="/prskanje" />
+                <data android:pathPrefix="/gnojidba" />
+                <data android:pathPrefix="/radovi" />
+                <data android:pathPrefix="/berba" />
+                <data android:pathPrefix="/parcele" />
+                <data android:pathPrefix="/kalendar" />
+                <data android:pathPrefix="/eko-sheme" />
+                <data android:pathPrefix="/skladiste" />
+                <data android:pathPrefix="/troskovi" />
+                <data android:pathPrefix="/izvjestaji" />
+                <data android:pathPrefix="/mehanizacija" />
+                <data android:pathPrefix="/jedinstveni-zahtjev" />
+                <data android:pathPrefix="/preporuke" />
+                <data android:pathPrefix="/profile" />
+                <data android:pathPrefix="/upute" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>
