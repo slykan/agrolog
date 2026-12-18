@@ -56,6 +56,9 @@
                 $parcele = auth()->user()->parcele()->aktivne()->with(['kulture' => fn($q) => $q->orderByDesc('godina')->orderBy('naziv')])->orderBy('arkod_broj')->get();
             @endphp
             @if($parcele->isNotEmpty())
+                @include('partials.na-parceli')
+            @endif
+            @if($parcele->isNotEmpty())
             {{-- Karta svih parcela (oblik iz ARKOD-a; parcele bez spremljenog oblika dohvate se u pozadini) --}}
             @php
                 $zaKartu = $parcele->map(fn ($p) => [

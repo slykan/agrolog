@@ -98,6 +98,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/parcele/pdf', [\App\Http\Controllers\ParceleIspisController::class, 'pdf'])->middleware('throttle:20,1')->name('parcele.pdf');
     Route::get('/gnojidba', fn() => view('gnojidba'))->name('gnojidba');
     Route::get('/prskanje', fn() => view('prskanje'))->name('prskanje');
+    Route::post('/na-parceli', \App\Http\Controllers\NaParceliController::class)->middleware('throttle:30,1')->name('na-parceli');
     Route::get('/berba', fn() => view('berba'))->name('berba');
     Route::get('/radovi', fn() => view('radovi'))->name('radovi');
     Route::get('/eko-sheme', fn() => view('eko-sheme'))->name('eko-sheme');

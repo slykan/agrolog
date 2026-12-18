@@ -6,6 +6,7 @@ use App\Models\PlaniraniRad;
 
 /**
  * Unos iz kalendara: ?datum=Y-m-d otvara formu s tim datumom, ?plan=ID još i popuni kulturu i opis iz plana.
+ * "Na parceli sam": ?kultura=ID otvara formu s odabranom kulturom (samo korisnikova, aktivna).
  * Plan se zatvara tek kad se zapis spremi.
  */
 trait IzKalendara
@@ -32,6 +33,17 @@ trait IzKalendara
             $this->planOpis = $plan->naslov() . ($plan->napomena ? ' · ' . $plan->napomena : '');
             if ($plan->kultura_id) {
                 $this->form['kultura_id'] = $plan->kultura_id;
+            }
+        }
+
+        if (! $plan && ($kulturaId = request()->integer('kultura'))) {
+            $kultura = \App\Models\Kultura::where('id', $kulturaId)->where('user_id', auth()->id())->aktivne()->first(['id']);
+            if ($kultura) {
+                $this->form['kultura_id'] = $kultura->id;
+                if (method_exists($this, 'updatedFormKulturaId')) {
+                    $this->updatedFormKulturaId($kultura->id);
+                }
+                $otvori = true;
             }
         }
 

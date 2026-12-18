@@ -35,6 +35,8 @@ class PrskanjeTable extends Component
     /** Napomena uz sredstvo (nije u registru FIS-a / registracija nije aktivna), za novi i uređeni zapis. */
     public string $sredstvoNapomena = '';
     public string $editSredstvoNapomena = '';
+    /** Poruka nakon "Ponovi zadnje prskanje". */
+    public string $ponovljeno = '';
     protected array $validationAttributes = [
         'form.kultura_id' => 'ARKOD parcela',
         'form.datum_tretiranja' => 'datum tretiranja',
@@ -82,7 +84,38 @@ class PrskanjeTable extends Component
                 $this->updatedFormTrgovackiNazivSredstva($plan->opis);
             }
             $this->showForm = $otvori;
+            if ($otvori && request()->boolean('ponovi') && $this->form['kultura_id']) {
+                $this->ponoviZadnje();
+            }
         }
+    }
+
+    /** Zadnje prskanje odabrane kulture (za gumb "Ponovi zadnje prskanje"), ili null. */
+    public function getZadnjePrskanjeProperty(): ?Prskanje
+    {
+        $kulturaId = (int) ($this->form['kultura_id'] ?? 0);
+
+        return $kulturaId ? Prskanje::where('user_id', auth()->id())->where('kultura_id', $kulturaId)
+            ->whereNotNull('trgovacki_naziv_sredstva')->latest('datum_tretiranja')->latest('id')->first() : null;
+    }
+
+    /** Prepiše sredstvo, dozu, vodu i način primjene iz zadnjeg prskanja iste kulture; datum ostaje današnji. */
+    public function ponoviZadnje(): void
+    {
+        $z = $this->zadnjePrskanje;
+        if (! $z) {
+            return;
+        }
+        foreach (['trgovacki_naziv_sredstva', 'registracijski_broj', 'kolicina_sredstva_l_ha', 'kolicina_vode_l_ha', 'vrsta_uporabe', 'sustav_proizvodnje'] as $polje) {
+            if ($z->{$polje} !== null && $z->{$polje} !== '') {
+                $this->form[$polje] = $z->{$polje};
+            }
+        }
+        $this->updatedFormTrgovackiNazivSredstva($this->form['trgovacki_naziv_sredstva']);
+        if (! $this->form['registracijski_broj'] && $z->registracijski_broj) {
+            $this->form['registracijski_broj'] = $z->registracijski_broj;
+        }
+        $this->ponovljeno = 'Preuzeto iz prskanja ' . $z->datum_tretiranja->format('d.m.Y.') . '. Provjerite količine prije spremanja.';
     }
 
     /** Nova prazna forma; vrsta uporabe i sustav proizvodnje preuzimaju se iz zadnjeg prskanja. */
@@ -274,6 +307,7 @@ class PrskanjeTable extends Component
         $this->showKulturaPicker = false;
         $this->formKulturaSearch = '';
         $this->form = $this->praznaForma();
+        $this->ponovljeno = '';
     }
 
     public function cancelAdd(): void

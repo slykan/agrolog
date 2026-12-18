@@ -176,6 +176,12 @@
                     @endif
                     @if(in_array('sredstvo', $visibleColumns))
                     <td data-label="Sredstvo / reg. broj" class="mob-puna p-1 border border-gray-200 min-w-[16rem]">
+                        @if($zadnje = $this->zadnjePrskanje)
+                            <button type="button" wire:click="ponoviZadnje" class="mb-1 w-full rounded-md border border-[#86bc25] bg-[#f3f7f1] px-2 py-1 text-left text-xs font-semibold text-[#033b2c] hover:bg-[#e8f1df]">
+                                ↻ Ponovi zadnje prskanje ({{ $zadnje->datum_tretiranja->format('d.m.Y.') }}: {{ \Illuminate\Support\Str::limit($zadnje->trgovacki_naziv_sredstva, 28) }})
+                            </button>
+                        @endif
+                        @if($ponovljeno)<p class="mb-1 text-xs text-green-700">{{ $ponovljeno }}</p>@endif
                         <input type="text" wire:model.live.blur="form.trgovacki_naziv_sredstva" placeholder="npr. Roundup" class="form-input w-full" list="szb-sredstva" autocomplete="off">
                         <input type="text" wire:key="reg-{{ $form['registracijski_broj'] ?? '' }}" wire:model="form.registracijski_broj" placeholder="registracijski broj (s etikete)" class="form-input w-full mt-1">
                         @error('form.trgovacki_naziv_sredstva')<p class="text-red-500 text-xs">{{ $message }}</p>@enderror
