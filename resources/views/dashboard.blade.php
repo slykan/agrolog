@@ -1,12 +1,8 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Dobrodošli, {{ auth()->user()->naziv_gospodarstva ?: auth()->user()->name }}
-        </h2>
-    </x-slot>
+    <div class="py-3 sm:py-5 lg:py-6">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
 
-    <div class="py-3 sm:py-8 lg:py-10">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 sm:space-y-8">
+            <p class="text-sm text-gray-600">Dobrodošli, <span class="font-semibold text-gray-800">{{ auth()->user()->naziv_gospodarstva ?: auth()->user()->name }}</span></p>
 
             {{-- Savjetnik bez klijenata: jasan put do poziva --}}
             @if(auth()->user()->je_savjetnik && ! request()->attributes->has('savjetnik') && ! \App\Models\Pristup::aktivni()->where('savjetnik_id', auth()->id())->exists())
