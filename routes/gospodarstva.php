@@ -10,6 +10,9 @@ Route::get('/gospodarstva/{slug}/telefon', [PrezentacijaController::class, 'tele
     ->middleware('throttle:20,1')->name('gospodarstvo.telefon');
 
 // Tržnica: proizvodi gospodarstava s popisa
+// Prijavi sadržaj (javno, i bez prijave)
+Route::post('/prijava-sadrzaja', [\App\Http\Controllers\PrijavaSadrzajaController::class, 'spremi'])->middleware('throttle:5,1')->name('prijava-sadrzaja');
+
 Route::get('/trznica', [\App\Http\Controllers\TrznicaController::class, 'index'])->name('trznica');
 Route::get('/trznica/proizvod/{proizvod}', [\App\Http\Controllers\TrznicaController::class, 'show'])->whereNumber('proizvod')->name('trznica.proizvod');
 
@@ -32,6 +35,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/gospodarstva', [PrezentacijaController::class, 'admin'])->name('gospodarstva');
         Route::post('/gospodarstva/{prezentacija}/odobri', [PrezentacijaController::class, 'odobri'])->name('gospodarstva.odobri');
         Route::post('/gospodarstva/{prezentacija}/odbij', [PrezentacijaController::class, 'odbij'])->name('gospodarstva.odbij');
+        Route::get('/prijave', [\App\Http\Controllers\PrijavaSadrzajaController::class, 'admin'])->name('prijave');
+        Route::post('/prijave/{prijava}/ukloni', [\App\Http\Controllers\PrijavaSadrzajaController::class, 'ukloni'])->name('prijave.ukloni');
+        Route::post('/prijave/{prijava}/odbaci', [\App\Http\Controllers\PrijavaSadrzajaController::class, 'odbaci'])->name('prijave.odbaci');
         Route::post('/korisnici/{user}/pozovi-na-popis', [PrezentacijaController::class, 'pozovi'])->name('korisnik.pozovi-popis');
     });
 });

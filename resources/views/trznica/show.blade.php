@@ -53,6 +53,7 @@
                 @endif
             </div>
             @include('gospodarstva._kontakt', ['p' => $p, 'naslov' => 'Kontakt prodavača'])
+            @include('partials.prijavi-sadrzaj', ['tip' => 'proizvod', 'id' => $proizvod->id, 'class' => ''])
         </aside>
     </div>
 
@@ -66,5 +67,5 @@
         </div>
     @endif
 
-    <p class="mt-12 text-xs text-gray-400">AgroLog ne prodaje i ne posreduje u prodaji. Za proizvod, cijenu i dogovor odgovara gospodarstvo. <a href="{{ route('contact') }}" class="underline">Prijavite neprimjeren oglas</a>.</p>
+    <p class="mt-12 text-xs text-gray-400">AgroLog ne prodaje i ne posreduje u prodaji. Za proizvod, cijenu i dogovor odgovara gospodarstvo. Neprimjeren oglas prijavite gumbom „Prijavi sadržaj”.</p>
 @endsection
