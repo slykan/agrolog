@@ -2,7 +2,9 @@
     <div class="py-3 sm:py-5 lg:py-6">
         <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
 
-            <p class="text-sm text-gray-600">Dobrodošli, <span class="font-semibold text-gray-800">{{ auth()->user()->naziv_gospodarstva ?: auth()->user()->name }}</span></p>
+            @unless(auth()->user()->parcele()->aktivne()->exists())
+                <p class="text-sm text-gray-600">Dobrodošli, <span class="font-semibold text-gray-800">{{ auth()->user()->naziv_gospodarstva ?: auth()->user()->name }}</span></p>
+            @endunless
 
             {{-- Savjetnik bez klijenata: jasan put do poziva --}}
             @if(auth()->user()->je_savjetnik && ! request()->attributes->has('savjetnik') && ! \App\Models\Pristup::aktivni()->where('savjetnik_id', auth()->id())->exists())
@@ -71,6 +73,7 @@
             @include('partials.karta')
             <div class="bg-white shadow-sm rounded-xl p-6"
                  x-data="dashKarta(@js($zaKartu))" x-init="pokreni($refs.karta)">
+                <p class="text-sm text-gray-600 mb-2">Dobrodošli, <span class="font-semibold text-gray-800">{{ auth()->user()->naziv_gospodarstva ?: auth()->user()->name }}</span></p>
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-semibold text-gray-700">Karta mojih parcela</h3>
                     <span class="text-xs text-gray-400" x-text="status"></span>
