@@ -122,18 +122,18 @@
                     @endauth
                 </div>
 
-                {{-- mobilne aplikacije: Android = izravno preuzimanje APK-a (public/preuzimanje/agrolog.apk, nije u gitu, diže se ručno; ?v= jer Cloudflare drži datoteku u predmemoriji), iPhone još uskoro. Bez službenih Google Play / App Store oznaka. --}}
+                {{-- mobilne aplikacije: Android = Google Play (zatvoreno testiranje, 18.12.2026 APK maknut s weba), iPhone još uskoro. Bez službenih Google Play / App Store oznaka. --}}
                 @unless(str_contains((string) request()->userAgent(), 'AgroLogNative/'))
                 <div class="mt-5 flex flex-wrap items-center gap-3">
-                    <a href="/preuzimanje/agrolog.apk?v={{ @filemtime(public_path('preuzimanje/agrolog.apk')) ?: 1 }}" download="AgroLog.apk"
-                       title="Aplikacija za Android: preuzmi APK (instalacija izvan Google Playa)"
+                    <a href="https://play.google.com/store/apps/details?id=app.agro_log.mobile" target="_blank" rel="noopener"
+                       title="Aplikacija za Android na Google Playu"
                        class="relative inline-flex items-center gap-2.5 rounded-xl border border-[#86bc25] bg-white/10 px-4 py-2.5 text-white transition hover:-translate-y-0.5 hover:bg-white/15">
                         <svg class="h-6 w-6 text-[#86bc25]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 9.5h9.6c.4 0 .7.3.7.7v6.6c0 .6-.5 1.1-1.1 1.1h-.8v2.4a1 1 0 01-2 0v-2.4h-3.2v2.4a1 1 0 01-2 0v-2.4h-.8c-.6 0-1.1-.5-1.1-1.1v-6.6c0-.4.3-.7.7-.7zM4.6 9.6a1 1 0 011 1v4.6a1 1 0 01-2 0v-4.6a1 1 0 011-1zm14.8 0a1 1 0 011 1v4.6a1 1 0 01-2 0v-4.6a1 1 0 011-1zM8.6 4.2l-.9-1.5a.3.3 0 01.5-.3l.9 1.6A6 6 0 0112 3.4c1 0 2 .2 2.9.6l.9-1.6a.3.3 0 01.5.3l-.9 1.5A5 5 0 0117.6 8.7H6.4a5 5 0 012.2-4.5zM10 6.3a.6.6 0 100 1.2.6.6 0 000-1.2zm4 0a.6.6 0 100 1.2.6.6 0 000-1.2z"/></svg>
                         <span class="leading-tight">
                             <span class="block text-[10px] uppercase tracking-wider text-white/60">Aplikacija za</span>
                             <span class="block text-sm font-semibold">Android</span>
                         </span>
-                        <span class="ml-1 rounded-full bg-[#86bc25] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#022a20]">Preuzmi APK</span>
+                        <span class="ml-1 rounded-full bg-[#86bc25] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#022a20]">Google Play</span>
                     </a>
                     <span title="Aplikacija za iPhone: uskoro"
                           class="relative inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-white/55 cursor-not-allowed select-none">
