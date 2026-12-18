@@ -94,5 +94,8 @@ Artisan::command('kalendar:vecer', function () {
 Schedule::command('kalendar:jutro')->dailyAt('06:30')->timezone('Europe/Zagreb');
 Schedule::command('kalendar:vecer')->dailyAt('18:00')->timezone('Europe/Zagreb');
 
+// dnevnik aktivnosti stariji od godinu dana
+Schedule::command('model:prune', ['--model' => [\App\Models\Aktivnost::class]])->dailyAt('03:40');
+
 // red čekanja (obavijesti mailom): obrađuje se svake minute preko cron schedule:run
 Schedule::command('queue:work database --queue=jz,default --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();

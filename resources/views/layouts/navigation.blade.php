@@ -114,6 +114,9 @@
                             <x-dropdown-link :href="route('admin.korisnici')">
                                 Admin
                             </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.aktivnosti')">
+                                Dnevnik aktivnosti
+                            </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.obavijesti')">
                                 Obavijesti korisnicima
                             </x-dropdown-link>
@@ -204,6 +207,9 @@
                 @can('admin')
                     <x-responsive-nav-link :href="route('admin.korisnici')" :active="request()->routeIs('admin.korisni*')">
                         Admin
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.aktivnosti')" :active="request()->routeIs('admin.aktivnosti')">
+                        Dnevnik aktivnosti
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.obavijesti')" :active="request()->routeIs('admin.obavijesti*')">
                         Obavijesti korisnicima

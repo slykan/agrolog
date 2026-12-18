@@ -124,6 +124,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/oglasi', [\App\Http\Controllers\OglasController::class, 'spremi'])->name('oglasi.spremi');
         Route::post('/oglasi/{oglas}', [\App\Http\Controllers\OglasController::class, 'spremi'])->name('oglasi.azuriraj');
         Route::delete('/oglasi/{oglas}', [\App\Http\Controllers\OglasController::class, 'obrisi'])->name('oglasi.obrisi');
+        Route::get('/aktivnosti', [\App\Http\Controllers\AktivnostiController::class, 'index'])->name('aktivnosti');
         Route::get('/korisnici', [AdminController::class, 'korisnici'])->name('korisnici');
         Route::get('/korisnici/{user}', [AdminController::class, 'korisnik'])->name('korisnik');
         Route::post('/korisnici/{user}/obavijesti', [ObavijestController::class, 'prekidac'])->name('korisnik.obavijesti');

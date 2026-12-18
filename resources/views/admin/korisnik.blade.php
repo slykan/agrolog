@@ -7,7 +7,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $user->name }}</h2>
-            <a href="{{ route('admin.korisnici') }}" class="text-sm text-green-700 hover:underline">&larr; Svi korisnici</a>
+            <div class="flex gap-4 text-sm"><a href="{{ route('admin.aktivnosti', ['korisnik' => $user->id, 'od' => now()->subDays(29)->format('Y-m-d')]) }}" class="text-green-700 hover:underline">Dnevnik aktivnosti</a><a href="{{ route('admin.korisnici') }}" class="text-green-700 hover:underline">&larr; Svi korisnici</a></div>
         </div>
     </x-slot>
 
