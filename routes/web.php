@@ -25,6 +25,7 @@ Route::post('/oglas/{oglas}/{mjesto}/prikaz', [\App\Http\Controllers\OglasContro
 Route::get('/oglas/{oglas}/{mjesto}/klik', [\App\Http\Controllers\OglasController::class, 'klik'])->name('oglas.klik');
 Route::view('/kolacici', 'pravno.kolacici')->name('kolacici');
 Route::view('/brisanje-racuna', 'pravno.brisanje')->name('brisanje');
+Route::view('/android', 'pravno.android')->name('android');
 
 Route::get('/o-nama', function () {
     return view('about');
