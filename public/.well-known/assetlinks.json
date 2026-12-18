@@ -1,0 +1,15 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.agro_log.mobile",
+      "sha256_cert_fingerprints": [
+        "B0:50:ED:D6:33:74:D6:98:09:7B:8E:15:9D:0C:B5:5B:7F:20:F3:69:88:BC:BA:49:74:AE:8D:31:74:5A:D3:5C",
+        "73:67:C2:C7:1F:F5:6E:DF:34:42:58:BB:4B:AB:14:0C:B0:F8:D4:7A:AE:BC:DF:3D:28:BD:C1:3E:CC:3A:D3:DF",
+        "16:92:82:5C:45:DB:AE:30:79:53:03:55:2E:8D:E1:9B:7B:FD:5E:9E:05:57:11:56:6A:12:61:0F:3F:43:BE:B7",
+        "A4:45:27:4C:D1:B6:CC:69:02:B2:BD:28:E5:F1:8C:91:E2:27:76:DF:BC:8A:E2:F0:1D:1F:01:E0:9A:03:D9:CE"
+      ]
+    }
+  }
+]
