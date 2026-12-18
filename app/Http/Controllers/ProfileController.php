@@ -65,7 +65,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         // račun otvoren Googleom ima nasumičnu lozinku koju korisnik ne zna: potvrda upisom vlastitog maila
-        if ($user->google_id && $request->has('potvrda_email')) {
+        if (($user->google_id || $user->apple_id) && $request->has('potvrda_email')) {
             $request->validateWithBag('userDeletion', [
                 'potvrda_email' => ['required', 'string', function ($polje, $v, $greska) use ($user) {
                     if (mb_strtolower(trim((string) $v)) !== mb_strtolower($user->email)) {
@@ -80,6 +80,9 @@ class ProfileController extends Controller
         }
 
         Auth::logout();
+
+        // Apple traži opoziv Sign in with Apple kad se račun obriše
+        \App\Support\AppleLogin::revoke($user);
 
         // javna slika gospodarstva leži u public/, pa je baza ne briše sama
         if ($pz = \App\Models\Prezentacija::where('user_id', $user->id)->first()) {

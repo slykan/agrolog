@@ -39,6 +39,7 @@ class User extends Authenticatable
             'prezentacija_ponudjena_at' => 'datetime',
             'prezentacija_pozvan_at' => 'datetime',
             'password' => 'hashed',
+            'apple_refresh_token' => 'encrypted',
         ];
     }
 

@@ -24,11 +24,11 @@
             </h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                Svi vaši podaci bit će trajno izbrisani. {{ auth()->user()->google_id ? 'Za potvrdu upišite svoju e-mail adresu.' : 'Za potvrdu unesite svoju lozinku.' }}
+                Svi vaši podaci bit će trajno izbrisani. {{ (auth()->user()->google_id || auth()->user()->apple_id) ? 'Za potvrdu upišite svoju e-mail adresu.' : 'Za potvrdu unesite svoju lozinku.' }}
             </p>
 
             <div class="mt-6">
-                @if(auth()->user()->google_id)
+                @if((auth()->user()->google_id || auth()->user()->apple_id))
                     {{-- upišite svoju e-mail adresu --}}
                     <x-input-label for="potvrda_email" value="E-mail adresa računa" class="sr-only" />
                     <x-text-input id="potvrda_email" name="potvrda_email" type="email" class="mt-1 block w-3/4" placeholder="E-mail adresa računa" />

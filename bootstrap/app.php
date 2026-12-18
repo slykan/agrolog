@@ -25,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Apple šalje POST s appleid.apple.com (form_post) i obavijesti server-server: bez CSRF tokena
+        $middleware->validateCsrfTokens(except: ['auth/apple/callback', 'auth/apple/obavijesti']);
         $middleware->appendToGroup('web', ZabiljeziAktivnost::class);
         // savjetnik u klijentovom gospodarstvu (mora biti nakon ZabiljeziAktivnost: aktivnost se bilježi savjetniku)
         $middleware->appendToGroup('web', GospodarstvoSavjetnika::class);

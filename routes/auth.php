@@ -9,12 +9,20 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\SocialAuthController;
+use App\Http\Controllers\Auth\AppleAuthController;
 use App\Http\Controllers\Auth\MobileGoogleController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('auth/google', [SocialAuthController::class, 'redirect'])->name('auth.google');
 Route::get('auth/google/callback', [SocialAuthController::class, 'callback']);
+
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('auth/apple', [AppleAuthController::class, 'redirect'])->name('auth.apple');
+    Route::post('auth/apple/callback', [AppleAuthController::class, 'callback'])->name('auth.apple.callback');
+    Route::post('auth/apple/native', [AppleAuthController::class, 'native'])->name('auth.apple.native');
+});
+Route::post('auth/apple/obavijesti', [AppleAuthController::class, 'obavijesti'])->middleware('throttle:60,1');
 
 Route::middleware('throttle:20,1')->group(function () {
     Route::get('auth/mobile/google', [MobileGoogleController::class, 'prepare'])->name('auth.mobile.google');

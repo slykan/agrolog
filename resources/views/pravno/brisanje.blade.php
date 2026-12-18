@@ -19,7 +19,7 @@
             <li><a href="{{ route('login') }}" class="{{ $a }}">Prijavite se</a> u AgroLog.</li>
             <li>Kliknite svoje ime u gornjem desnom kutu pa <strong>Profil</strong>.</li>
             <li>Na dnu stranice, pod <strong>Brisanje računa</strong>, kliknite <strong>Obriši račun</strong>.</li>
-            <li>Potvrdite lozinkom. Ako ste se registrirali Google računom, potvrdite upisom svoje e-mail adrese.</li>
+            <li>Potvrdite lozinkom. Ako ste se registrirali Google ili Apple računom, potvrdite upisom svoje e-mail adrese. Kod Apple računa ujedno se opoziva i Apple prijava za AgroLog.</li>
         </ol>
     </section>
 
