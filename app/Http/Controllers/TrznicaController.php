@@ -69,18 +69,24 @@ class TrznicaController extends Controller
             return back()->withErrors(['naziv' => 'Možete imati najviše ' . Proizvod::NAJVISE . ' proizvoda. Obrišite one koje više ne nudite.'])->withInput();
         }
 
-        $request->merge(['cijena' => str_replace(',', '.', (string) $request->input('cijena'))]);   // 8,50 → 8.50
+        $request->merge(['cijena' => str_replace(',', '.', (string) $request->input('cijena')),   // 8,50 → 8.50
+            'sidrena_cijena' => str_replace(',', '.', trim((string) $request->input('sidrena_cijena')))]);
         $v = $request->validate([
             'naziv' => 'required|string|min:2|max:100',
             'vrsta' => ['required', Rule::in(Prezentacija::OZNAKE)],
             'cijena' => 'required|numeric|min:0|max:1000000',
+            'sidrena_cijena' => 'nullable|numeric|min:0|max:1000000',
+            'sidrena_datum' => 'nullable|date|before_or_equal:today',
             'jedinica' => ['required', Rule::in(array_keys(Proizvod::JEDINICE))],
             'opis' => 'nullable|string|max:1500',
             'slika' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
             'ukloni_sliku' => 'nullable|boolean',
-        ], [], ['naziv' => 'naziv', 'vrsta' => 'vrsta', 'cijena' => 'cijena', 'jedinica' => 'jedinica', 'opis' => 'opis', 'slika' => 'slika']);
+        ], [], ['naziv' => 'naziv', 'vrsta' => 'vrsta', 'cijena' => 'cijena', 'sidrena_cijena' => 'sidrena cijena', 'sidrena_datum' => 'datum sidrene cijene', 'jedinica' => 'jedinica', 'opis' => 'opis', 'slika' => 'slika']);
 
         $podaci = ['naziv' => trim($v['naziv']), 'vrsta' => $v['vrsta'], 'cijena' => round((float) $v['cijena'], 2),
+            // sidrena: ako je prazna, ista kao cijena; datum: upisani, postojeći ili danas
+            'sidrena_cijena' => round((float) (blank($v['sidrena_cijena'] ?? null) ? $v['cijena'] : $v['sidrena_cijena']), 2),
+            'sidrena_datum' => $v['sidrena_datum'] ?? $proizvod?->sidrena_datum?->toDateString() ?? now('Europe/Zagreb')->toDateString(),
             'jedinica' => $v['jedinica'], 'opis' => blank($v['opis'] ?? null) ? null : trim($v['opis']), 'dostupno' => $request->boolean('dostupno', true)];
         if ($request->hasFile('slika')) {
             Prezentacija::obrisiSliku($proizvod?->slika);

@@ -53,6 +53,17 @@
                             <x-input-error class="mt-2" :messages="$errors->get('cijena')" />
                         </div>
                         <div>
+                            <x-input-label for="sidrena_cijena" value="Sidrena cijena (€)" />
+                            <x-text-input id="sidrena_cijena" name="sidrena_cijena" inputmode="decimal" class="mt-1 block w-full" :value="old('sidrena_cijena', $f && $f->sidrena_cijena !== null ? number_format((float) $f->sidrena_cijena, 2, ',', '') : ($f ? number_format((float) $f->cijena, 2, ',', '') : ''))" placeholder="ista kao cijena" />
+                            <x-input-error class="mt-2" :messages="$errors->get('sidrena_cijena')" />
+                        </div>
+                        <div>
+                            <x-input-label for="sidrena_datum" value="Sidrena cijena vrijedi od" />
+                            <x-text-input id="sidrena_datum" name="sidrena_datum" type="date" class="mt-1 block w-full" :max="now('Europe/Zagreb')->toDateString()" :value="old('sidrena_datum', $f?->sidrena_datum?->toDateString() ?? now('Europe/Zagreb')->toDateString())" />
+                            <x-input-error class="mt-2" :messages="$errors->get('sidrena_datum')" />
+                        </div>
+                        <p class="sm:col-span-2 lg:col-span-4 -mt-2 text-xs text-gray-500">Od 17.11.2026. uz cijenu se ističe i sidrena (bazna) cijena. Ponudili smo istu cijenu, a možete je promijeniti ako ste proizvod prije prodavali po drugoj cijeni. Ako polje ostavite prazno, sidrena cijena bit će jednaka cijeni.</p>
+                        <div>
                             <x-input-label for="jedinica" value="Po *" />
                             <select id="jedinica" name="jedinica" required class="form-input mt-1 block w-full">
                                 @foreach(\App\Models\Proizvod::JEDINICE as $k => $l)
@@ -101,7 +112,7 @@
                                 @endif
                                 <div class="flex-1 min-w-0">
                                     <p class="font-semibold text-gray-900 truncate">{{ $pr->naziv }}</p>
-                                    <p class="text-sm text-gray-600">{{ $pr->cijenaTekst() }} · {{ $pr->vrsta }} · {{ $pr->dostupno ? 'dostupno' : 'nije dostupno' }}</p>
+                                    <p class="text-sm text-gray-600">{{ $pr->cijenaTekst() }}@if($pr->sidrena_cijena !== null) · sidrena {{ number_format((float) $pr->sidrena_cijena, 2, ',', '.') }} €@endif · {{ $pr->vrsta }} · {{ $pr->dostupno ? 'dostupno' : 'nije dostupno' }}</p>
                                 </div>
                                 <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
                                     <form method="post" action="{{ route('trznica.moji.dostupnost', $pr) }}">@csrf<button class="btn-xs-gray">{{ $pr->dostupno ? 'Sakrij' : 'Prikaži' }}</button></form>
@@ -115,4 +126,13 @@
             @endif
         </div>
     </div>
+<script>
+(function () {
+    var c = document.getElementById('cijena'), s = document.getElementById('sidrena_cijena');
+    if (!c || !s) return;
+    var prati = s.value === '' || s.value === c.value;
+    c.addEventListener('input', function () { if (prati) s.value = c.value; });
+    s.addEventListener('input', function () { prati = s.value === '' || s.value === c.value; });
+})();
+</script>
 </x-app-layout>

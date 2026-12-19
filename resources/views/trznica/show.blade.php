@@ -30,6 +30,7 @@
             <p class="mt-5 text-sm text-gray-500"><a href="{{ route('trznica', ['vrsta' => $proizvod->vrsta]) }}" class="rounded-full bg-green-50 px-3 py-1 text-green-900 hover:bg-green-100">{{ $proizvod->vrsta }}</a></p>
             <h1 class="mt-3 text-3xl sm:text-4xl font-bold text-gray-900">{{ $proizvod->naziv }}</h1>
             <p class="mt-2 text-3xl font-extrabold text-green-800">{{ $proizvod->cijenaTekst() }}</p>
+            @if($proizvod->sidrenaTekst())<p class="mt-1 text-sm text-gray-600">{{ $proizvod->sidrenaTekst() }}</p>@endif
             <p class="mt-1 text-xs text-gray-400">Cijena ažurirana {{ $proizvod->updated_at->timezone('Europe/Zagreb')->format('d.m.Y.') }}</p>
             @if($proizvod->opis)
                 <div class="mt-5 text-gray-700 leading-relaxed whitespace-pre-line break-words">{{ $proizvod->opis }}</div>

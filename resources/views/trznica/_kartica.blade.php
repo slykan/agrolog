@@ -11,6 +11,7 @@
     <div class="p-4">
         <h3 class="font-bold text-gray-900 group-hover:text-green-800 line-clamp-2">{{ $pr->naziv }}</h3>
         <p class="mt-1 text-lg font-extrabold text-green-800">{{ $pr->cijenaTekst() }}</p>
+        @if($pr->sidrenaTekst())<p class="text-xs text-gray-500">{{ $pr->sidrenaTekst() }}</p>@endif
         @unless($bezProdavaca ?? false)
             <p class="mt-1 text-sm text-gray-500 truncate">{{ $pr->prezentacija->naziv }} · {{ $pr->prezentacija->mjesto }}</p>
         @endunless

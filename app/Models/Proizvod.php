@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class Proizvod extends Model
 {
     protected $table = 'proizvodi';
-    protected $fillable = ['prezentacija_id', 'naziv', 'vrsta', 'cijena', 'jedinica', 'opis', 'slika', 'dostupno'];
-    protected $casts = ['dostupno' => 'boolean'];
+    protected $fillable = ['prezentacija_id', 'naziv', 'vrsta', 'cijena', 'sidrena_cijena', 'sidrena_datum', 'jedinica', 'opis', 'slika', 'dostupno'];
+    protected $casts = ['dostupno' => 'boolean', 'sidrena_datum' => 'date'];
 
     public const JEDINICE = ['kg' => 'kg', 'L' => 'L', 'kom' => 'kom', 'staklenka' => 'staklenka', 'boca' => 'boca', 'pakiranje' => 'pakiranje',
         'vezica' => 'vezica', 'gajba' => 'gajba', 't' => 't', 'ha' => 'ha', 'sat' => 'sat'];
@@ -27,6 +27,17 @@ class Proizvod extends Model
     public function cijenaTekst(): string
     {
         return number_format((float) $this->cijena, 2, ',', '.') . ' € / ' . $this->jedinica;
+    }
+
+    /** „Sidrena cijena: 9,50 € / kg (19.12.2026.)" ili null ako nije upisana. */
+    public function sidrenaTekst(): ?string
+    {
+        if ($this->sidrena_cijena === null) {
+            return null;
+        }
+
+        return 'Sidrena cijena: ' . number_format((float) $this->sidrena_cijena, 2, ',', '.') . ' € / ' . $this->jedinica
+            . ($this->sidrena_datum ? ' (' . $this->sidrena_datum->format('d.m.Y.') . ')' : '');
     }
 
     /** Ikona za karticu bez slike, prema vrsti (bez 🫒 i 🫙: na Windowsu nemaju znak). */
