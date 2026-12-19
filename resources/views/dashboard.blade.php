@@ -222,8 +222,15 @@
                         <svg x-show="puni" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
                         <span x-text="puni ? 'Zatvori' : 'Cijeli zaslon'"></span>
                     </button>
+                    {{-- mobitel: karta je zaključana da prst pomiče stranicu, a ne kartu; pomiče se tek nakon klika (u cijelom zaslonu uvijek) --}}
+                    <button type="button" x-show="dodir && ! puni" x-cloak @click="pomicanje(! pomice)"
+                            :class="pomice ? 'bg-green-700 text-white ring-green-800' : 'bg-white/95 text-gray-800 ring-black/10'"
+                            class="absolute top-14 right-3 z-[1001] inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium shadow ring-1">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
+                        <span x-text="pomice ? 'Zaključaj kartu' : 'Pomakni kartu'"></span>
+                    </button>
                 </div>
-                <p class="mt-2 text-xs text-gray-400">Kotačićem miša ili gumbima +/− zumirate, povlačenjem pomičete kartu. Klik na parcelu prikazuje kulture. Prognoza: <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline">Open-Meteo</a>.</p>
+                <p class="mt-2 text-xs text-gray-400"><span x-show="! dodir">Kotačićem miša ili gumbima +/− zumirate, povlačenjem pomičete kartu.</span><span x-show="dodir" x-cloak>Kartu pomičete nakon klika na Pomakni kartu ili u cijelom zaslonu, a gumbima +/− zumirate.</span> Klik na parcelu prikazuje kulture. Prognoza: <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline">Open-Meteo</a>.</p>
             </div>
             <script>
                 function dashKarta(parcele) {
@@ -232,6 +239,8 @@
                         prognoza: [],
                         prognozaStanje: 'ucitava',   // ucitava | ok | nema
                         puni: false,
+                        dodir: window.matchMedia('(pointer: coarse)').matches,   // mobitel/tablet: karta zaključana dok se ne klikne "Pomakni kartu"
+                        pomice: false,
                         _map: null,
                         _sloj: null,
                         kultura: '',
@@ -273,8 +282,18 @@
                             if (centriraj && sloj.getLayers().length) this._map.fitBounds(sloj.getBounds(), { padding: [40, 40], maxZoom: 16 });
                         },
 
+                        // prst pomiče i zumira kartu samo kad je otključana (ili u cijelom zaslonu)
+                        pomicanje(da) {
+                            this.pomice = da;
+                            const m = this._map;
+                            if (!m || !this.dodir) return;
+                            const ukljuci = da || this.puni;
+                            ['dragging', 'touchZoom', 'doubleClickZoom'].forEach(h => m[h] && (ukljuci ? m[h].enable() : m[h].disable()));
+                        },
+
                         cijeliZaslon() {
                             this.puni = ! this.puni;
+                            this.pomicanje(false);   // u cijelom zaslonu karta se uvijek pomiče, nakon izlaska opet zaključana
                             const okvir = this.$refs.okvir;
                             if (this.puni) {
                                 document.body.style.overflow = 'hidden';
@@ -343,9 +362,10 @@
                             const map = agroKarta.karta(el, { scrollWheelZoom: 'center' });
                             this._map = map;
                             map.zoomControl.setPosition('bottomright');   // gore lijevo je filter kultura
+                            this.pomicanje(false);
                             // izlaz iz cijelog zaslona tipkom Esc (preglednik) vrati kartu na mjesto
                             document.addEventListener('fullscreenchange', () => {
-                                if (! document.fullscreenElement && this.puni) { this.puni = false; document.body.style.overflow = ''; setTimeout(() => map.invalidateSize(), 200); }
+                                if (! document.fullscreenElement && this.puni) { this.puni = false; this.pomicanje(false); document.body.style.overflow = ''; setTimeout(() => map.invalidateSize(), 200); }
                             });
                             map.setView([45.1, 16.4], 7);   // Hrvatska dok se parcele ne učitaju
                             const sloj = L.featureGroup().addTo(map);
