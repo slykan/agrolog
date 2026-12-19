@@ -49,6 +49,18 @@ class ProfileController extends Controller
         return Redirect::to(route('profile.edit') . '#obavijesti')->with('status', 'obavijesti-spremljene');
     }
 
+    /** Chat podrška (Puls gumb u kutu): prekidač u profilu ili "Ne prikazuj chat podršku" iz samog chata (JSON). */
+    public function chat(Request $request): RedirectResponse|\Illuminate\Http\JsonResponse
+    {
+        $request->user()->forceFill(['chat_podrska' => $request->boolean('ukljuceno')])->save();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return Redirect::to(route('profile.edit') . '#obavijesti')->with('status', 'chat-spremljen');
+    }
+
     /** Praćenje troška goriva: popup za gorivo nakon prskanja i gnojidbe. */
     public function gorivo(Request $request): RedirectResponse
     {

@@ -23,6 +23,21 @@
         @endif
     </form>
 
+    {{-- Chat podrška: gumb u donjem kutu (Puls). Isključuje se i iz samog chata ("Ne prikazuj chat podršku"). --}}
+    <form method="post" action="{{ route('profile.chat') }}" class="mt-3">
+        @csrf
+        @method('patch')
+        <label class="flex items-start gap-3">
+            <input type="checkbox" name="ukljuceno" value="1" @checked($user->chat_podrska) onchange="this.form.submit()" class="mt-1 rounded text-green-600">
+            <span><span class="font-medium text-gray-800">Chat podrška</span>
+                <span class="block text-sm text-gray-600">Gumb za razgovor s nama u donjem kutu ekrana. Isključite ga ako vam smeta pri radu, pitanja nam uvijek možete poslati i na info@agro-log.app.</span></span>
+        </label>
+        <noscript><button class="btn-xs-green">Spremi</button></noscript>
+        @if(session('status') === 'chat-spremljen')
+            <p class="text-sm text-green-700">Spremljeno.</p>
+        @endif
+    </form>
+
     @if($user->push_obavijesti)
         @if(str_contains(request()->userAgent() ?? '', 'AgroLogNative/'))
             <div class="mt-4 rounded-lg bg-gray-50 p-3 text-sm"
