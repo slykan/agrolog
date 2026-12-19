@@ -73,7 +73,7 @@
                             <x-input-error class="mt-2" :messages="$errors->get('jedinica')" />
                         </div>
                         <div class="sm:col-span-2 flex items-end pb-1">
-                            <label class="inline-flex items-center gap-2 text-sm text-gray-800"><input type="hidden" name="dostupno" value="0"><input type="checkbox" name="dostupno" value="1" class="rounded border-gray-300 text-green-700" @checked((bool) old('dostupno', $f?->dostupno ?? true))> Trenutno dostupno (vidljivo na Tržnici)</label>
+                            <label class="inline-flex items-center gap-2 text-sm text-gray-800"><input type="hidden" name="dostupno" value="0"><input type="checkbox" name="dostupno" value="1" class="rounded border-gray-300 text-green-700" @checked((bool) old('dostupno', $f?->dostupno ?? true))> Objavljeno (vidljivo na Tržnici i stranici gospodarstva)</label>
                         </div>
                         <div class="sm:col-span-2 lg:col-span-4">
                             <x-input-label for="opis" value="Opis (neobavezno)" />
@@ -104,18 +104,26 @@
                 @else
                     <div class="bg-white shadow-sm rounded-xl divide-y divide-gray-100">
                         @foreach($proizvodi as $pr)
-                            <div class="p-4 flex items-center gap-4 {{ $pr->dostupno ? '' : 'opacity-60' }}">
+                            <div class="p-4 flex flex-wrap sm:flex-nowrap items-center gap-4" data-proizvod>
                                 @if($pr->slika)
                                     <img src="{{ $pr->slikaUrl() }}" alt="" class="h-14 w-20 rounded-lg object-cover border border-gray-200 shrink-0">
                                 @else
                                     <div class="h-14 w-20 rounded-lg bg-green-50 shrink-0"></div>
                                 @endif
                                 <div class="flex-1 min-w-0">
-                                    <p class="font-semibold text-gray-900 truncate">{{ $pr->naziv }}</p>
-                                    <p class="text-sm text-gray-600">{{ $pr->cijenaTekst() }}@if($pr->sidrena_cijena !== null) · sidrena {{ number_format((float) $pr->sidrena_cijena, 2, ',', '.') }} €@endif · {{ $pr->vrsta }} · {{ $pr->dostupno ? 'dostupno' : 'nije dostupno' }}</p>
+                                    <p class="font-semibold text-gray-900 truncate" data-naziv>{{ $pr->naziv }}</p>
+                                    <p class="text-sm text-gray-600">{{ $pr->cijenaTekst() }}@if($pr->sidrena_cijena !== null) · sidrena {{ number_format((float) $pr->sidrena_cijena, 2, ',', '.') }} €@endif · {{ $pr->vrsta }}</p>
+                                    <p class="text-xs font-semibold" data-stanje><span class="{{ $pr->dostupno ? 'text-green-700' : 'hidden' }}" data-da>Vidljivo na Tržnici i stranici gospodarstva</span><span class="{{ $pr->dostupno ? 'hidden' : 'text-gray-500' }}" data-ne>Skriveno, kupci ga ne vide</span></p>
                                 </div>
                                 <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
-                                    <form method="post" action="{{ route('trznica.moji.dostupnost', $pr) }}">@csrf<button class="btn-xs-gray">{{ $pr->dostupno ? 'Sakrij' : 'Prikaži' }}</button></form>
+                                    <form method="post" action="{{ route('trznica.moji.dostupnost', $pr) }}" class="objava">@csrf
+                                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                            <input type="checkbox" name="dostupno" value="1" class="sr-only peer" @checked($pr->dostupno) onchange="objavi(this)">
+                                            <span class="relative h-6 w-11 rounded-full bg-gray-300 transition peer-checked:bg-green-600 peer-focus-visible:ring-2 peer-focus-visible:ring-green-500 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"></span>
+                                            <span class="text-sm font-medium text-gray-800">Objavljeno</span>
+                                        </label>
+                                        <noscript><button class="btn-xs-gray">Spremi</button></noscript>
+                                    </form>
                                     <a href="{{ route('trznica.moji', ['uredi' => $pr->id]) }}#obrazac" class="btn-xs-blue">Uredi</a>
                                     <form method="post" action="{{ route('trznica.moji.obrisi', $pr) }}" onsubmit="return confirm('Obrisati {{ addslashes($pr->naziv) }}?')">@csrf @method('delete')<button class="btn-xs-red" aria-label="Obriši">&#10005;</button></form>
                                 </div>
@@ -127,6 +135,17 @@
         </div>
     </div>
 <script>
+// prekidač Objavljeno: sprema odmah, bez ponovnog učitavanja; kod greške vraća stanje
+function objavi(cb) {
+    var f = cb.form, red = cb.closest('[data-proizvod]');
+    var oznaci = function (da) { red.querySelector('[data-da]').className = da ? 'text-green-700' : 'hidden'; red.querySelector('[data-ne]').className = da ? 'hidden' : 'text-gray-500'; };
+    oznaci(cb.checked);
+    fetch(f.action, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ _token: f._token.value, dostupno: cb.checked ? '1' : '0' }) })
+        .then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(function (d) { cb.checked = d.dostupno; oznaci(d.dostupno); })
+        .catch(function () { cb.checked = !cb.checked; oznaci(cb.checked); alert('Nije spremljeno, pokušajte ponovno.'); });
+}
 (function () {
     var c = document.getElementById('cijena'), s = document.getElementById('sidrena_cijena');
     if (!c || !s) return;

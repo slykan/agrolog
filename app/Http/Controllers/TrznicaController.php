@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Prezentacija;
 use App\Models\Proizvod;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -101,12 +102,13 @@ class TrznicaController extends Controller
         return redirect()->route('trznica.moji')->with('status', 'Proizvod je spremljen.');
     }
 
-    public function dostupnost(Request $request, Proizvod $proizvod): RedirectResponse
+    /** Prekidač „Objavljeno": s poljem dostupno postavlja to stanje, bez njega mijenja trenutno. JSON za prekidač bez ponovnog učitavanja. */
+    public function dostupnost(Request $request, Proizvod $proizvod): RedirectResponse|JsonResponse
     {
         $this->mojProizvod($request, $proizvod);
-        $proizvod->update(['dostupno' => ! $proizvod->dostupno]);
+        $proizvod->update(['dostupno' => $request->has('dostupno') ? $request->boolean('dostupno') : ! $proizvod->dostupno]);
 
-        return back();
+        return $request->expectsJson() ? response()->json(['dostupno' => $proizvod->dostupno]) : back();
     }
 
     public function obrisi(Request $request, Proizvod $proizvod): RedirectResponse
