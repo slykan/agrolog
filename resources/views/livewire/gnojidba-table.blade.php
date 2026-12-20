@@ -27,6 +27,8 @@
             @else
                 <button onclick="window.print()" class="btn-secondary">&#128424; Print / PDF</button>
             @endif
+            <a href="{{ route('izvjestaji.gnojidba.xlsx') }}" class="btn-secondary text-center" title="Evidencija gnojidbe za {{ date('Y') }}. kao Excel tablica (za druga razdoblja: Izvještaji)">&#11015; Excel</a>
+            <a href="{{ route('izvjestaji.gnojidba.csv') }}" class="btn-secondary text-center" title="Evidencija gnojidbe za {{ date('Y') }}. u CSV obliku">&#11015; Izvoz CSV</a>
         </div>
     </div>
 

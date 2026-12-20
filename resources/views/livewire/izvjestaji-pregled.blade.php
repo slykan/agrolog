@@ -60,6 +60,7 @@
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route('izvjestaji.pdf', ['vrsta' => 'gnojidba'] + $upit) }}" class="{{ $gumb }}"><span class="{{ $oznaka }}">PDF</span> Preuzmi</a>
                     @unless($mobilni)<a href="{{ route('izvjestaji.ispis', ['vrsta' => 'gnojidba'] + $upit) }}" target="_blank" class="{{ $gumb }}">🖨 Ispis</a>@endunless
+                    <a href="{{ route('izvjestaji.gnojidba.xlsx', $upit) }}" class="{{ $gumb }}"><span class="{{ $oznaka }}">XLSX</span> Excel</a>
                     <a href="{{ route('izvjestaji.gnojidba.csv', $upit) }}" class="{{ $gumb }}"><span class="{{ $oznaka }}">CSV</span> Preuzmi</a>
                 </div>
             </li>

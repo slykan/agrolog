@@ -71,6 +71,34 @@ class IzvjestajiController extends Controller
             ]));
     }
 
+    /** Evidencija gnojidbe kao prava Excel tablica (brojevi se mogu zbrajati, filter na zaglavlju). */
+    public function gnojidbeXlsx(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        [$od, $do] = Izvjestaji::razdoblje($request);
+        $u = $request->user();
+        $redovi = Izvjestaji::gnojidbe($u, $od, $do);
+        $n = fn ($v, $d = 2) => $v === null || $v === '' ? null : round((float) $v, $d);
+
+        $podaci = $redovi->map(fn ($r) => [
+            $r->datum->format('d.m.Y.'), \App\Models\Parcela::oznaka($r->arkod_broj, $r->rucno_ucrtana, $r->parcela_naziv), $r->kultura_naziv,
+            $n($r->povrsina), $r->tip_gnojiva, $n($r->kolicina_kg_ha), $n($r->ukupno), $n($r->n_posto), $n($r->p_posto), $n($r->k_posto),
+            $r->organsko ? 'da' : 'ne', $n($r->kg_n_ha, 1), $n($r->kg_n, 1),
+        ])->all();
+        if ($podaci) {
+            $podaci[] = ['Ukupno', null, null, null, null, null, round($redovi->sum('ukupno'), 2), null, null, null, null, null, round($redovi->sum(fn ($r) => (float) $r->kg_n), 1)];
+        }
+
+        $gosp = trim($u->name.($u->oib ? ', OIB '.$u->oib : '').($u->naziv_gospodarstva ? ' — '.$u->naziv_gospodarstva : ''));
+        $put = \App\Support\XlsxTablica::napravi('Gnojidba', 'Evidencija gnojidbe',
+            $gosp.' · razdoblje '.$od->format('d.m.Y.').' – '.$do->format('d.m.Y.').' · izvoz AgroLog '.now()->format('d.m.Y.'),
+            ['Datum', 'ARKOD ID parcele', 'Kultura', 'Površina (ha)', 'Gnojivo', 'Količina (kg/ha)', 'Ukupno (kg)', 'N %', 'P2O5 %', 'K2O %', 'Stajski gnoj', 'kg N/ha', 'Ukupno kg N'],
+            $podaci, [12, 22, 20, 12, 26, 14, 12, 8, 9, 9, 11, 10, 12]);
+
+        return response()->download($put, 'evidencija-gnojidbe-'.$od->format('Y-m-d').'-'.$do->format('Y-m-d').'.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend();
+    }
+
     public function berbeCsv(Request $request): StreamedResponse
     {
         [$od, $do] = Izvjestaji::razdoblje($request);
