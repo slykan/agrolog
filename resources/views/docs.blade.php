@@ -62,6 +62,7 @@
                     <a href="#opci-troskovi" class="block text-green-700 font-semibold hover:text-green-800 py-1 transition">★ Opći troškovi i vožnja</a>
                     <a href="#mehanizacija" class="block text-green-700 font-semibold hover:text-green-800 py-1 transition">★ Mehanizacija</a>
                     <a href="#izvoz" class="block text-gray-600 hover:text-green-700 py-1 transition">6. Ispis i izvoz</a>
+                    <a href="#evidencija-po-godinama" class="block text-green-700 font-semibold hover:text-green-800 py-1 transition">★ Evidencija po godinama</a>
                     <a href="#zamjena" class="block text-gray-600 hover:text-green-700 py-1 transition">7. Zamjena kulture</a>
                     <a href="#profil" class="block text-gray-600 hover:text-green-700 py-1 transition">8. Profil i obavijesti</a>
                     <a href="#gospodarstva" class="block text-green-700 font-semibold hover:text-green-800 py-1 transition">★ Gospodarstvo na javnom popisu</a>
@@ -610,6 +611,15 @@
                             <strong>Savjet:</strong> prije preuzimanja provjerite imaju li sve kulture EPPO kod (Parcele &amp; Kulture) i upišite fenofazu gdje je važna. Više u novosti <a href="{{ route('novost', 'evidencija-szb-format-ministarstva-2027') }}" class="underline">Evidencija prskanja u formatu Ministarstva</a>.
                         </div>
 
+                        <h3 id="evidencija-po-godinama" class="scroll-mt-24 font-semibold text-gray-800 text-lg mt-6">Evidencija za prošlu godinu i posebno po godinama</h3>
+                        <p>Inspekcija često traži evidenciju za svaku godinu posebno. Ništa ne trebate otvarati ni razdvajati: AgroLog zapise odvaja po <strong>datumu tretiranja</strong>.</p>
+                        <ol class="list-decimal pl-6 space-y-1">
+                            <li><strong class="text-gray-800">Upis prošle godine:</strong> pod Prskanje kliknite <strong>+ Novo prskanje</strong> i u <strong>Datum tretiranja</strong> upišite stvarni datum, npr. 15.04.2025. Ostalo popunite kao i inače.</li>
+                            <li><strong class="text-gray-800">Brojač tretmana:</strong> za voćnjak, vinograd i druge trajne nasade broji se posebno za svaku godinu prema datumu. Prvo prskanje s datumom iz 2025. je „1. tretman”, a tretmani iz 2026. se ne zbrajaju s njim. Za jednogodišnju kulturu (pšenica, kukuruz…) dodajte na parcelu kulturu s godinom 2025. i prskanja iz 2025. upisujte na nju.</li>
+                            <li><strong class="text-gray-800">Izvoz po godini:</strong> otvorite <strong>Izvještaji</strong>, gore desno odaberite <strong>Ova godina</strong> ili <strong>Prošla godina</strong> (ili od–do) i preuzmite PDF ili Excel (Ministarstvo). Datoteka sadrži samo zapise iz odabranog razdoblja.</li>
+                        </ol>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">Gumbi za izvoz na samoj stranici Prskanje preuzimaju <strong>sve</strong> zapise zajedno. Za odvojene evidencije po godinama koristite Izvještaji.</div>
+
                         <h3 class="font-semibold text-gray-800 text-lg mt-6">Izvoz CSV</h3>
                         <p>Gumb <strong class="text-gray-800">Izvoz CSV</strong> u evidenciji prskanja daje tablicu za Excel (strojno čitljivo, s točkom-zarezom) — za savjetnika, zadrugu ili vlastitu arhivu.</p>
                     </div>
@@ -813,6 +823,7 @@
                             ['Što je N-P-K kod gnojiva i moram li ga upisivati?', 'N-P-K su postoci dušika, fosfora i kalija u gnojivu (npr. NPK 15-15-15 = po 15 %). Kad gnojivo odaberete s popisa, udjeli se upišu sami. Ručno ih upisujete samo za gnojivo kojeg nema na popisu — tri broja s vreće. Ako ih ne znate, ostavite prazno; tada samo nema izračuna dušika.'],
                             ['Moram li upisati fenofazu (BBCH)?', 'Ministarstvov format je traži „kad je relevantna za kulturu i primjenu”. Preporučujemo da je upišete — za odabranu kulturu nude se faze s Ministarstvova popisa.'],
                             ['Što s evidencijom iz 2026.?', 'Primjene do 31. 12. 2026. ne moraju se prenositi u novi format, ali i za njih možete preuzeti Excel (Ministarstvo). AgroLog je već upisao vrstu uporabe „na otvorenom” i neekološku površinu za postojeće zapise — promijenite ih gdje treba.'],
+                            ['Kako predati evidenciju posebno za 2025. i 2026.?', 'Prskanja iz 2025. upišite s datumom iz 2025. Za trajne nasade brojač tretmana sam kreće od nule za svaku godinu, a za jednogodišnju kulturu dodajte kulturu s godinom 2025. Zatim u Izvještaji odaberite Prošla godina ili Ova godina i preuzmite PDF ili Excel (Ministarstvo) za svaku godinu posebno. Više u uputi „Evidencija za prošlu godinu i posebno po godinama”.'],
                             ['Mogu li koristiti AgroLog na mobitelu?', 'Da, stranice se prilagođavaju ekranu mobitela i tableta, a AgroLog možete dodati i na početni zaslon kao aplikaciju. Za veće tablice evidencije praktičnije je računalo ili tablet položeno.'],
                             ['Zašto mi za novu kulturu ne nudi cijelu površinu parcele?', 'Nova kultura dobije samo površinu koja je na parceli još slobodna. Ako je parcela već cijela posađena, kulturu ne možete dodati dok jednu ne završite ili joj ne smanjite površinu.'],
                             ['Tko vidi moje podatke?', 'Samo vi. Detalje pročitajte u Politici privatnosti.'],
