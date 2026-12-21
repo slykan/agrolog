@@ -222,10 +222,12 @@
                         <svg x-show="puni" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
                         <span x-text="puni ? 'Zatvori' : 'Cijeli zaslon'"></span>
                     </button>
-                    {{-- mobitel: karta je zaključana da prst pomiče stranicu, a ne kartu; pomiče se tek nakon klika (u cijelom zaslonu uvijek). Dolje lijevo: na mobitelu je popis parcela ispod karte, pa je mjesto slobodno --}}
+                    {{-- mobitel: karta je zaključana da prst pomiče stranicu, a ne kartu; pomiče se tek nakon klika (u cijelom zaslonu uvijek).
+                         Okvir na mobitelu sadrži i popis parcela ispod karte (h-28rem), pa se gumb veže na vrh: dolje lijevo na karti, iznad trake s izvorima.
+                         Na tabletu (sm+) je dolje lijevo popis parcela, pa gumb ide ispod filtera kultura. --}}
                     <button type="button" x-show="dodir && ! puni" x-cloak @click="pomicanje(! pomice)"
                             :class="pomice ? 'bg-green-700 text-white ring-green-800' : 'bg-white/95 text-gray-800 ring-black/10'"
-                            class="absolute bottom-3 left-3 z-[1001] inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium shadow ring-1">
+                            class="absolute top-[22rem] sm:top-16 left-3 z-[1001] inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium shadow ring-1">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
                         <span x-text="pomice ? 'Zaključaj kartu' : 'Pomakni kartu'"></span>
                     </button>
