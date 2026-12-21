@@ -31,6 +31,7 @@
         },
         udaljenost(m) { return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : m + ' m' },
      }"
+     x-init="if (new URLSearchParams(location.search).has('na-parceli')) { $el.scrollIntoView({ block: 'start' }); trazi() }"
      class="lg:hidden rounded-xl border border-[#86bc25]/40 bg-white shadow-sm {{ $vrsta ? 'mb-4' : '' }}">
 
     <button type="button" @click="trazi()" :disabled="stanje === 'trazim'"

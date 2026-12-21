@@ -1,0 +1,46 @@
+# Codemagic: AgroLog za iPhone (Flutter ljuska u mobile/ios_app) → TestFlight / App Store Connect.
+# Potpisivanje automatski preko App Store Connect API ključa iz Codemagic Team → Integrations → Developer Portal.
+workflows:
+  agrolog-ios:
+    name: AgroLog iOS
+    working_directory: mobile/ios_app
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: AgroLog ASC   # ime ključa u Codemagicu (Team integrations → Developer Portal)
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.agro-log.mobile
+      vars:
+        APP_STORE_APPLE_ID: 6849153321
+    triggering:
+      events: []        # samo ručno pokretanje
+    scripts:
+      - name: Flutter paketi
+        script: flutter pub get
+      - name: CocoaPods
+        script: |
+          cd ios && pod install --repo-update
+      - name: Profili za potpisivanje
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          ZADNJI=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          TF=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          [ "$TF" -gt "$ZADNJI" ] 2>/dev/null && ZADNJI=$TF
+          flutter build ipa --release \
+            --build-name=1.0.0 \
+            --build-number=$((ZADNJI + 1)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
