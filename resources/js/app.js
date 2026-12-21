@@ -6,6 +6,7 @@ import { pokreniPush } from './push';
 import { pokreniOglase } from './oglasi';
 import { ucrtavanjeParcele } from './ucrtavanje';
 import { lokacijaGospodarstva } from './lokacija-gospodarstva';
+import { pokreniPrijedloge } from './prijedlozi';
 
 // pozadina od njiva (naslovnica i aplikacija); mora biti globalno prije pokretanja Alpinea
 window.poljaTraktori = poljaTraktori;
@@ -14,6 +15,7 @@ window.lokacijaGospodarstva = lokacijaGospodarstva;
 
 pokreniPush();
 pokreniOglase();
+pokreniPrijedloge();
 
 window.Alpine = Alpine;
 

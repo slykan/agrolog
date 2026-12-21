@@ -72,7 +72,7 @@
                         <div class="flex flex-wrap gap-3 items-start">
                             <div class="w-full sm:w-72">
                                 <label for="p_sredstvo" class="block text-sm font-medium text-gray-700 mb-1" x-text="vrsta === 'gnojidba' ? 'Gnojivo' : 'Sredstvo'"></label>
-                                <input id="p_sredstvo" type="text" name="sredstvo" value="{{ old('sredstvo') }}" :list="vrsta === 'prskanje' ? 'p-sredstva' : null" autocomplete="off" :placeholder="vrsta === 'gnojidba' ? 'npr. KAN' : 'npr. Roundup'" class="form-input w-full">
+                                <input id="p_sredstvo" type="text" name="sredstvo" value="{{ old('sredstvo') }}" :data-prijedlozi="vrsta === 'prskanje' ? 'p-sredstva' : null" autocomplete="off" :placeholder="vrsta === 'gnojidba' ? 'npr. KAN' : 'npr. Roundup'" class="form-input w-full">
                             </div>
                             <div>
                                 <label for="p_doza" class="block text-sm font-medium text-gray-700 mb-1">Doza <span class="font-normal text-gray-400">neob.</span></label>

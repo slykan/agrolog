@@ -138,3 +138,17 @@
 /* dashboard karta: na mobitelu je popis parcela ispod karte; u cijelom zaslonu karta puni okvir, popis dolje lijevo na njoj */
 .karta-puni > .dash-karta { height: 100% !important; }
 .karta-puni .dash-popis { position: absolute; left: .75rem; bottom: .75rem; z-index: 1001; margin: 0; width: 20rem; max-width: calc(100% - 5rem); max-height: 45%; }
+
+/* Prijedlozi uz polje (resources/js/prijedlozi.js), umjesto datalista */
+.prijedlozi-izbornik {
+    position: fixed; z-index: 3000; margin: 0; padding: 4px 0; list-style: none; overflow-y: auto;
+    background: #fff; border: 1px solid #d1d5db; border-radius: 0.5rem; box-shadow: 0 10px 25px rgba(0,0,0,.15);
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+.prijedlozi-izbornik li { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; cursor: pointer; line-height: 1.25; }
+.prijedlozi-izbornik li + li { border-top: 1px solid #f3f4f6; }
+.prijedlozi-izbornik li:hover, .prijedlozi-izbornik li.aktivna { background: #f0fdf4; }
+.prijedlozi-naziv { font-size: 0.875rem; font-weight: 600; color: #1f2937; }
+.prijedlozi-opis { font-size: 0.75rem; color: #6b7280; }
+.prijedlozi-izbornik mark { background: #bbf7d0; color: inherit; border-radius: 2px; }
+@media (pointer: coarse) { .prijedlozi-izbornik li { padding: 11px 14px; } .prijedlozi-naziv { font-size: 0.95rem; } }

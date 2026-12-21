@@ -199,7 +199,7 @@
                     @endif
                     @if(in_array('gnojivo', $visibleColumns))
                     <td data-label="Gnojivo" class="mob-puna p-1 border border-gray-200">
-                        <input type="text" wire:model.live.blur="form.tip_gnojiva" placeholder="npr. KAN 27% N" class="form-input w-full" list="tipovi-gnojiva" autocomplete="off">
+                        <input type="text" wire:model.live.blur="form.tip_gnojiva" placeholder="npr. KAN 27% N" class="form-input w-full" data-prijedlozi="tipovi-gnojiva" autocomplete="off">
                         <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-gray-500">
                             <span class="whitespace-nowrap" title="udio dušika, fosfora (P₂O₅) i kalija (K₂O) u %">N-P-K %</span>
                             <input type="number" step="0.1" wire:key="n-form-{{ $form['n_posto'] ?? '' }}" wire:model.live.blur="form.n_posto" placeholder="N" class="form-input w-14 px-1">
@@ -260,7 +260,7 @@
                         @endif
                         @if(in_array('gnojivo', $visibleColumns))
                         <td data-label="Gnojivo" class="mob-puna p-1 border border-gray-200">
-                            <input type="text" wire:model.live.blur="editForm.tip_gnojiva" class="form-input w-full" list="tipovi-gnojiva" autocomplete="off">
+                            <input type="text" wire:model.live.blur="editForm.tip_gnojiva" class="form-input w-full" data-prijedlozi="tipovi-gnojiva" autocomplete="off">
                         @if($this->skladista->count() > 1)<label class="mt-1 flex items-center gap-1 text-xs text-gray-500"><span class="whitespace-nowrap">Iz skladišta</span><select wire:model.live="editForm.skladiste_id" class="form-input flex-1 py-0.5 text-xs">@foreach($this->skladista as $skl)<option value="{{ $skl->id }}">{{ $skl->naziv }}</option>@endforeach</select></label>@endif
                             <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-gray-500">
                                 <span class="whitespace-nowrap" title="udio dušika, fosfora (P₂O₅) i kalija (K₂O) u %">N-P-K %</span>

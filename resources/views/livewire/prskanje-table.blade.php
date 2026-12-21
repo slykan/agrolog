@@ -182,7 +182,7 @@
                             </button>
                         @endif
                         @if($ponovljeno)<p class="mb-1 text-xs text-green-700">{{ $ponovljeno }}</p>@endif
-                        <input type="text" wire:model.live.blur="form.trgovacki_naziv_sredstva" placeholder="npr. Roundup" class="form-input w-full" list="szb-sredstva" autocomplete="off">
+                        <input type="text" wire:model.live.blur="form.trgovacki_naziv_sredstva" placeholder="npr. Roundup" class="form-input w-full" data-prijedlozi="szb-sredstva" autocomplete="off">
                         <input type="text" wire:key="reg-{{ $form['registracijski_broj'] ?? '' }}" wire:model="form.registracijski_broj" placeholder="registracijski broj (s etikete)" class="form-input w-full mt-1">
                         @error('form.trgovacki_naziv_sredstva')<p class="text-red-500 text-xs">{{ $message }}</p>@enderror
                         @if($sredstvoNapomena)<p class="text-amber-700 text-xs mt-1">{{ $sredstvoNapomena }}</p>@endif
@@ -214,7 +214,7 @@
                     @endif
                     @if(in_array('szb', $visibleColumns))
                     <td data-label="Fenofaza / uporaba / sustav" class="mob-puna p-1 border border-gray-200 min-w-[220px]">
-                        <input type="text" wire:model="form.bbch" list="bbch-form" placeholder="fenofaza (BBCH)" class="form-input w-full" autocomplete="off">
+                        <input type="text" wire:model="form.bbch" data-prijedlozi="bbch-form" placeholder="fenofaza (BBCH)" class="form-input w-full" autocomplete="off">
                         <datalist id="bbch-form">
                             @foreach($this->bbchPrijedlozi($form['kultura_id'] ?? null) as $faza)
                                 <option value="{{ $faza }}">
@@ -267,7 +267,7 @@
                         @endif
                         @if(in_array('sredstvo', $visibleColumns))
                         <td data-label="Sredstvo / reg. broj" class="mob-puna p-1 border border-gray-200 min-w-[16rem]">
-                            <input type="text" wire:model.live.blur="editForm.trgovacki_naziv_sredstva" class="form-input w-full" list="szb-sredstva" autocomplete="off">
+                            <input type="text" wire:model.live.blur="editForm.trgovacki_naziv_sredstva" class="form-input w-full" data-prijedlozi="szb-sredstva" autocomplete="off">
                             @if($editSredstvoNapomena)<p class="text-amber-700 text-xs">{{ $editSredstvoNapomena }}</p>@endif
                             @include('partials.provjera-szb', ['provjera' => $this->provjeraFis($editForm, $editingId)])
                         @if($this->skladista->count() > 1)<label class="mt-1 flex items-center gap-1 text-xs text-gray-500"><span class="whitespace-nowrap">Iz skladišta</span><select wire:model.live="editForm.skladiste_id" class="form-input flex-1 py-0.5 text-xs">@foreach($this->skladista as $skl)<option value="{{ $skl->id }}">{{ $skl->naziv }}</option>@endforeach</select></label>@endif
@@ -291,7 +291,7 @@
                         @endif
                         @if(in_array('szb', $visibleColumns))
                         <td data-label="Fenofaza / uporaba / sustav" class="mob-puna p-1 border border-gray-200 min-w-[220px]">
-                            <input type="text" wire:model="editForm.bbch" list="bbch-editForm" placeholder="fenofaza (BBCH)" class="form-input w-full" autocomplete="off">
+                            <input type="text" wire:model="editForm.bbch" data-prijedlozi="bbch-editForm" placeholder="fenofaza (BBCH)" class="form-input w-full" autocomplete="off">
                             <datalist id="bbch-editForm">
                                 @foreach($this->bbchPrijedlozi($editForm['kultura_id'] ?? null) as $faza)
                                     <option value="{{ $faza }}">

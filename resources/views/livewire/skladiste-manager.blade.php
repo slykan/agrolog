@@ -110,7 +110,7 @@
                 </label>
                 <label class="block text-sm sm:col-span-1 lg:col-span-2">
                     <span class="text-gray-600">{{ $form['vrsta'] === 'gnojivo' ? 'Gnojivo' : 'Trgovački naziv sredstva' }}</span>
-                    <input type="text" wire:model.live.blur="form.naziv" list="skladiste-{{ $form['vrsta'] }}" autocomplete="off"
+                    <input type="text" wire:model.live.blur="form.naziv" data-prijedlozi="skladiste-{{ $form['vrsta'] }}" autocomplete="off"
                            placeholder="{{ $form['vrsta'] === 'gnojivo' ? 'npr. KAN 27% N' : 'npr. Roundup' }}" class="form-input w-full mt-1">
                     @error('form.naziv')<span class="text-red-500 text-xs">{{ $message }}</span>@enderror
                 </label>

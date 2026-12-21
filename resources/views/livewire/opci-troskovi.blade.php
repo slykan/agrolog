@@ -45,7 +45,7 @@
             </div>
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <label class="block text-xs text-gray-600">Vrsta
-                    <input type="text" id="opca-vrsta" wire:model.live.debounce.400ms="form.vrsta" list="opce-vrste" maxlength="100" placeholder="ili upišite svoju" class="form-input w-full mt-1 block">
+                    <input type="text" id="opca-vrsta" wire:model.live.debounce.400ms="form.vrsta" data-prijedlozi="opce-vrste" maxlength="100" placeholder="ili upišite svoju" class="form-input w-full mt-1 block">
                     <datalist id="opce-vrste">@foreach($vrste as $v)<option value="{{ $v }}">@endforeach</datalist>
                     @error('form.vrsta')<span class="text-red-500">{{ $message }}</span>@enderror
                 </label>

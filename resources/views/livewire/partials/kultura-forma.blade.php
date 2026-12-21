@@ -24,13 +24,13 @@
         <div>
             <label class="block text-xs text-gray-600 mb-1">Kultura</label>
             <input type="text" wire:model.live.blur="kulturaForm.naziv" placeholder="npr. Pšenica"
-                   list="kulture-prijedlozi" autocomplete="off" class="form-input w-40">
+                   data-prijedlozi="kulture-prijedlozi" autocomplete="off" class="form-input w-40">
             @error('kulturaForm.naziv')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
         </div>
         <div>
             <label class="block text-xs text-gray-600 mb-1" title="Naziv usjeva s Ministarstvova popisa — iz njega se uzima EPPO kod za evidenciju SZB">Usjev za evidenciju (EPPO)</label>
             <input type="text" wire:key="eppo-{{ $kulturaForm['eppo_naziv'] ?? '' }}" wire:model="kulturaForm.eppo_naziv" placeholder="prepozna se iz naziva"
-                   list="eppo-popis" autocomplete="off" class="form-input w-56">
+                   data-prijedlozi="eppo-popis" autocomplete="off" class="form-input w-56">
             @error('kulturaForm.eppo_naziv')<p class="text-red-500 text-xs mt-1 max-w-xs">{{ $message }}</p>@enderror
         </div>
         <div>

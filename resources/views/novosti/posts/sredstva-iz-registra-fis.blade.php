@@ -6,7 +6,7 @@
 
 <h2>Kako radi</h2>
 <ul>
-    <li>Kad u evidenciji prskanja počnete tipkati <strong>trgovački naziv</strong>, AgroLog nudi sredstva koja ste već koristili
+    <li>Kad u evidenciji prskanja počnete tipkati <strong>bilo koji dio trgovačkog naziva</strong> (npr. „gold“ ili „ami gold“, bez obzira na velika slova i kvačice), AgroLog ispod polja nudi sredstva koja ste već koristili
         i sva sredstva registrirana u Hrvatskoj — oko 900 sredstava, s registracijskim brojem uz svako.</li>
     <li>Kad odaberete sredstvo, <strong>registracijski broj upiše se sam</strong> (npr. AMISTAR GOLD → UP/I-320-20/14-01/551).
         Promijenite li sredstvo, mijenja se i broj.</li>

@@ -75,7 +75,7 @@
                     @error('form.datum')<span class="text-red-500">{{ $message }}</span>@enderror
                 </label>
                 <label class="block text-xs text-gray-600">Vrsta rada
-                    <input type="text" id="vrsta-rada" wire:model.live.debounce.400ms="form.vrsta" list="vrste-radova" placeholder="npr. Oranje" maxlength="100" class="form-input w-full mt-1 block">
+                    <input type="text" id="vrsta-rada" wire:model.live.debounce.400ms="form.vrsta" data-prijedlozi="vrste-radova" placeholder="npr. Oranje" maxlength="100" class="form-input w-full mt-1 block">
                     <datalist id="vrste-radova">
                         @foreach($vrste as $v)<option value="{{ $v }}">@endforeach
                     </datalist>
