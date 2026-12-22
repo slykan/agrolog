@@ -746,7 +746,7 @@
                         <p>Oznaka u profilu nije dovoljna: preglednik na svakom uređaju traži vaše dopuštenje. Zato jednom kliknite <strong>Uključi</strong> na traci u aplikaciji, ili <strong>Uključi na ovom uređaju</strong> u profilu, i dopustite obavijesti.</p>
                         <ul class="list-disc pl-6 space-y-1">
                             <li><strong>Android:</strong> radi u Chromeu. Aplikaciju možete, ali ne morate dodati na početni zaslon.</li>
-                            <li><strong>iPhone:</strong> potreban je iOS 16.4 ili noviji. Najprije u Safariju odaberite <strong>Dijeli → Dodaj na početni zaslon</strong>, otvorite AgroLog s te ikone i tek onda uključite obavijesti.</li>
+                            <li><strong>iPhone:</strong> u AgroLog aplikaciji s App Storea dovoljno je dopustiti obavijesti. U pregledniku je potreban iOS 16.4 ili noviji: najprije u Safariju odaberite <strong>Dijeli → Dodaj na početni zaslon</strong>, otvorite AgroLog s te ikone i tek onda uključite obavijesti.</li>
                             <li><strong>Računalo:</strong> radi u pregledniku koji podržava push obavijesti, npr. Chromeu, Edgeu ili Firefoxu.</li>
                         </ul>
                         <p>Gumbom <strong>Pošalji probnu obavijest</strong> u profilu provjerite stiže li obavijest. Uključiti možete više uređaja. Kad se odjavite s uređaja, on prestaje primati obavijesti, a nakon nove prijave uključuju se same.</p>
@@ -817,11 +817,14 @@
                         <h2 class="text-2xl font-bold text-gray-900">AgroLog na mobitelu</h2>
                     </div>
                     <div class="space-y-4 text-gray-600 leading-relaxed">
-                        <p>AgroLog možete dodati na početni zaslon mobitela i otvarati ga kao aplikaciju:</p>
+                        <p>Najlakše je preuzeti AgroLog aplikaciju. Prijavite se istim računom i svi podaci su odmah tu.</p>
                         <ul class="list-disc pl-6 space-y-1">
-                            <li><strong>Android (Chrome):</strong> kliknite <strong>Instaliraj aplikaciju</strong> kad se ponudi, ili u izborniku preglednika ⋮ → <strong>Dodaj na početni zaslon</strong>.</li>
-                            <li><strong>iPhone (Safari):</strong> gumb <strong>Dijeli</strong> → <strong>Dodaj na početni zaslon</strong>.</li>
+                            <li><strong>iPhone:</strong> aplikacija <a href="https://apps.apple.com/hr/app/agrolog-evidencija-za-opg/id6849153321" target="_blank" rel="noopener" class="text-green-700 hover:underline">AgroLog na App Storeu</a> (iOS 15 ili noviji). Prijava Appleom, Googleom ili e-mailom, obavijesti stižu kao u svakoj aplikaciji.</li>
+                            @unless(\App\Support\Uredjaj::iosAplikacija())
+                            <li><strong>Android:</strong> aplikacija <a href="{{ route('android') }}" class="text-green-700 hover:underline">AgroLog na Google Playu</a>.</li>
+                            @endunless
                         </ul>
+                        <p>Bez aplikacije AgroLog možete dodati na početni zaslon iz preglednika: na Androidu u Chromeu ⋮ → <strong>Dodaj na početni zaslon</strong>, na iPhoneu u Safariju <strong>Dijeli</strong> → <strong>Dodaj na početni zaslon</strong>.</p>
                         <p>Za rad je potreban internet. Bez veze AgroLog pokaže poruku da pokušate ponovno kad se veza vrati.</p>
                     </div>
                 </section>

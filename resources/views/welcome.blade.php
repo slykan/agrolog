@@ -122,7 +122,7 @@
                     @endauth
                 </div>
 
-                {{-- mobilne aplikacije: Android = Google Play (zatvoreno testiranje, 18.12.2026 APK maknut s weba), iPhone još uskoro. Bez službenih Google Play / App Store oznaka. --}}
+                {{-- mobilne aplikacije: Android = Google Play (zatvoreno testiranje, 18.12.2026 APK maknut s weba), iPhone = App Store (odobren 22.12.2026). Bez službenih Google Play / App Store oznaka. --}}
                 @unless(str_contains((string) request()->userAgent(), 'AgroLogNative/'))
                 <div class="mt-5 flex flex-wrap items-center gap-3">
                     <a href="https://play.google.com/store/apps/details?id=app.agro_log.mobile" target="_blank" rel="noopener"
@@ -135,15 +135,16 @@
                         </span>
                         <span class="ml-1 rounded-full bg-[#86bc25] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#022a20]">Google Play</span>
                     </a>
-                    <span title="Aplikacija za iPhone: uskoro"
-                          class="relative inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-white/55 cursor-not-allowed select-none">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path stroke-linecap="round" d="M10.5 5h3M11 18.5h2"/></svg>
+                    <a href="https://apps.apple.com/hr/app/agrolog-evidencija-za-opg/id6849153321" target="_blank" rel="noopener"
+                       title="Aplikacija za iPhone na App Storeu"
+                       class="relative inline-flex items-center gap-2.5 rounded-xl border border-[#86bc25] bg-white/10 px-4 py-2.5 text-white transition hover:-translate-y-0.5 hover:bg-white/15">
+                        <svg class="h-6 w-6 text-[#86bc25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path stroke-linecap="round" d="M10.5 5h3M11 18.5h2"/></svg>
                         <span class="leading-tight">
-                            <span class="block text-[10px] uppercase tracking-wider text-white/45">Aplikacija za</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-white/60">Aplikacija za</span>
                             <span class="block text-sm font-semibold">iPhone</span>
                         </span>
-                        <span class="ml-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white/80">Uskoro</span>
-                    </span>
+                        <span class="ml-1 rounded-full bg-[#86bc25] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#022a20]">App Store</span>
+                    </a>
                 </div>
                 @endunless
 
