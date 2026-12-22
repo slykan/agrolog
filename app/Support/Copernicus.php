@@ -43,6 +43,13 @@ class Copernicus
         });
     }
 
+    /** Zahtjev prema API-ju: kod 429 (ograničenje brzine besplatne kvote) pričeka i pokuša ponovno, do 3 puta. */
+    private static function http(): \Illuminate\Http\Client\PendingRequest
+    {
+        return Http::withToken(self::token())
+            ->retry([5000, 15000, 30000], when: fn ($e) => $e instanceof \Illuminate\Http\Client\RequestException && $e->response->status() === 429, throw: false);
+    }
+
     /** GeoJSON geometrija parcele (zatvoren prsten, [lng, lat]). */
     public static function geometrija(array $poligon): array
     {
@@ -89,7 +96,7 @@ function evaluatePixel(s) {
 JS;
         $evalscript = str_replace('LOSE_SCL', self::LOSE_SCL, $evalscript);
 
-        $r = Http::withToken(self::token())->timeout(90)->post(self::API.'/statistics', [
+        $r = self::http()->timeout(90)->post(self::API.'/statistics', [
             'input' => [
                 'bounds' => [
                     'geometry' => self::geometrija($poligon),
@@ -176,7 +183,7 @@ function evaluatePixel(s) {
 JS;
         $evalscript = str_replace('LOSE_SCL', self::LOSE_SCL, $evalscript);
 
-        $r = Http::withToken(self::token())->timeout(60)->accept('image/png')->post(self::API.'/process', [
+        $r = self::http()->timeout(60)->accept('image/png')->post(self::API.'/process', [
             'input' => [
                 'bounds' => [
                     'geometry' => self::geometrija($poligon),

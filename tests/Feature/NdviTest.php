@@ -84,6 +84,8 @@ class NdviTest extends TestCase
             ->assertSee('prikaziNdvi(! ndvi)', false)
             ->assertSee('\u0022v\u0022:0.72', false)
             ->assertSee('16.06.2026.', false)
+            ->assertSee('NDVI kroz 2026.', false)
+            ->assertSee('<title>16.06.2026.: 0,72</title>', false)
             ->assertSee('/2026-06-16.png', false);
     }
 

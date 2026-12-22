@@ -77,6 +77,7 @@
                         'okvir' => (fn ($o) => [[$o[0], $o[1]], [$o[2], $o[3]]])(\App\Support\Copernicus::okvir($p->arkod_poligon)),
                     ] : null,
                 ])->values();
+                $ndviGraf = \App\Support\NdviGraf::zaKartu($parcele);
             @endphp
             @include('partials.karta')
             <div class="bg-white shadow-sm rounded-xl p-6"
@@ -239,13 +240,29 @@
                                 class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium shadow ring-1">
                             <span aria-hidden="true">🛰</span> NDVI
                         </button>
-                        <div x-show="ndvi" x-cloak class="w-44 rounded-lg bg-white/90 p-2 text-[11px] text-gray-700 shadow ring-1 ring-black/10 backdrop-blur-sm">
+                        <div x-show="ndvi" x-cloak class="w-44 sm:w-64 rounded-lg bg-white/90 p-2 text-[11px] text-gray-700 shadow ring-1 ring-black/10 backdrop-blur-sm">
                             <div class="h-2.5 rounded" style="background: linear-gradient(to right, #c49a6c, #ecd27a, #c9df6a, #8cc84b, #4fa83d, #1f7a2e, #0b4f1d)"></div>
                             <div class="mt-0.5 flex justify-between tabular-nums text-gray-500"><span>0</span><span>0,5</span><span>1</span></div>
                             <div class="mt-0.5 flex justify-between"><span>golo tlo</span><span>bujno</span></div>
                             <div class="mt-1 flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-gray-300"></span>oblak na snimci</div>
-                            <p class="mt-1 leading-snug text-gray-500">Zadnja snimka bez oblaka za svaku parcelu. Klik na parcelu → detalji.</p>
+                            <p class="mt-1 leading-snug text-gray-500 sm:hidden">Zadnja snimka bez oblaka. Klik na parcelu otvara njezin NDVI.</p>
                         </div>
+                        {{-- mali graf kroz godinu za prikazane parcele (na računalu i tabletu; na mobitelu je ispod karte) --}}
+                        @if($ndviGraf)
+                            <div x-show="ndvi" x-cloak class="hidden sm:block w-64 rounded-lg bg-white/90 p-2 text-[11px] text-gray-700 shadow ring-1 ring-black/10 backdrop-blur-sm">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <span class="font-semibold truncate" x-text="'NDVI ' + (kultura || 'sve parcele')"></span>
+                                    <span class="shrink-0 flex items-center gap-2 text-[10px] text-gray-500">
+                                        <span class="flex items-center gap-1"><span class="inline-block w-3 border-t-2 border-green-700"></span>{{ $ndviGraf['godina'] }}.</span>
+                                        <span class="flex items-center gap-1"><span class="inline-block w-3 border-t-2 border-dashed border-gray-400"></span>{{ $ndviGraf['godina'] - 1 }}.</span>
+                                    </span>
+                                </div>
+                                @foreach($ndviGraf['grafovi'] as $k => $g)
+                                    <div x-show="kultura === @js($k)" @if($k !== '') x-cloak @endif class="mt-1">{!! $g['mali'] !!}</div>
+                                @endforeach
+                                <p x-show="! @js(array_keys($ndviGraf['grafovi'])).includes(kultura)" x-cloak class="mt-1 text-gray-500">Za ovu kulturu još nema satelitskih podataka.</p>
+                            </div>
+                        @endif
                     </div>
                     {{-- mobitel: karta je zaključana da prst pomiče stranicu, a ne kartu; pomiče se tek nakon klika (u cijelom zaslonu uvijek).
                          Okvir na mobitelu sadrži i popis parcela ispod karte (h-28rem), pa se gumb veže na vrh: dolje lijevo na karti, iznad trake s izvorima.
@@ -257,10 +274,30 @@
                         <span x-text="pomice ? 'Zaključaj kartu' : 'Pomakni kartu'"></span>
                     </button>
                 </div>
-                <p class="mt-2 text-xs text-gray-400"><span x-show="! dodir">Kotačićem miša ili gumbima +/− zumirate, povlačenjem pomičete kartu.</span><span x-show="dodir" x-cloak>Kartu pomičete nakon klika na Pomakni kartu ili u cijelom zaslonu, a gumbima +/− zumirate.</span> Klik na parcelu prikazuje kulture. Prognoza: <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline">Open-Meteo</a>.</p>
+                <p class="mt-2 text-xs text-gray-400"><span x-show="! dodir">Kotačićem miša ili gumbima +/− zumirate, povlačenjem pomičete kartu.</span><span x-show="dodir" x-cloak>Kartu pomičete nakon klika na Pomakni kartu ili u cijelom zaslonu, a gumbima +/− zumirate.</span> <span x-show="! ndvi">Klik na parcelu prikazuje kulture.</span><span x-show="ndvi" x-cloak>Klik na parcelu otvara njezin NDVI.</span> Prognoza: <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline">Open-Meteo</a>.</p>
+                {{-- NDVI kroz godinu za prikazane parcele (prosjek po površini; prati filter kultura) --}}
+                @if($ndviGraf)
+                    <div x-show="ndvi" x-cloak class="mt-5 border-t border-gray-100 pt-4 sm:hidden">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                            <h4 class="text-sm font-semibold text-gray-700">NDVI kroz {{ $ndviGraf['godina'] }}. · <span x-text="kultura || 'sve parcele'"></span></h4>
+                            <span class="flex items-center gap-3 text-xs text-gray-500">
+                                <span class="flex items-center gap-1"><span class="inline-block w-5 border-t-2 border-green-700"></span>{{ $ndviGraf['godina'] }}.</span>
+                                <span class="flex items-center gap-1"><span class="inline-block w-5 border-t-2 border-dashed border-gray-400"></span>{{ $ndviGraf['godina'] - 1 }}.</span>
+                            </span>
+                        </div>
+                        @foreach($ndviGraf['grafovi'] as $k => $g)
+                            <div x-show="kultura === @js($k)" @if($k !== '') x-cloak @endif>{!! $g['veliki'] !!}</div>
+                        @endforeach
+                        <p x-show="! @js(array_keys($ndviGraf['grafovi'])).includes(kultura)" x-cloak class="text-sm text-gray-500">Za parcele s ovom kulturom još nema satelitskih podataka.</p>
+                        <p class="mt-1 text-[11px] text-gray-400">Prosjek prikazanih parcela po danu snimke, prema površini. Za graf jedne parcele kliknite na nju.</p>
+                    </div>
+                @endif
             </div>
             <script>
                 function dashKarta(parcele) {
+                    // NDVI slike drže se izvan Alpinea (bez reaktivnog omotača) i na "sirovoj" Leaflet karti
+                    const sirovo = (x) => (window.Alpine && Alpine.raw) ? Alpine.raw(x) : x;
+                    let ndviSloj = null;
                     return {
                         status: '',
                         prognoza: [],
@@ -274,7 +311,6 @@
                         // NDVI sloj: zapamćen izbor (localStorage), slike samo za parcele koje imaju snimku
                         ndvi: false,
                         imaNdvi: parcele.some(p => p.ndvi),
-                        _ndviSloj: null,
                         // popis kultura za filter: naziv + ukupna površina parcela na kojima je (abecedno)
                         kulture: Object.values(parcele.reduce((a, p) => {
                             (p.popis || []).forEach(n => { a[n] = a[n] || { naziv: n, ha: 0 }; a[n].ha += p.ha || 0; });
@@ -291,6 +327,7 @@
 
                         pokaziParcelu(stavka) {
                             const p = parcele.find(x => x.id === stavka.id);
+                            if (this.ndvi && p && p.ndvi) { window.location.href = p.ndvi.url; return; }
                             if (!p || !p._poligon || !this._map) return;
                             this._map.fitBounds(p._poligon.getBounds(), { padding: [60, 60], maxZoom: 17 });
                             p._poligon.openPopup();
@@ -317,25 +354,28 @@
                             this.ndvi = da && this.imaNdvi;
                             try { localStorage.setItem('agro-dash-ndvi', this.ndvi ? '1' : '0'); } catch (e) {}
                             if (!this._map) return;
-                            if (!this._ndviSloj) {
+                            const karta = sirovo(this._map), sloj = sirovo(this._sloj);
+                            if (!ndviSloj) {
                                 // vlastiti sloj ispod poligona (overlayPane je 400), da rub i klik na parcelu ostanu iznad slike
-                                this._map.createPane('ndvi').style.zIndex = 350;
-                                this._ndviSloj = L.layerGroup();
+                                karta.createPane('ndvi').style.zIndex = 350;
+                                ndviSloj = L.layerGroup();
+                                // nakon svakog zuma i pomaka slike se ponovno smjeste na granice parcela
+                                karta.on('zoomend moveend viewreset resize', () => ndviSloj.eachLayer(o => o._map && o._reset && o._reset()));
                             }
-                            this._ndviSloj.clearLayers();
+                            ndviSloj.clearLayers();
                             parcele.forEach(p => {
                                 if (!p._poligon) return;
                                 p._poligon.setStyle(this.ndvi && p.ndvi
                                     ? { color: '#ffffff', weight: 2, fillOpacity: 0 }
                                     : { color: '#86bc25', weight: 2.5, fillOpacity: 0.3 });
                                 p._poligon.setTooltipContent(this.oznaka(p));
-                                if (this.ndvi && p.ndvi && this._sloj.hasLayer(p._poligon)) {
+                                if (this.ndvi && p.ndvi && sloj.hasLayer(p._poligon)) {
                                     if (!p._ndviSlika) p._ndviSlika = L.imageOverlay(p.ndvi.slika, p.ndvi.okvir, { opacity: 0.9, interactive: false, pane: 'ndvi' });
-                                    this._ndviSloj.addLayer(p._ndviSlika);
+                                    ndviSloj.addLayer(p._ndviSlika);
                                 }
                             });
-                            if (this.ndvi) this._ndviSloj.addTo(this._map);
-                            else this._ndviSloj.remove();
+                            if (this.ndvi) ndviSloj.addTo(karta);
+                            else ndviSloj.remove();
                         },
 
                         // prikaži samo parcele s odabranom kulturom i centriraj kartu na njih
@@ -449,6 +489,8 @@
                                     .bindPopup(`<b>ARKOD ${esc(p.arkod)}</b>${p.naziv ? ' · ' + esc(p.naziv) : ''}<br>${p.ha.toFixed(2).replace('.', ',')} ha<br>${esc(p.kulture) || 'bez aktivnih kultura'}`
                                         + (p.ndvi ? `<br>🛰 NDVI <b style="color:${this.ndviBoja(p.ndvi.v)}">${this.ndviBroj(p.ndvi.v)}</b> <span style="color:#6b7280">(${esc(p.ndvi.datum)})</span><br><a href="${esc(p.ndvi.url)}">NDVI detalji →</a> · ` : '<br>')
                                         + `<a href="{{ route('parcele') }}">Parcele &amp; Kulture →</a>`);
+                                // u NDVI prikazu klik vodi na NDVI stranicu parcele (umjesto oblačića)
+                                p._poligon.on('click', () => { if (this.ndvi && p.ndvi) { p._poligon.closePopup(); window.location.href = p.ndvi.url; } });
                                 if (!this.kultura || (p.popis || []).includes(this.kultura)) p._poligon.addTo(sloj);
                             };
                             // prognoza odmah za središte parcela, ne čeka kraj pomicanja karte

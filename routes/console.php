@@ -124,7 +124,7 @@ Artisan::command('ndvi:dohvati {--parcela= : samo ova parcela (id)}', function (
             $greske++;
             report($e);
         }
-        usleep(250_000);   // pristojno prema besplatnoj kvoti
+        usleep(1_000_000);   // pristojno prema besplatnoj kvoti (statistika + snimka po parceli)
     }
     $this->info("NDVI: {$parcela} parcela, {$mjerenja} mjerenja, {$greske} grešaka.");
 })->purpose('Dohvati NDVI parcela iz Sentinel-2 snimaka');
