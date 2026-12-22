@@ -27,6 +27,21 @@
             <span class="inline-block text-xs font-semibold uppercase tracking-widest text-green-600 bg-green-100 px-3 py-1 rounded-full mb-4">Upute za korištenje</span>
             <h1 class="text-4xl font-bold text-gray-900 leading-tight mb-4">Kako koristiti AgroLog</h1>
             <p class="text-lg text-gray-500 leading-relaxed">Sve što trebate znati za vođenje digitalne evidencije — od ARKOD parcele na karti do izvoza za Ministarstvo, korak po korak.</p>
+
+            {{-- pretraga uputa (filtrira odjeljke i označi pogotke, ?q= u adresi) + podijeli --}}
+            <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl mx-auto">
+                <form role="search" class="relative flex-1" data-upute-trazi onsubmit="return false">
+                    <svg class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="upute-trazi" name="q" autocomplete="off" enterkeyhint="search"
+                        placeholder="Pretraži upute, npr. NDVI, karenca, gorivo"
+                        aria-label="Pretraži upute"
+                        class="w-full rounded-xl border border-gray-300 bg-white pl-11 pr-4 py-3 text-base shadow-sm focus:border-green-600 focus:ring-green-600">
+                </form>
+                <div class="flex justify-center">
+                    @include('partials.podijeli', ['naslov' => 'Upute za korištenje – AgroLog', 'tekst' => 'Kako koristiti AgroLog: parcele, prskanje, gnojidba, NDVI, izvoz za Ministarstvo.', 'traka' => true, 'dolje' => true, 'url' => route('docs')])
+                </div>
+            </div>
+            <p id="upute-rezultat" class="mt-3 text-sm text-gray-500 min-h-[1.25rem]" aria-live="polite"></p>
         </div>
     </section>
 
@@ -77,7 +92,8 @@
             </aside>
 
             {{-- SADRŽAJ --}}
-            <main class="flex-1 space-y-16 min-w-0">
+            <main class="flex-1 space-y-16 min-w-0" id="upute-sadrzaj">
+                <div id="upute-nema" hidden class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-800">Ništa nije pronađeno. Pokušajte drugom riječi ili nas pitajte na <a href="mailto:info@agro-log.app" class="font-medium underline">info@agro-log.app</a>.</div>
 
                 {{-- 1. POČETAK --}}
                 <section id="pocetak">
@@ -844,7 +860,7 @@
                             ['Što s evidencijom iz 2026.?', 'Primjene do 31. 12. 2026. ne moraju se prenositi u novi format, ali i za njih možete preuzeti Excel (Ministarstvo). AgroLog je već upisao vrstu uporabe „na otvorenom” i neekološku površinu za postojeće zapise — promijenite ih gdje treba.'],
                             ['Što je NDVI i odakle AgroLogu podaci sa satelita?', 'NDVI pokazuje koliko je na parceli zelene, žive vegetacije (0 = golo tlo, 1 = bujan usjev). AgroLog ga svake noći računa iz besplatnih snimaka satelita Sentinel-2 (EU program Copernicus) za sve parcele s oblikom. U popisu parcela kliknite 🛰 NDVI: vidjet ćete obojanu snimku polja, graf kroz godinu i usporedbu s prošlom godinom. Kad vegetacija naglo padne, stiže obavijest. Više u uputi „NDVI sa satelita”.'],
                             ['Kako predati evidenciju posebno za 2025. i 2026.?', 'Prskanja iz 2025. upišite s datumom iz 2025. Za trajne nasade brojač tretmana sam kreće od nule za svaku godinu, a za jednogodišnju kulturu dodajte kulturu s godinom 2025. Zatim u Izvještaji odaberite Prošla godina ili Ova godina i preuzmite PDF ili Excel (Ministarstvo) za svaku godinu posebno. Više u uputi „Evidencija za prošlu godinu i posebno po godinama”.'],
-                            ['Mogu li koristiti AgroLog na mobitelu?', 'Da, stranice se prilagođavaju ekranu mobitela i tableta, a AgroLog možete dodati i na početni zaslon kao aplikaciju. Za veće tablice evidencije praktičnije je računalo ili tablet položeno.'],
+                            ['Mogu li koristiti AgroLog na mobitelu?', \App\Support\Uredjaj::iosAplikacija() ? 'Da, upravo ga koristite u aplikaciji za iPhone. Za veće tablice evidencije praktičnije je računalo ili tablet.' : 'Da. Preuzmite besplatnu aplikaciju za iPhone s App Storea ili za Android s Google Playa (poveznice su u uputi „AgroLog na mobitelu”). Stranice rade i u pregledniku mobitela. Za veće tablice evidencije praktičnije je računalo ili tablet.'],
                             ['Zašto mi za novu kulturu ne nudi cijelu površinu parcele?', 'Nova kultura dobije samo površinu koja je na parceli još slobodna. Ako je parcela već cijela posađena, kulturu ne možete dodati dok jednu ne završite ili joj ne smanjite površinu.'],
                             ['Tko vidi moje podatke?', 'Samo vi. Detalje pročitajte u Politici privatnosti.'],
                         ] as [$pitanje, $odgovor])
@@ -883,5 +899,115 @@
     @include('partials.footer')
 
     @include('partials.puls')
+    @stack('scripts')
+    <script>
+    (() => {
+        // ---------- pretraga uputa ----------
+        const unos = document.getElementById('upute-trazi');
+        const glavni = document.getElementById('upute-sadrzaj');
+        if (!unos || !glavni) return;
+        const odjeljci = [...glavni.querySelectorAll(':scope > section[id]')];
+        const nema = document.getElementById('upute-nema');
+        const rezultat = document.getElementById('upute-rezultat');
+        const izbornik = [...document.querySelectorAll('aside a[href^="#"]')];
+        const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+        const sadrzaj = odjeljci.map(s => norm(s.textContent));
+
+        const makniOznake = () => {
+            glavni.querySelectorAll('mark[data-pogodak]').forEach(m => {
+                const r = m.parentNode; r.replaceChild(document.createTextNode(m.textContent), m); r.normalize();
+            });
+        };
+        const oznaci = (korijen, rijeci) => {
+            const hod = document.createTreeWalker(korijen, NodeFilter.SHOW_TEXT, {
+                acceptNode: n => n.nodeValue.trim() && !n.parentElement.closest('script,style,svg,button') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+            });
+            const cvorovi = []; while (hod.nextNode()) cvorovi.push(hod.currentNode);
+            cvorovi.forEach(c => {
+                const tekst = c.nodeValue, n = norm(tekst);   // norm ne mijenja duljinu (osim ligatura), pa indeksi odgovaraju
+                if (n.length !== tekst.length) return;
+                const dijelovi = []; let i = 0;
+                while (i < n.length) {
+                    let najbliza = -1, duljina = 0;
+                    rijeci.forEach(r => { const p = n.indexOf(r, i); if (p !== -1 && (najbliza === -1 || p < najbliza)) { najbliza = p; duljina = r.length; } });
+                    if (najbliza === -1) break;
+                    dijelovi.push([najbliza, duljina]); i = najbliza + duljina;
+                }
+                if (!dijelovi.length) return;
+                const frag = document.createDocumentFragment(); let zadnji = 0;
+                dijelovi.forEach(([p, d]) => {
+                    frag.append(tekst.slice(zadnji, p));
+                    const m = document.createElement('mark'); m.dataset.pogodak = ''; m.className = 'bg-yellow-200 text-inherit rounded px-0.5';
+                    m.textContent = tekst.slice(p, p + d); frag.append(m); zadnji = p + d;
+                });
+                frag.append(tekst.slice(zadnji));
+                c.parentNode.replaceChild(frag, c);
+            });
+        };
+
+        let odgoda;
+        const trazi = (skrolaj) => {
+            makniOznake();
+            const upit = norm(unos.value.trim());
+            const rijeci = upit.split(/\s+/).filter(r => r.length >= 2);
+            const url = new URL(location.href);
+            if (rijeci.length) url.searchParams.set('q', unos.value.trim()); else url.searchParams.delete('q');
+            history.replaceState(null, '', url);
+            if (!rijeci.length) {
+                odjeljci.forEach(s => s.hidden = false); izbornik.forEach(a => a.style.display = '');
+                nema.hidden = true; rezultat.textContent = ''; return;
+            }
+            let pogodaka = 0;
+            odjeljci.forEach((s, i) => {
+                const ima = rijeci.every(r => sadrzaj[i].includes(r));
+                s.hidden = !ima;
+                if (!ima) return;
+                pogodaka++;
+                oznaci(s, rijeci);
+                s.querySelectorAll('details').forEach(d => { d.open = rijeci.every(r => norm(d.textContent).includes(r)); });
+            });
+            izbornik.forEach(a => {
+                const cilj = document.getElementById(a.getAttribute('href').slice(1));
+                const s = cilj && cilj.closest('#upute-sadrzaj > section');
+                a.style.display = s && s.hidden ? 'none' : '';   // .block bi nadjačao [hidden]
+            });
+            nema.hidden = pogodaka > 0;
+            rezultat.textContent = pogodaka ? `Pronađeno u ${pogodaka} ${pogodaka % 10 >= 2 && pogodaka % 10 <= 4 && (pogodaka % 100 < 12 || pogodaka % 100 > 14) ? 'odjeljka' : (pogodaka % 10 === 1 && pogodaka % 100 !== 11 ? 'odjeljku' : 'odjeljaka')}` : '';
+            if (skrolaj) {
+                const prvi = glavni.querySelector('mark[data-pogodak]');
+                if (prvi) prvi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        };
+        unos.addEventListener('input', () => { clearTimeout(odgoda); odgoda = setTimeout(() => trazi(false), 200); });
+        unos.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(odgoda); trazi(true); unos.blur(); } });
+        const pocetni = new URL(location.href).searchParams.get('q');
+        if (pocetni) { unos.value = pocetni; trazi(true); }
+
+        // ---------- poveznica na odjeljak: mali gumb uz svaki naslov ----------
+        const podijeliOdjeljak = async (gumb, id, naslov) => {
+            const url = location.origin + location.pathname + '#' + id;
+            if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+                try { await navigator.share({ title: naslov + ' – AgroLog upute', url }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+            }
+            try { await navigator.clipboard.writeText(url); } catch (err) { prompt('Kopiraj link:', url); return; }
+            const staro = gumb.innerHTML; gumb.textContent = 'Link kopiran ✓';
+            setTimeout(() => { gumb.innerHTML = staro; }, 2000);
+        };
+        const ikona = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+        const naslovi = [
+            ...odjeljci.map(s => [s.id, s.querySelector('h2')]),
+            ...[...glavni.querySelectorAll('h3[id]')].map(h => [h.id, h]),
+        ].filter(([, h]) => h);
+        naslovi.forEach(([id, h]) => {
+            const g = document.createElement('button');
+            g.type = 'button';
+            g.className = 'ml-2 inline-flex items-center gap-1 align-middle rounded-md px-1.5 py-1 text-xs font-medium text-gray-400 hover:text-green-700 hover:bg-green-50 transition no-print';
+            g.title = 'Podijeli ovaj dio uputa'; g.setAttribute('aria-label', 'Podijeli: ' + h.textContent.trim());
+            g.innerHTML = ikona;
+            g.addEventListener('click', () => podijeliOdjeljak(g, id, h.textContent.trim()));
+            h.append(g);
+        });
+    })();
+    </script>
 </body>
 </html>
