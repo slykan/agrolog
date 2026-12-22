@@ -332,6 +332,8 @@
                             <li class="flex gap-3"><svg class="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Kreira se novi zapis s <strong class="text-white">istim podacima</strong> — kultura, sredstvo i registracijski broj ili gnojivo s udjelima, količina, fenofaza…</span></li>
                             <li class="flex gap-3"><svg class="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span><strong class="text-white">Datum se postavlja na današnji</strong> — po potrebi ga uredite</span></li>
                         </ul>
+                        <h3 id="kombinacija-na-vise-parcela" class="scroll-mt-24 font-semibold text-white text-lg mt-6 mb-2">Kombinacija sredstava na više parcela</h3>
+                        <p class="text-sm">Kad istu kombinaciju (npr. herbicid + fungicid + folijar) prskate na 10 i više parcela: upišite je jednom na prvoj parceli, pa uz bilo koje od tih sredstava kliknite ikonu <strong class="text-white">⇉</strong>. Označite sredstva i parcele (pretraga, npr. „Pšenica”, i <strong class="text-white">Označi sve</strong>), provjerite datum i kliknite <strong class="text-white">Kopiraj</strong>. Za svaku parcelu nastane zaseban zapis za svako sredstvo, s površinom te parcele. Ako je isto sredstvo taj dan već upisano na parceli, ne duplicira se.</p>
                     </div>
                 </section>
 

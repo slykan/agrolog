@@ -2,41 +2,56 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use App\Models\Prskanje;
-use App\Models\Kultura;
-use App\Models\SzbSredstvo;
-use App\Support\SzbPopisi;
 use App\Livewire\Concerns\BiraSkladiste;
+use App\Models\Kultura;
+use App\Models\Prskanje;
+use App\Models\SzbSredstvo;
+use App\Support\Preporuke;
+use App\Support\ProvjeraSzb;
+use App\Support\Skladiste;
+use App\Support\SzbPopisi;
+use Livewire\Component;
 
 class PrskanjeTable extends Component
 {
-    use BiraSkladiste, \App\Livewire\Concerns\IzKalendara, \App\Livewire\Concerns\JaviGorivo;
+    use \App\Livewire\Concerns\IzKalendara, \App\Livewire\Concerns\JaviGorivo, BiraSkladiste;
 
     public bool $showForm = false;
+
     public array $form = [
-        'kultura_id'                => '',
-        'datum_tretiranja'          => '',
-        'tretirana_povrsina_ha'     => '',
-        'trgovacki_naziv_sredstva'  => '',
-        'registracijski_broj'       => '',
-        'kolicina_sredstva_l_ha'    => '',
-        'vrijeme_od'                => '',
-        'vrijeme_do'                => '',
-        'kolicina_vode_l_ha'        => '',
+        'kultura_id' => '',
+        'datum_tretiranja' => '',
+        'tretirana_povrsina_ha' => '',
+        'trgovacki_naziv_sredstva' => '',
+        'registracijski_broj' => '',
+        'kolicina_sredstva_l_ha' => '',
+        'vrijeme_od' => '',
+        'vrijeme_do' => '',
+        'kolicina_vode_l_ha' => '',
     ];
+
     public array $editForm = [];
+
     public ?int $editingId = null;
+
     public array $visibleColumns = ['datum', 'arkod', 'kultura', 'vel_povrsina', 'tret_povrsina', 'sredstvo', 'kolicina', 'vrijeme', 'voda', 'szb'];
+
     public string $search = '';
+
     public array $filters = ['datum' => '', 'arkod' => '', 'kultura' => '', 'sredstvo' => ''];
+
     public string $formKulturaSearch = '';
+
     public bool $showKulturaPicker = false;
+
     /** Napomena uz sredstvo (nije u registru FIS-a / registracija nije aktivna), za novi i uređeni zapis. */
     public string $sredstvoNapomena = '';
+
     public string $editSredstvoNapomena = '';
+
     /** Poruka nakon "Ponovi zadnje prskanje". */
     public string $ponovljeno = '';
+
     protected array $validationAttributes = [
         'form.kultura_id' => 'ARKOD parcela',
         'form.datum_tretiranja' => 'datum tretiranja',
@@ -60,14 +75,15 @@ class PrskanjeTable extends Component
 
     /** Preporuka iz koje se unosi zapis; zatvara se tek spremanjem. */
     public ?int $preporukaId = null;
+
     public string $preporukaOpis = '';
 
     public function mount(): void
     {
         $this->form = $this->praznaForma();
-        if ($p = \App\Support\Preporuke::zaUnos(request()->integer('preporuka'), auth()->id(), 'prskanje')) {
+        if ($p = Preporuke::zaUnos(request()->integer('preporuka'), auth()->id(), 'prskanje')) {
             $this->preporukaId = $p->id;
-            $this->preporukaOpis = $p->savjetnik_ime . ': ' . $p->sazetak();
+            $this->preporukaOpis = $p->savjetnik_ime.': '.$p->sazetak();
             $this->showForm = true;
             $this->form['kultura_id'] = $p->kultura_id;
             $this->updatedFormKulturaId($p->kultura_id);
@@ -115,7 +131,7 @@ class PrskanjeTable extends Component
         if (! $this->form['registracijski_broj'] && $z->registracijski_broj) {
             $this->form['registracijski_broj'] = $z->registracijski_broj;
         }
-        $this->ponovljeno = 'Preuzeto iz prskanja ' . $z->datum_tretiranja->format('d.m.Y.') . '. Provjerite količine prije spremanja.';
+        $this->ponovljeno = 'Preuzeto iz prskanja '.$z->datum_tretiranja->format('d.m.Y.').'. Provjerite količine prije spremanja.';
     }
 
     /** Nova prazna forma; vrsta uporabe i sustav proizvodnje preuzimaju se iz zadnjeg prskanja. */
@@ -125,19 +141,19 @@ class PrskanjeTable extends Component
         $zadnje = Prskanje::where('user_id', auth()->id())->latest('id')->first(['vrsta_uporabe', 'sustav_proizvodnje']);
 
         return [
-            'kultura_id'               => '',
-            'datum_tretiranja'         => date('Y-m-d'),
-            'tretirana_povrsina_ha'    => '',
+            'kultura_id' => '',
+            'datum_tretiranja' => date('Y-m-d'),
+            'tretirana_povrsina_ha' => '',
             'trgovacki_naziv_sredstva' => '',
-            'registracijski_broj'      => '',
-            'kolicina_sredstva_l_ha'   => '',
-            'vrijeme_od'               => '',
-            'vrijeme_do'               => '',
-            'kolicina_vode_l_ha'       => '',
-            'vrsta_uporabe'            => $zadnje?->vrsta_uporabe ?? 'otvoreno',
-            'bbch'                     => '',
-            'sustav_proizvodnje'       => $zadnje?->sustav_proizvodnje ?? 'neekoloska',
-            'skladiste_id'             => \App\Support\Skladiste::zadanoId(auth()->user()) ?? '',
+            'registracijski_broj' => '',
+            'kolicina_sredstva_l_ha' => '',
+            'vrijeme_od' => '',
+            'vrijeme_do' => '',
+            'kolicina_vode_l_ha' => '',
+            'vrsta_uporabe' => $zadnje?->vrsta_uporabe ?? 'otvoreno',
+            'bbch' => '',
+            'sustav_proizvodnje' => $zadnje?->sustav_proizvodnje ?? 'neekoloska',
+            'skladiste_id' => Skladiste::zadanoId(auth()->user()) ?? '',
         ];
     }
 
@@ -145,9 +161,9 @@ class PrskanjeTable extends Component
     private function szbPravila(string $prefix): array
     {
         return [
-            "$prefix.vrsta_uporabe"      => 'required|in:' . implode(',', array_keys(SzbPopisi::VRSTE_UPORABE)),
-            "$prefix.bbch"               => 'nullable|string|max:255',
-            "$prefix.sustav_proizvodnje" => 'required|in:' . implode(',', array_keys(SzbPopisi::SUSTAVI)),
+            "$prefix.vrsta_uporabe" => 'required|in:'.implode(',', array_keys(SzbPopisi::VRSTE_UPORABE)),
+            "$prefix.bbch" => 'nullable|string|max:255',
+            "$prefix.sustav_proizvodnje" => 'required|in:'.implode(',', array_keys(SzbPopisi::SUSTAVI)),
         ];
     }
 
@@ -162,7 +178,7 @@ class PrskanjeTable extends Component
     /** Provjera prema registraciji u FIS-u (kultura, karenca, broj tretmana) za formu unosa ili uređivanja. */
     public function provjeraFis(array $f, ?int $bez = null): ?array
     {
-        return \App\Support\ProvjeraSzb::provjeri(auth()->user(), $f['kultura_id'] ?? null, $f['trgovacki_naziv_sredstva'] ?? null, $f['datum_tretiranja'] ?? null, null, $bez);
+        return ProvjeraSzb::provjeri(auth()->user(), $f['kultura_id'] ?? null, $f['trgovacki_naziv_sredstva'] ?? null, $f['datum_tretiranja'] ?? null, null, $bez);
     }
 
     public function getKultureProperty()
@@ -179,12 +195,12 @@ class PrskanjeTable extends Component
     {
         // Za nove zapise nude se samo aktivne kulture (završene ostaju samo u staroj evidenciji)
         $aktivne = $this->kulture->whereNull('zavrsena_at');
-        if (!$this->formKulturaSearch) {
+        if (! $this->formKulturaSearch) {
             return $aktivne;
         }
         $search = mb_strtolower($this->formKulturaSearch);
-        return $aktivne->filter(fn($k) =>
-            str_contains(mb_strtolower($k->arkod_broj), $search) ||
+
+        return $aktivne->filter(fn ($k) => str_contains(mb_strtolower($k->arkod_broj), $search) ||
             str_contains(mb_strtolower((string) $k->parcela_naziv), $search) ||
             str_contains(mb_strtolower($k->naziv), $search)
         );
@@ -192,17 +208,17 @@ class PrskanjeTable extends Component
 
     public function getKulturaOptionsProperty(): array
     {
-        return $this->kulture->map(fn($k) => [
-            'id'      => $k->id,
-            'arkod'   => $k->arkod_broj,
-            'naziv'   => $k->naziv,
+        return $this->kulture->map(fn ($k) => [
+            'id' => $k->id,
+            'arkod' => $k->arkod_broj,
+            'naziv' => $k->naziv,
             'povrsina' => $k->posadjena_povrsina_ha,
         ])->values()->all();
     }
 
     public function getSelectedKulturaProperty()
     {
-        if (!$this->form['kultura_id']) {
+        if (! $this->form['kultura_id']) {
             return null;
         }
 
@@ -229,20 +245,20 @@ class PrskanjeTable extends Component
             $query->where('prskanja.datum_tretiranja', $this->filters['datum']);
         }
         if ($this->filters['arkod']) {
-            $query->where(fn ($q) => $q->where('parcele.arkod_broj', 'like', '%' . $this->filters['arkod'] . '%')->orWhere('parcele.naziv', 'like', '%' . $this->filters['arkod'] . '%'));
+            $query->where(fn ($q) => $q->where('parcele.arkod_broj', 'like', '%'.$this->filters['arkod'].'%')->orWhere('parcele.naziv', 'like', '%'.$this->filters['arkod'].'%'));
         }
         if ($this->filters['kultura']) {
-            $query->where('kulture.naziv', 'like', '%' . $this->filters['kultura'] . '%');
+            $query->where('kulture.naziv', 'like', '%'.$this->filters['kultura'].'%');
         }
         if ($this->filters['sredstvo']) {
-            $query->where('prskanja.trgovacki_naziv_sredstva', 'like', '%' . $this->filters['sredstvo'] . '%');
+            $query->where('prskanja.trgovacki_naziv_sredstva', 'like', '%'.$this->filters['sredstvo'].'%');
         }
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('parcele.arkod_broj', 'like', '%' . $this->search . '%')
-                  ->orWhere('parcele.naziv', 'like', '%' . $this->search . '%')
-                  ->orWhere('kulture.naziv', 'like', '%' . $this->search . '%')
-                  ->orWhere('prskanja.trgovacki_naziv_sredstva', 'like', '%' . $this->search . '%');
+                $q->where('parcele.arkod_broj', 'like', '%'.$this->search.'%')
+                    ->orWhere('parcele.naziv', 'like', '%'.$this->search.'%')
+                    ->orWhere('kulture.naziv', 'like', '%'.$this->search.'%')
+                    ->orWhere('prskanja.trgovacki_naziv_sredstva', 'like', '%'.$this->search.'%');
             });
         }
 
@@ -276,6 +292,7 @@ class PrskanjeTable extends Component
         $sredstvo = SzbSredstvo::poNazivu($naziv);
         if ($sredstvo) {
             $napomena = $sredstvo->aktivno ? '' : 'Registracija ovog sredstva u FIS-u nije aktivna — provjerite smije li se još primjenjivati.';
+
             return [$sredstvo->registracijski_broj ?: $trenutniBroj, $napomena];
         }
 
@@ -340,8 +357,9 @@ class PrskanjeTable extends Component
 
     public function updatedFormKulturaId($id): void
     {
-        if (!$id) {
+        if (! $id) {
             $this->form['tretirana_povrsina_ha'] = '';
+
             return;
         }
 
@@ -355,15 +373,15 @@ class PrskanjeTable extends Component
     public function saveNew(): void
     {
         $this->validate([
-            'form.kultura_id'               => 'required|integer',
-            'form.datum_tretiranja'         => 'required|date',
-            'form.tretirana_povrsina_ha'    => 'nullable|numeric|min:0|max:999999.99',
+            'form.kultura_id' => 'required|integer',
+            'form.datum_tretiranja' => 'required|date',
+            'form.tretirana_povrsina_ha' => 'nullable|numeric|min:0|max:999999.99',
             'form.trgovacki_naziv_sredstva' => 'nullable|string|max:200',
-            'form.registracijski_broj'      => 'nullable|string|max:60',
-            'form.kolicina_sredstva_l_ha'   => 'required|numeric|min:0|max:99999.999',
-            'form.vrijeme_od'               => 'nullable|date_format:H:i',
-            'form.vrijeme_do'               => 'nullable|date_format:H:i',
-            'form.kolicina_vode_l_ha'       => 'nullable|numeric|min:0|max:999999.99',
+            'form.registracijski_broj' => 'nullable|string|max:60',
+            'form.kolicina_sredstva_l_ha' => 'required|numeric|min:0|max:99999.999',
+            'form.vrijeme_od' => 'nullable|date_format:H:i',
+            'form.vrijeme_do' => 'nullable|date_format:H:i',
+            'form.kolicina_vode_l_ha' => 'nullable|numeric|min:0|max:999999.99',
         ] + $this->szbPravila('form'));
 
         $data = $this->form;
@@ -375,7 +393,7 @@ class PrskanjeTable extends Component
         $data['bbch'] = blank($data['bbch'] ?? null) ? null : trim($data['bbch']);
         $data['skladiste_id'] = $this->skladisteZaSpremanje($data['skladiste_id'] ?? null);
         $zapis = Prskanje::create(array_merge($data, ['user_id' => auth()->id()]));
-        \App\Support\Preporuke::zavrsiUnosom($this->preporukaId, auth()->id(), 'prskanje', $zapis->id);
+        Preporuke::zavrsiUnosom($this->preporukaId, auth()->id(), 'prskanje', $zapis->id);
         $this->zatvoriPlan('prskanje', $zapis->id);
         $this->javiGorivo($data['datum_tretiranja']);
         $this->preporukaId = null;
@@ -392,20 +410,21 @@ class PrskanjeTable extends Component
     public function saveMultiple(): void
     {
         $this->validate([
-            'form.datum_tretiranja'         => 'required|date',
-            'form.tretirana_povrsina_ha'    => 'nullable|numeric|min:0|max:999999.99',
+            'form.datum_tretiranja' => 'required|date',
+            'form.tretirana_povrsina_ha' => 'nullable|numeric|min:0|max:999999.99',
             'form.trgovacki_naziv_sredstva' => 'nullable|string|max:200',
-            'form.registracijski_broj'      => 'nullable|string|max:60',
-            'form.kolicina_sredstva_l_ha'   => 'nullable|numeric|min:0|max:99999.999',
-            'form.vrijeme_od'               => 'nullable|date_format:H:i',
-            'form.vrijeme_do'               => 'nullable|date_format:H:i',
-            'form.kolicina_vode_l_ha'       => 'nullable|numeric|min:0|max:999999.99',
+            'form.registracijski_broj' => 'nullable|string|max:60',
+            'form.kolicina_sredstva_l_ha' => 'nullable|numeric|min:0|max:99999.999',
+            'form.vrijeme_od' => 'nullable|date_format:H:i',
+            'form.vrijeme_do' => 'nullable|date_format:H:i',
+            'form.kolicina_vode_l_ha' => 'nullable|numeric|min:0|max:999999.99',
         ] + $this->szbPravila('form'));
 
         $kulture = $this->filteredKulture;
 
         if ($kulture->isEmpty()) {
             $this->addError('formKulturaSearch', 'Nema kultura koje odgovaraju pretrazi.');
+
             return;
         }
 
@@ -438,34 +457,34 @@ class PrskanjeTable extends Component
         $this->editSredstvoNapomena = '';
         $this->editingId = $id;
         $this->editForm = [
-            'kultura_id'               => $row->kultura_id,
-            'datum_tretiranja'         => $row->datum_tretiranja->format('Y-m-d'),
-            'tretirana_povrsina_ha'    => $row->tretirana_povrsina_ha,
+            'kultura_id' => $row->kultura_id,
+            'datum_tretiranja' => $row->datum_tretiranja->format('Y-m-d'),
+            'tretirana_povrsina_ha' => $row->tretirana_povrsina_ha,
             'trgovacki_naziv_sredstva' => $row->trgovacki_naziv_sredstva,
-            'registracijski_broj'      => $row->registracijski_broj,
-            'kolicina_sredstva_l_ha'   => $row->kolicina_sredstva_l_ha,
-            'vrijeme_od'               => $row->vrijeme_od ? substr($row->vrijeme_od, 0, 5) : '',
-            'vrijeme_do'               => $row->vrijeme_do ? substr($row->vrijeme_do, 0, 5) : '',
-            'kolicina_vode_l_ha'       => $row->kolicina_vode_l_ha,
-            'vrsta_uporabe'            => $row->vrsta_uporabe ?? 'otvoreno',
-            'bbch'                     => $row->bbch ?? '',
-            'sustav_proizvodnje'       => $row->sustav_proizvodnje ?? 'neekoloska',
-            'skladiste_id'             => $row->skladiste_id ?? '',
+            'registracijski_broj' => $row->registracijski_broj,
+            'kolicina_sredstva_l_ha' => $row->kolicina_sredstva_l_ha,
+            'vrijeme_od' => $row->vrijeme_od ? substr($row->vrijeme_od, 0, 5) : '',
+            'vrijeme_do' => $row->vrijeme_do ? substr($row->vrijeme_do, 0, 5) : '',
+            'kolicina_vode_l_ha' => $row->kolicina_vode_l_ha,
+            'vrsta_uporabe' => $row->vrsta_uporabe ?? 'otvoreno',
+            'bbch' => $row->bbch ?? '',
+            'sustav_proizvodnje' => $row->sustav_proizvodnje ?? 'neekoloska',
+            'skladiste_id' => $row->skladiste_id ?? '',
         ];
     }
 
     public function saveEdit(): void
     {
         $this->validate([
-            'editForm.kultura_id'               => 'required|integer',
-            'editForm.datum_tretiranja'         => 'required|date',
-            'editForm.tretirana_povrsina_ha'    => 'nullable|numeric|min:0|max:999999.99',
+            'editForm.kultura_id' => 'required|integer',
+            'editForm.datum_tretiranja' => 'required|date',
+            'editForm.tretirana_povrsina_ha' => 'nullable|numeric|min:0|max:999999.99',
             'editForm.trgovacki_naziv_sredstva' => 'nullable|string|max:200',
-            'editForm.registracijski_broj'      => 'nullable|string|max:60',
-            'editForm.kolicina_sredstva_l_ha'   => 'required|numeric|min:0|max:99999.999',
-            'editForm.vrijeme_od'               => 'nullable|date_format:H:i',
-            'editForm.vrijeme_do'               => 'nullable|date_format:H:i',
-            'editForm.kolicina_vode_l_ha'       => 'nullable|numeric|min:0|max:999999.99',
+            'editForm.registracijski_broj' => 'nullable|string|max:60',
+            'editForm.kolicina_sredstva_l_ha' => 'required|numeric|min:0|max:99999.999',
+            'editForm.vrijeme_od' => 'nullable|date_format:H:i',
+            'editForm.vrijeme_do' => 'nullable|date_format:H:i',
+            'editForm.kolicina_vode_l_ha' => 'nullable|numeric|min:0|max:999999.99',
         ] + $this->szbPravila('editForm'));
 
         $data = $this->editForm;
@@ -495,22 +514,143 @@ class PrskanjeTable extends Component
     {
         $row = Prskanje::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
         Prskanje::create([
-            'user_id'                   => auth()->id(),
-            'kultura_id'                => $row->kultura_id,
-            'datum_tretiranja'          => now()->toDateString(),
-            'tretirana_povrsina_ha'     => $row->tretirana_povrsina_ha,
-            'trgovacki_naziv_sredstva'  => $row->trgovacki_naziv_sredstva,
-            'registracijski_broj'       => $row->registracijski_broj,
-            'kolicina_sredstva_l_ha'    => $row->kolicina_sredstva_l_ha,
-            'vrijeme_od'                => $row->vrijeme_od,
-            'vrijeme_do'                => $row->vrijeme_do,
-            'kolicina_vode_l_ha'        => $row->kolicina_vode_l_ha,
-            'vrsta_uporabe'             => $row->vrsta_uporabe,
-            'bbch'                      => $row->bbch,
-            'sustav_proizvodnje'        => $row->sustav_proizvodnje,
-            'skladiste_id'              => $row->skladiste_id,
+            'user_id' => auth()->id(),
+            'kultura_id' => $row->kultura_id,
+            'datum_tretiranja' => now()->toDateString(),
+            'tretirana_povrsina_ha' => $row->tretirana_povrsina_ha,
+            'trgovacki_naziv_sredstva' => $row->trgovacki_naziv_sredstva,
+            'registracijski_broj' => $row->registracijski_broj,
+            'kolicina_sredstva_l_ha' => $row->kolicina_sredstva_l_ha,
+            'vrijeme_od' => $row->vrijeme_od,
+            'vrijeme_do' => $row->vrijeme_do,
+            'kolicina_vode_l_ha' => $row->kolicina_vode_l_ha,
+            'vrsta_uporabe' => $row->vrsta_uporabe,
+            'bbch' => $row->bbch,
+            'sustav_proizvodnje' => $row->sustav_proizvodnje,
+            'skladiste_id' => $row->skladiste_id,
         ]);
         $this->javiGorivo(now()->toDateString());
+    }
+
+    /** Kopiranje kombinacije sredstava (sva prskanja iste kulture istog dana) na više parcela. */
+    public ?int $kopijaKulturaId = null;
+
+    public string $kopijaIzvorDatum = '';
+
+    public array $kopijaSredstva = [];
+
+    public array $kopijaKulture = [];
+
+    public string $kopijaDatum = '';
+
+    public string $kopijaTrazi = '';
+
+    public string $kopijaPoruka = '';
+
+    public function otvoriKopiju(int $id): void
+    {
+        $row = Prskanje::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
+        $this->kopijaKulturaId = $row->kultura_id;
+        $this->kopijaIzvorDatum = $row->datum_tretiranja->format('Y-m-d');
+        $this->kopijaDatum = $this->kopijaIzvorDatum;
+        $this->kopijaSredstva = $this->kopijaIzvor->pluck('id')->map(fn ($i) => (string) $i)->all();
+        $this->kopijaKulture = [];
+        $this->kopijaTrazi = '';
+        $this->kopijaPoruka = '';
+        $this->resetErrorBag();
+    }
+
+    public function zatvoriKopiju(): void
+    {
+        $this->kopijaKulturaId = null;
+        $this->kopijaSredstva = [];
+        $this->kopijaKulture = [];
+    }
+
+    /** Prskanja koja čine kombinaciju: ista kultura, isti dan. */
+    public function getKopijaIzvorProperty()
+    {
+        if (! $this->kopijaKulturaId) {
+            return collect();
+        }
+
+        return Prskanje::where('user_id', auth()->id())->where('kultura_id', $this->kopijaKulturaId)
+            ->whereDate('datum_tretiranja', $this->kopijaIzvorDatum)->orderBy('id')->get();
+    }
+
+    /** Aktivne kulture na koje se kombinacija može kopirati (bez izvorne), po pretrazi. */
+    public function getKopijaCiljeviProperty()
+    {
+        $trazi = mb_strtolower(trim($this->kopijaTrazi));
+
+        return $this->kulture->whereNull('zavrsena_at')->where('id', '!=', $this->kopijaKulturaId)
+            ->filter(fn ($k) => $trazi === '' || str_contains(mb_strtolower($k->naziv.' '.$k->arkod_broj.' '.$k->parcela_naziv), $trazi))
+            ->values();
+    }
+
+    public function oznaciSveKopija(): void
+    {
+        $this->kopijaKulture = collect($this->kopijaKulture)
+            ->merge($this->kopijaCiljevi->pluck('id')->map(fn ($i) => (string) $i))->unique()->values()->all();
+    }
+
+    public function odznaciSveKopija(): void
+    {
+        $this->kopijaKulture = [];
+    }
+
+    public function spremiKopiju(): void
+    {
+        $this->validate([
+            'kopijaDatum' => 'required|date',
+            'kopijaSredstva' => 'required|array|min:1',
+            'kopijaKulture' => 'required|array|min:1',
+        ], [
+            'kopijaSredstva.required' => 'Označite barem jedno sredstvo.',
+            'kopijaKulture.required' => 'Označite barem jednu parcelu.',
+        ]);
+
+        $izvor = $this->kopijaIzvor->whereIn('id', array_map('intval', $this->kopijaSredstva));
+        $ciljevi = Kultura::where('user_id', auth()->id())->whereNull('zavrsena_at')
+            ->whereIn('id', array_map('intval', $this->kopijaKulture))->where('id', '!=', $this->kopijaKulturaId)->get();
+
+        $dodano = $preskoceno = 0;
+        foreach ($ciljevi as $k) {
+            foreach ($izvor as $p) {
+                $postoji = Prskanje::where('user_id', auth()->id())->where('kultura_id', $k->id)
+                    ->whereDate('datum_tretiranja', $this->kopijaDatum)
+                    ->where('trgovacki_naziv_sredstva', $p->trgovacki_naziv_sredstva)->exists();
+                if ($postoji) {
+                    $preskoceno++;
+
+                    continue;
+                }
+                Prskanje::create([
+                    'user_id' => auth()->id(),
+                    'kultura_id' => $k->id,
+                    'datum_tretiranja' => $this->kopijaDatum,
+                    'tretirana_povrsina_ha' => $k->posadjena_povrsina_ha,
+                    'trgovacki_naziv_sredstva' => $p->trgovacki_naziv_sredstva,
+                    'registracijski_broj' => $p->registracijski_broj,
+                    'kolicina_sredstva_l_ha' => $p->kolicina_sredstva_l_ha,
+                    'vrijeme_od' => $p->vrijeme_od,
+                    'vrijeme_do' => $p->vrijeme_do,
+                    'kolicina_vode_l_ha' => $p->kolicina_vode_l_ha,
+                    'vrsta_uporabe' => $p->vrsta_uporabe,
+                    'bbch' => $p->bbch,
+                    'sustav_proizvodnje' => $p->sustav_proizvodnje,
+                    'skladiste_id' => $p->skladiste_id,
+                ]);
+                $dodano++;
+            }
+        }
+        $this->javiGorivo($this->kopijaDatum);
+
+        $n = $ciljevi->count();
+        $this->kopijaPoruka = "Kopirano: {$dodano} ".($dodano % 10 === 1 && $dodano % 100 !== 11 ? 'zapis' : 'zapisa')
+            ." na {$n} ".($n % 10 === 1 && $n % 100 !== 11 ? 'parcelu' : (in_array($n % 10, [2, 3, 4], true) && ($n % 100 < 12 || $n % 100 > 14) ? 'parcele' : 'parcela')).'.'
+            .($preskoceno ? " Preskočeno {$preskoceno} jer isto sredstvo taj dan već postoji." : '');
+        $this->zatvoriKopiju();
     }
 
     public function deleteRow(int $id): void
@@ -521,7 +661,7 @@ class PrskanjeTable extends Component
     public function toggleColumn(string $key): void
     {
         if (in_array($key, $this->visibleColumns)) {
-            $this->visibleColumns = array_values(array_filter($this->visibleColumns, fn($c) => $c !== $key));
+            $this->visibleColumns = array_values(array_filter($this->visibleColumns, fn ($c) => $c !== $key));
         } else {
             $this->visibleColumns[] = $key;
         }
