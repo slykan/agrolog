@@ -251,7 +251,7 @@
                     <span class="w-2 h-2 rounded-full bg-[#86bc25]"></span> Novo u AgroLogu
                 </span>
                 <h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Više od evidencije — cijelo gospodarstvo na jednom mjestu</h2>
-                <p class="mt-3 text-gray-600 text-lg">Provjera prskanja prema službenom registru, skladište koje se samo vodi, troškovi i dobit po hektaru, rokovi za strojeve i suradnja sa savjetnikom. Sve besplatno.</p>
+                <p class="mt-3 text-gray-600 text-lg">Provjera prskanja prema službenom registru, skladište koje se samo vodi, troškovi i dobit po hektaru, rokovi za strojeve, suradnja sa savjetnikom i stanje usjeva sa satelita. Sve besplatno.</p>
             </div>
 
             <div class="grid gap-5 lg:grid-cols-3">
@@ -339,6 +339,42 @@
                         <div class="flex gap-1.5">
                             <button type="button" @click="idi(i - 1)" aria-label="Prethodna" class="w-8 h-8 flex items-center justify-center rounded-full bg-white ring-1 ring-black/10 text-[#022a20] hover:bg-[#86bc25] transition"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
                             <button type="button" @click="idi(i + 1)" aria-label="Sljedeća" class="w-8 h-8 flex items-center justify-center rounded-full bg-white ring-1 ring-black/10 text-[#022a20] hover:bg-[#86bc25] transition"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- NDVI sa satelita (istaknuto, preko cijele širine): tekst + mala obojana "snimka" parcele i usporedba s lani --}}
+                <div class="lg:col-span-3 relative overflow-hidden rounded-3xl bg-[#022a20] text-white p-8 md:p-10">
+                    <div class="absolute -left-16 -bottom-20 w-72 h-72 rounded-full bg-[#86bc25]/15 blur-3xl" aria-hidden="true"></div>
+                    <div class="relative grid gap-8 md:grid-cols-2 md:items-center">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-[#86bc25] text-[#022a20] rounded-full px-2.5 py-1">🛰 Sa satelita</span>
+                            <h3 class="mt-4 text-2xl font-extrabold leading-tight">NDVI: koliko je usjev zelen, bez obilaska polja</h3>
+                            <p class="mt-3 text-white/80 leading-relaxed">Svake noći AgroLog preuzme snimke europskog satelita Sentinel-2 za sve vaše parcele. Na karti odmah vidite koji dio polja zaostaje, kakav je usjev u odnosu na prošlu godinu, a kad vegetacija naglo padne, stiže obavijest.</p>
+                            <a href="{{ route('novost', 'ndvi-sa-satelita-stanje-usjeva') }}" class="mt-5 inline-flex items-center gap-1 font-semibold text-[#86bc25] hover:underline">Kako radi <span aria-hidden="true">→</span></a>
+                        </div>
+                        <div class="rounded-2xl bg-white text-gray-800 p-4 shadow-2xl ring-1 ring-black/5 text-sm" aria-hidden="true">
+                            <div class="flex items-baseline justify-between">
+                                <p class="text-[11px] font-semibold text-gray-500">Snimka 16.06.2026. · Pšenica</p>
+                                <p class="text-[11px] text-gray-500">čisto, bez oblaka</p>
+                            </div>
+                            {{-- stilizirana parcela: boje kao na pravoj NDVI snimci, svjetliji dio polja zaostaje --}}
+                            <div class="mt-2 h-28 rounded-lg ring-2 ring-white shadow-inner"
+                                 style="background:
+                                    radial-gradient(ellipse 22% 38% at 78% 62%, #ecd27a 0%, #c9df6a 45%, transparent 75%),
+                                    radial-gradient(ellipse 30% 50% at 20% 30%, #0b4f1d 0%, transparent 70%),
+                                    linear-gradient(100deg, #1f7a2e 0%, #4fa83d 45%, #1f7a2e 70%, #4fa83d 100%);"></div>
+                            <div class="mt-3 grid grid-cols-2 gap-3">
+                                <div>
+                                    <p class="text-[11px] text-gray-500">NDVI danas</p>
+                                    <p><b class="text-2xl text-green-800">0,72</b> <span class="text-xs text-gray-500">dobra vegetacija</span></p>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] text-gray-500">Isto doba lani</p>
+                                    <p><b class="text-2xl text-gray-700">0,64</b> <span class="text-xs font-semibold text-green-700">▲ 0,08</span></p>
+                                </div>
+                            </div>
+                            <p class="mt-2 pt-2 border-t border-gray-100 text-[11px] text-amber-700">⚠ Istočni dio parcele zaostaje: pogledajte na terenu</p>
                         </div>
                     </div>
                 </div>

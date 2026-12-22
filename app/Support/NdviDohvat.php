@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\NdviMjerenje;
 use App\Models\Parcela;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Noćno dohvaćanje NDVI-ja za parcele s oblikom (ARKOD ili ručno ucrtane).
@@ -17,6 +18,20 @@ class NdviDohvat
     public const PAD = 0.15;        // pad srednjeg NDVI-ja koji javljamo
     public const PAD_OD = 0.35;     // samo ako je prije bilo stvarne vegetacije
     public const SVJEZE_DANA = 7;   // javljamo samo snimke ne starije od ovoga (ne kod prvog punjenja)
+
+    /**
+     * Put spremljene PNG snimke za dan (u storageu); ako je nema, dohvati je s Copernicusa.
+     * Ime sadrži sažetak oblika, pa nova granica parcele dobije novu snimku.
+     */
+    public static function slika(Parcela $p, string $datum): string
+    {
+        $put = 'ndvi/'.$p->id.'/'.$datum.'-'.substr(md5(json_encode($p->arkod_poligon)), 0, 8).'.png';
+        if (! Storage::exists($put)) {
+            Storage::put($put, Copernicus::slika($p->arkod_poligon, $datum));
+        }
+
+        return $put;
+    }
 
     /** @return int broj novih ili osvježenih mjerenja */
     public static function za(Parcela $p, ?Carbon $danas = null): int

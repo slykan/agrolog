@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\NdviMjerenje;
 use App\Models\Parcela;
 use App\Support\Copernicus;
+use App\Support\NdviDohvat;
 use App\Support\NdviGraf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -54,14 +55,11 @@ class NdviController extends Controller
         abort_unless(preg_match('/^\d{4}-\d{2}-\d{2}$/', $datum) && $parcela->arkod_poligon, 404);
         abort_unless(NdviMjerenje::where('parcela_id', $parcela->id)->whereDate('datum', $datum)->exists(), 404);
 
-        $put = 'ndvi/'.$parcela->id.'/'.$datum.'-'.substr(md5(json_encode($parcela->arkod_poligon)), 0, 8).'.png';
-        if (! Storage::exists($put)) {
-            try {
-                Storage::put($put, Copernicus::slika($parcela->arkod_poligon, $datum));
-            } catch (\Throwable $e) {
-                report($e);
-                abort(503, 'Satelitska snimka trenutno nije dostupna.');
-            }
+        try {
+            $put = NdviDohvat::slika($parcela, $datum);
+        } catch (\Throwable $e) {
+            report($e);
+            abort(503, 'Satelitska snimka trenutno nije dostupna.');
         }
 
         return response(Storage::get($put), 200, [

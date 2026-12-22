@@ -68,6 +68,14 @@
                     'kulture' => $p->kulture->whereNull('zavrsena_at')->pluck('naziv')->join(', '),
                     'popis'   => $p->kulture->whereNull('zavrsena_at')->pluck('naziv')->map(fn ($n) => trim($n))->filter()->unique()->values(),
                     'url'     => route('parcela.arkod', $p),
+                    // NDVI: zadnja vrijednost i snimka (slika je spremljena noćnim dohvatom, okvir = granice slike)
+                    'ndvi'    => $p->ndvi_datum && $p->arkod_poligon ? [
+                        'v'     => round((float) $p->ndvi_zadnji, 2),
+                        'datum' => $p->ndvi_datum->format('d.m.Y.'),
+                        'slika' => route('parcela.ndvi.slika', [$p, $p->ndvi_datum->toDateString()]),
+                        'url'   => route('parcela.ndvi', $p),
+                        'okvir' => (fn ($o) => [[$o[0], $o[1]], [$o[2], $o[3]]])(\App\Support\Copernicus::okvir($p->arkod_poligon)),
+                    ] : null,
                 ])->values();
             @endphp
             @include('partials.karta')
@@ -210,7 +218,8 @@
                                     <button type="button" @click="pokaziParcelu(p)"
                                             class="flex w-full items-baseline justify-between gap-2 rounded px-1 py-1 sm:py-0.5 text-left hover:bg-green-50">
                                         <span class="min-w-0 flex-1 truncate"><span class="font-medium" x-text="p.naziv || p.arkod"></span><span x-show="! kultura && p.kultura" class="text-gray-500" x-text="' · ' + p.kultura"></span></span>
-                                        <span class="shrink-0 tabular-nums text-gray-500" x-text="p.naziv ? p.arkod : ''"></span>
+                                        <span x-show="! ndvi" class="shrink-0 tabular-nums text-gray-500" x-text="p.naziv ? p.arkod : ''"></span>
+                                        <span x-show="ndvi" class="shrink-0 tabular-nums font-semibold" :style="'color:' + ndviBoja(p.ndvi)" x-text="p.ndvi === null ? '–' : ndviBroj(p.ndvi)"></span>
                                     </button>
                                 </li>
                             </template>
@@ -222,6 +231,22 @@
                         <svg x-show="puni" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
                         <span x-text="puni ? 'Zatvori' : 'Cijeli zaslon'"></span>
                     </button>
+                    {{-- NDVI sa satelita: obojana zadnja snimka preko svake prikazane parcele (prati filter kultura) + legenda --}}
+                    <div x-show="imaNdvi" x-cloak class="absolute top-14 right-3 z-[1001] flex flex-col items-end gap-2">
+                        <button type="button" @click="prikaziNdvi(! ndvi)" :aria-pressed="ndvi"
+                                title="Obojana satelitska snimka zelenila (NDVI) preko parcela"
+                                :class="ndvi ? 'bg-green-700 text-white ring-green-800' : 'bg-white/95 text-gray-800 ring-black/10 hover:bg-white'"
+                                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium shadow ring-1">
+                            <span aria-hidden="true">🛰</span> NDVI
+                        </button>
+                        <div x-show="ndvi" x-cloak class="w-44 rounded-lg bg-white/90 p-2 text-[11px] text-gray-700 shadow ring-1 ring-black/10 backdrop-blur-sm">
+                            <div class="h-2.5 rounded" style="background: linear-gradient(to right, #c49a6c, #ecd27a, #c9df6a, #8cc84b, #4fa83d, #1f7a2e, #0b4f1d)"></div>
+                            <div class="mt-0.5 flex justify-between tabular-nums text-gray-500"><span>0</span><span>0,5</span><span>1</span></div>
+                            <div class="mt-0.5 flex justify-between"><span>golo tlo</span><span>bujno</span></div>
+                            <div class="mt-1 flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-gray-300"></span>oblak na snimci</div>
+                            <p class="mt-1 leading-snug text-gray-500">Zadnja snimka bez oblaka za svaku parcelu. Klik na parcelu → detalji.</p>
+                        </div>
+                    </div>
                     {{-- mobitel: karta je zaključana da prst pomiče stranicu, a ne kartu; pomiče se tek nakon klika (u cijelom zaslonu uvijek).
                          Okvir na mobitelu sadrži i popis parcela ispod karte (h-28rem), pa se gumb veže na vrh: dolje lijevo na karti, iznad trake s izvorima.
                          Na tabletu (sm+) je dolje lijevo popis parcela, pa gumb ide ispod filtera kultura. --}}
@@ -246,6 +271,10 @@
                         _map: null,
                         _sloj: null,
                         kultura: '',
+                        // NDVI sloj: zapamćen izbor (localStorage), slike samo za parcele koje imaju snimku
+                        ndvi: false,
+                        imaNdvi: parcele.some(p => p.ndvi),
+                        _ndviSloj: null,
                         // popis kultura za filter: naziv + ukupna površina parcela na kojima je (abecedno)
                         kulture: Object.values(parcele.reduce((a, p) => {
                             (p.popis || []).forEach(n => { a[n] = a[n] || { naziv: n, ha: 0 }; a[n].ha += p.ha || 0; });
@@ -256,7 +285,7 @@
                         get vidljive() {
                             return parcele
                                 .filter(p => !this.kultura || (p.popis || []).includes(this.kultura))
-                                .map(p => ({ id: p.id, naziv: p.naziv, arkod: p.arkod, kultura: (p.popis || []).join(', ') }))
+                                .map(p => ({ id: p.id, naziv: p.naziv, arkod: p.arkod, kultura: (p.popis || []).join(', '), ndvi: p.ndvi ? p.ndvi.v : null }))
                                 .sort((a, b) => String(a.naziv || a.arkod).localeCompare(String(b.naziv || b.arkod), 'hr', { numeric: true }));
                         },
 
@@ -271,6 +300,44 @@
                             }
                         },
 
+                        // ista ljestvica kao Copernicus::boja (PHP) i slika
+                        ndviBoja(v) {
+                            if (v === null || v === undefined) return '#9ca3af';
+                            return v < 0.15 ? '#a8784a' : v < 0.3 ? '#b8962a' : v < 0.5 ? '#7fa834' : v < 0.7 ? '#3f8f2f' : '#1f7a2e';
+                        },
+                        ndviBroj(v) { return v.toFixed(2).replace('.', ','); },
+                        oznaka(p) {
+                            const esc = this._esc;
+                            let t = p.naziv ? esc(p.naziv) + '<span class="agro-oznaka-arkod">' + esc(p.arkod) + '</span>' : esc(p.arkod);
+                            if (this.ndvi && p.ndvi) t += '<span class="agro-oznaka-arkod">NDVI ' + this.ndviBroj(p.ndvi.v) + '</span>';
+                            return t;
+                        },
+                        // uključi/isključi NDVI: slike preko parcela, prozirni poligoni s bijelim rubom, vrijednost u oznaci
+                        prikaziNdvi(da) {
+                            this.ndvi = da && this.imaNdvi;
+                            try { localStorage.setItem('agro-dash-ndvi', this.ndvi ? '1' : '0'); } catch (e) {}
+                            if (!this._map) return;
+                            if (!this._ndviSloj) {
+                                // vlastiti sloj ispod poligona (overlayPane je 400), da rub i klik na parcelu ostanu iznad slike
+                                this._map.createPane('ndvi').style.zIndex = 350;
+                                this._ndviSloj = L.layerGroup();
+                            }
+                            this._ndviSloj.clearLayers();
+                            parcele.forEach(p => {
+                                if (!p._poligon) return;
+                                p._poligon.setStyle(this.ndvi && p.ndvi
+                                    ? { color: '#ffffff', weight: 2, fillOpacity: 0 }
+                                    : { color: '#86bc25', weight: 2.5, fillOpacity: 0.3 });
+                                p._poligon.setTooltipContent(this.oznaka(p));
+                                if (this.ndvi && p.ndvi && this._sloj.hasLayer(p._poligon)) {
+                                    if (!p._ndviSlika) p._ndviSlika = L.imageOverlay(p.ndvi.slika, p.ndvi.okvir, { opacity: 0.9, interactive: false, pane: 'ndvi' });
+                                    this._ndviSloj.addLayer(p._ndviSlika);
+                                }
+                            });
+                            if (this.ndvi) this._ndviSloj.addTo(this._map);
+                            else this._ndviSloj.remove();
+                        },
+
                         // prikaži samo parcele s odabranom kulturom i centriraj kartu na njih
                         filtriraj(centriraj = true) {
                             if (!this._map || !this._sloj) return;
@@ -282,6 +349,7 @@
                                 if (!vidi && sloj.hasLayer(p._poligon)) sloj.removeLayer(p._poligon);
                             });
                             if (centriraj && sloj.getLayers().length) this._map.fitBounds(sloj.getBounds(), { padding: [40, 40], maxZoom: 16 });
+                            if (this.ndvi) this.prikaziNdvi(true);
                         },
 
                         // prst pomiče i zumira kartu samo kad je otključana (ili u cijelom zaslonu)
@@ -372,13 +440,15 @@
                             map.setView([45.1, 16.4], 7);   // Hrvatska dok se parcele ne učitaju
                             const sloj = L.featureGroup().addTo(map);
                             this._sloj = sloj;
-                            const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+                            const esc = this._esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                             const crtaj = (p) => {
                                 if (!p.poligon) return;
                                 p._poligon = L.polygon(p.poligon, { color: '#86bc25', weight: 2.5, fillOpacity: 0.3 })
                                     // ime parcele, ispod ARKOD broj (bez vlastitog imena samo ARKOD broj; ručno ucrtana ima ime u arkod)
-                                    .bindTooltip(p.naziv ? esc(p.naziv) + '<span class="agro-oznaka-arkod">' + esc(p.arkod) + '</span>' : esc(p.arkod), { permanent: true, direction: 'center', className: 'agro-oznaka' })
-                                    .bindPopup(`<b>ARKOD ${esc(p.arkod)}</b>${p.naziv ? ' · ' + esc(p.naziv) : ''}<br>${p.ha.toFixed(2).replace('.', ',')} ha<br>${esc(p.kulture) || 'bez aktivnih kultura'}<br><a href="{{ route('parcele') }}">Parcele &amp; Kulture →</a>`);
+                                    .bindTooltip(this.oznaka(p), { permanent: true, direction: 'center', className: 'agro-oznaka' })
+                                    .bindPopup(`<b>ARKOD ${esc(p.arkod)}</b>${p.naziv ? ' · ' + esc(p.naziv) : ''}<br>${p.ha.toFixed(2).replace('.', ',')} ha<br>${esc(p.kulture) || 'bez aktivnih kultura'}`
+                                        + (p.ndvi ? `<br>🛰 NDVI <b style="color:${this.ndviBoja(p.ndvi.v)}">${this.ndviBroj(p.ndvi.v)}</b> <span style="color:#6b7280">(${esc(p.ndvi.datum)})</span><br><a href="${esc(p.ndvi.url)}">NDVI detalji →</a> · ` : '<br>')
+                                        + `<a href="{{ route('parcele') }}">Parcele &amp; Kulture →</a>`);
                                 if (!this.kultura || (p.popis || []).includes(this.kultura)) p._poligon.addTo(sloj);
                             };
                             // prognoza odmah za središte parcela, ne čeka kraj pomicanja karte
@@ -388,6 +458,9 @@
 
                             parcele.forEach(crtaj);
                             prilagodi();
+                            let zapamceno = false;
+                            try { zapamceno = localStorage.getItem('agro-dash-ndvi') === '1'; } catch (e) {}
+                            if (zapamceno) this.prikaziNdvi(true);
 
                             const bez = parcele.filter(p => !p.poligon);
                             if (!bez.length) return;

@@ -68,6 +68,23 @@ class NdviTest extends TestCase
         $this->assertSame('2026-06-20', $p->ndvi_dohvaceno_do->toDateString());
         $this->assertNull($p->ndvi_upozoren_at);   // prvo punjenje ne javlja povijesne padove
         Http::assertSent(fn ($r) => str_contains($r->url(), 'statistics') && $r['aggregation']['timeRange']['from'] === '2025-01-01T00:00:00Z');
+        // zadnja snimka je unaprijed spremljena za kartu na nadzornoj ploči
+        $this->assertCount(1, Storage::files('ndvi/'.$p->id));
+        $this->assertStringStartsWith('ndvi/'.$p->id.'/2026-06-16-', Storage::files('ndvi/'.$p->id)[0]);
+    }
+
+    public function test_nadzorna_ploca_ima_ndvi_za_kartu(): void
+    {
+        $p = $this->parcela();
+        $this->actingAs($p->user)->get('/dashboard')->assertOk()->assertSee('\u0022ndvi\u0022:null', false);
+
+        $p->forceFill(['ndvi_datum' => '2026-06-16', 'ndvi_zadnji' => 0.724])->save();
+        NdviMjerenje::create(['parcela_id' => $p->id, 'datum' => '2026-06-16', 'srednji' => 0.724, 'cisto' => 1]);
+        $this->actingAs($p->user)->get('/dashboard')->assertOk()
+            ->assertSee('prikaziNdvi(! ndvi)', false)
+            ->assertSee('\u0022v\u0022:0.72', false)
+            ->assertSee('16.06.2026.', false)
+            ->assertSee('/2026-06-16.png', false);
     }
 
     public function test_nagli_pad_na_svjezoj_snimci_upozori_jednom(): void

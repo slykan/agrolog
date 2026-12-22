@@ -116,6 +116,10 @@ Artisan::command('ndvi:dohvati {--parcela= : samo ova parcela (id)}', function (
         try {
             $mjerenja += \App\Support\NdviDohvat::za($p);
             $parcela++;
+            // zadnja snimka unaprijed, da se NDVI na karti nadzorne ploče odmah prikaže
+            if ($p->ndvi_datum) {
+                \App\Support\NdviDohvat::slika($p, $p->ndvi_datum->toDateString());
+            }
         } catch (\Throwable $e) {
             $greske++;
             report($e);
