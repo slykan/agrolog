@@ -81,4 +81,10 @@ return [
         'veza_tajna' => env('PULS_VEZA_TAJNA'),
     ],
 
+
+    // Copernicus Data Space (Sentinel-2 NDVI parcela)
+    'cdse' => [
+        'client_id' => env('CDSE_CLIENT_ID'),
+        'client_secret' => env('CDSE_CLIENT_SECRET'),
+    ],
 ];

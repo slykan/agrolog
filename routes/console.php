@@ -99,3 +99,30 @@ Schedule::command('model:prune', ['--model' => [\App\Models\Aktivnost::class]])-
 
 // red čekanja (obavijesti mailom): obrađuje se svake minute preko cron schedule:run
 Schedule::command('queue:work database --queue=jz,default --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();
+
+// NDVI parcela iz Sentinel-2 (Copernicus, App\Support\NdviDohvat); ključevi CDSE_* u .env
+Artisan::command('ndvi:dohvati {--parcela= : samo ova parcela (id)}', function () {
+    if (! \App\Support\Copernicus::ukljuceno()) {
+        $this->warn('CDSE_CLIENT_ID / CDSE_CLIENT_SECRET nisu postavljeni.');
+
+        return;
+    }
+    $upit = \App\Models\Parcela::whereNull('arhivirana_at')->whereNotNull('arkod_poligon')->orderBy('id');
+    if ($this->option('parcela')) {
+        $upit->whereKey($this->option('parcela'));
+    }
+    $parcela = $mjerenja = $greske = 0;
+    foreach ($upit->cursor() as $p) {
+        try {
+            $mjerenja += \App\Support\NdviDohvat::za($p);
+            $parcela++;
+        } catch (\Throwable $e) {
+            $greske++;
+            report($e);
+        }
+        usleep(250_000);   // pristojno prema besplatnoj kvoti
+    }
+    $this->info("NDVI: {$parcela} parcela, {$mjerenja} mjerenja, {$greske} grešaka.");
+})->purpose('Dohvati NDVI parcela iz Sentinel-2 snimaka');
+
+Schedule::command('ndvi:dohvati')->dailyAt('03:15')->timezone('Europe/Zagreb')->withoutOverlapping(180)->runInBackground();

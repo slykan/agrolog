@@ -11,7 +11,8 @@ class Parcela extends Model
         'user_id', 'arkod_broj', 'naziv', 'povrsina_ha',
         'arkod_poligon', 'lat', 'lng', 'arkod_povrsina_ha', 'arkod_naziv', 'arkod_vrsta_uporabe', 'arkod_provjereno_at', 'rucno_ucrtana', 'arhivirana_at',
     ];
-    protected $casts = ['arkod_poligon' => 'array', 'arkod_provjereno_at' => 'datetime', 'rucno_ucrtana' => 'boolean', 'arhivirana_at' => 'datetime'];
+    protected $casts = ['arkod_poligon' => 'array', 'arkod_provjereno_at' => 'datetime', 'rucno_ucrtana' => 'boolean', 'arhivirana_at' => 'datetime',
+        'ndvi_zadnji' => 'float', 'ndvi_datum' => 'date', 'ndvi_dohvaceno_do' => 'date', 'ndvi_upozoren_at' => 'datetime'];
 
     /**
      * Zaštita evidencije: baza kaskadno briše kulture, a s njima prskanja, gnojidbe, berbe i radove.
@@ -103,4 +104,5 @@ class Parcela extends Model
 
     public function user() { return $this->belongsTo(User::class); }
     public function kulture() { return $this->hasMany(Kultura::class); }
+    public function ndvi() { return $this->hasMany(NdviMjerenje::class)->orderBy('datum'); }
 }

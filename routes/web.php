@@ -107,6 +107,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/kalendar', fn() => view('kalendar'))->name('kalendar');
     Route::get('/prskanje/izvoz.csv', [EvidencijaIzvozController::class, 'prskanja'])->name('prskanje.csv');
     Route::get('/parcele/{parcela}/arkod', ParcelaArkodController::class)->name('parcela.arkod');
+    Route::get('/parcele/{parcela}/ndvi', [\App\Http\Controllers\NdviController::class, 'show'])->name('parcela.ndvi');
+    Route::get('/parcele/{parcela}/ndvi/{datum}.png', [\App\Http\Controllers\NdviController::class, 'slika'])->middleware('throttle:60,1')->name('parcela.ndvi.slika');
     Route::get('/skladiste', fn() => view('skladiste'))->name('skladiste');
     Route::get('/mehanizacija', fn() => view('mehanizacija'))->name('mehanizacija');
     Route::get('/troskovi', fn() => view('troskovi'))->name('troskovi');

@@ -104,6 +104,11 @@
                         @if($parcela->rucno_ucrtana)<span class="text-[11px] rounded bg-gray-100 text-gray-600 px-1.5 py-0.5" title="Nije službena ARKOD parcela">ručno ucrtana</span>@endif
                     </span>
                     <span class="text-sm text-gray-600">{{ number_format($parcela->povrsina_ha, 2) }} ha</span>
+                    @if($parcela->arkod_poligon)
+                        <a href="{{ route('parcela.ndvi', $parcela) }}" class="text-xs rounded-full px-2 py-0.5 border border-green-200 bg-white hover:border-green-600 flex items-center gap-1" title="Stanje vegetacije sa satelita (NDVI){{ $parcela->ndvi_datum ? ', snimka ' . $parcela->ndvi_datum->format('d.m.Y.') : '' }}">
+                            🛰 NDVI @if($parcela->ndvi_zadnji !== null)<b style="color: {{ \App\Support\Copernicus::boja($parcela->ndvi_zadnji) }}">{{ \App\Support\NdviDohvat::broj($parcela->ndvi_zadnji) }}</b>@endif
+                        </a>
+                    @endif
                     @if($parcela->arkod_povrsina_ha !== null && (float) $parcela->povrsina_ha > (float) $parcela->arkod_povrsina_ha + 0.005)
                         <span class="text-xs text-amber-700" title="Upisana površina veća je od površine u ARKOD-u">ARKOD: {{ number_format($parcela->arkod_povrsina_ha, 2) }} ha</span>
                     @endif

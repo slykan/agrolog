@@ -47,6 +47,7 @@
                     <a href="#pocetna" class="block text-gray-600 hover:text-green-700 py-1 transition">2. Početna: karta i prognoza</a>
                     <a href="#parcele" class="block text-gray-600 hover:text-green-700 py-1 transition">3. Parcele i kulture</a>
                     <a href="#parcela-bez-arkoda" class="block text-green-700 font-semibold hover:text-green-800 py-1 transition">★ Parcela bez ARKOD-a</a>
+                    <a href="#ndvi" class="block text-green-700 font-semibold hover:text-green-800 py-1 transition">★ NDVI sa satelita</a>
                     <a href="#prskanje" class="block text-gray-600 hover:text-green-700 py-1 transition">4. Evidencija prskanja</a>
                     <a href="#provjera-fis" class="block text-green-700 font-semibold hover:text-green-800 py-1 transition">★ Provjera prema FIS-u</a>
                     <a href="#gnojidba" class="block text-gray-600 hover:text-green-700 py-1 transition">5. Evidencija gnojidbe</a>
@@ -209,6 +210,18 @@
                         </ol>
                         <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-800">
                             <strong>EPPO kod</strong> je međunarodna oznaka usjeva koju od 2027. traži Ministarstvova evidencija prskanja (npr. pšenica = TRZAX). U popisu parcela uz kulturu piše njezin kod; kulture bez koda označene su s „bez EPPO koda” — kliknite na tu oznaku i odaberite usjev.
+                        </div>
+
+                        <h3 id="ndvi" class="scroll-mt-24 font-semibold text-gray-800 text-lg mt-6">NDVI sa satelita: stanje vegetacije na parceli</h3>
+                        <p>Za svaku parcelu s oblikom (ARKOD ili ručno ucrtanu) AgroLog svake noći preuzme snimke satelita <strong>Sentinel-2</strong> iz europskog programa Copernicus i izračuna <strong>NDVI</strong>, pokazatelj koliko je na polju zelene, žive vegetacije. Vrijednost ide od 0 (golo tlo) do 1 (gust, zdrav usjev).</p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>U popisu parcela uz površinu piše <strong>🛰 NDVI</strong> sa zadnjom vrijednošću. Klik otvara stranicu parcele sa satelita.</li>
+                            <li>Na stranici su zadnja vrijednost i usporedba s istim dobom prošle godine, obojana snimka parcele na karti (smeđe je golo tlo, tamnozeleno bujna vegetacija) i graf kroz godinu.</li>
+                            <li>Ispod karte možete odabrati neku od zadnjih 12 snimaka bez oblaka. Klizačem „Prozirnost” vidite satelitsku podlogu ispod.</li>
+                            <li>Kad NDVI na svježoj snimci naglo padne, stiže obavijest „Pad vegetacije”. Pogledajte polje: to može biti suša, bolest, štetnici ili tuča, ali i košnja, berba ili žetva, što je normalno.</li>
+                        </ul>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+                            Satelit snima otprilike svakih 5 dana, a uzimaju se samo snimke na kojima parcelu ne prekrivaju oblaci, pa po oblačnom vremenu zna proći i dva-tri tjedna bez nove vrijednosti. Jedna točka snimke je 10 × 10 m, pa su na parcelama manjim od oko 0,3 ha detalji grublji. Nova parcela dobije podatke sljedeće noći.
                         </div>
                     </div>
                 </section>
@@ -825,6 +838,7 @@
                             ['Što je N-P-K kod gnojiva i moram li ga upisivati?', 'N-P-K su postoci dušika, fosfora i kalija u gnojivu (npr. NPK 15-15-15 = po 15 %). Kad gnojivo odaberete s popisa, udjeli se upišu sami. Ručno ih upisujete samo za gnojivo kojeg nema na popisu — tri broja s vreće. Ako ih ne znate, ostavite prazno; tada samo nema izračuna dušika.'],
                             ['Moram li upisati fenofazu (BBCH)?', 'Ministarstvov format je traži „kad je relevantna za kulturu i primjenu”. Preporučujemo da je upišete — za odabranu kulturu nude se faze s Ministarstvova popisa.'],
                             ['Što s evidencijom iz 2026.?', 'Primjene do 31. 12. 2026. ne moraju se prenositi u novi format, ali i za njih možete preuzeti Excel (Ministarstvo). AgroLog je već upisao vrstu uporabe „na otvorenom” i neekološku površinu za postojeće zapise — promijenite ih gdje treba.'],
+                            ['Što je NDVI i odakle AgroLogu podaci sa satelita?', 'NDVI pokazuje koliko je na parceli zelene, žive vegetacije (0 = golo tlo, 1 = bujan usjev). AgroLog ga svake noći računa iz besplatnih snimaka satelita Sentinel-2 (EU program Copernicus) za sve parcele s oblikom. U popisu parcela kliknite 🛰 NDVI: vidjet ćete obojanu snimku polja, graf kroz godinu i usporedbu s prošlom godinom. Kad vegetacija naglo padne, stiže obavijest. Više u uputi „NDVI sa satelita”.'],
                             ['Kako predati evidenciju posebno za 2025. i 2026.?', 'Prskanja iz 2025. upišite s datumom iz 2025. Za trajne nasade brojač tretmana sam kreće od nule za svaku godinu, a za jednogodišnju kulturu dodajte kulturu s godinom 2025. Zatim u Izvještaji odaberite Prošla godina ili Ova godina i preuzmite PDF ili Excel (Ministarstvo) za svaku godinu posebno. Više u uputi „Evidencija za prošlu godinu i posebno po godinama”.'],
                             ['Mogu li koristiti AgroLog na mobitelu?', 'Da, stranice se prilagođavaju ekranu mobitela i tableta, a AgroLog možete dodati i na početni zaslon kao aplikaciju. Za veće tablice evidencije praktičnije je računalo ili tablet položeno.'],
                             ['Zašto mi za novu kulturu ne nudi cijelu površinu parcele?', 'Nova kultura dobije samo površinu koja je na parceli još slobodna. Ako je parcela već cijela posađena, kulturu ne možete dodati dok jednu ne završite ili joj ne smanjite površinu.'],
