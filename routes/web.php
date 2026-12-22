@@ -26,6 +26,7 @@ Route::get('/oglas/{oglas}/{mjesto}/klik', [\App\Http\Controllers\OglasControlle
 Route::view('/kolacici', 'pravno.kolacici')->name('kolacici');
 Route::view('/brisanje-racuna', 'pravno.brisanje')->name('brisanje');
 Route::view('/android', 'pravno.android')->name('android');
+Route::redirect('/google-play', 'https://play.google.com/store/apps/details?id=app.agro_log.mobile')->name('google-play');   // push iz aplikacije smije voditi samo na agro-log.app
 
 Route::get('/o-nama', function () {
     return view('about');
