@@ -78,3 +78,34 @@
     <a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2021_12_141_2389.html" rel="nofollow noopener" target="_blank">Pravilnik o strojevima za primjenu pesticida i ispitnim stanicama (NN 141/21)</a>.
     Stanje na dan 26. listopada 2026.
 </p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Prljava prskalica na pregledu.</strong> Stanica može odbiti pregled stroja koji nije očišćen izvana i iznutra.</li>
+    <li><strong>Istrošene sapnice „još rade".</strong> Neujednačen protok sapnica čest je razlog zbog kojeg stroj ne prođe.</li>
+    <li><strong>Neispravan manometar.</strong> Bez točnog tlaka nema točne doze. Manometar se provjerava i mijenja prije pregleda.</li>
+    <li><strong>Zaboravljen rok.</strong> Rok piše na naljepnici i u izvješću s pregleda. Upiši ga u kalendar.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Što ako prskalica ne prođe pregled?</h3>
+<p>
+    Dobiješ popis nedostataka. Nakon popravka stroj se vraća na ponovni pregled. Dok ne prođe, ne bi se smio
+    koristiti za primjenu sredstava.
+</p>
+<h3>Vrijedi li pregled iz druge države EU?</h3>
+<p>
+    Države članice međusobno priznaju potvrde o pregledu ako je pregled obavljen prema zajedničkim pravilima. Za
+    pojedinačni slučaj provjeri kod ovlaštene stanice.
+</p>
+<h3>Treba li pregled i za novu prskalicu?</h3>
+<p>
+    Nova prskalica ima rok za prvi pregled određen propisom, računajući od kupnje. Sačuvaj račun i dokumentaciju
+    stroja.
+</p>
+
+<h2>Kako ti pomaže AgroLog</h2>
+<p>
+    U AgroLogu za prskalicu u mehanizaciji upišeš rok pregleda, a aplikacija ga prikazuje među rokovima i
+    podsjeti te kad se približi.
+</p>

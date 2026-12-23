@@ -69,3 +69,30 @@
     <a href="https://www.gov.hr/hr/koristenje-pesticida/1400" rel="nofollow noopener" target="_blank">gov.hr — korištenje pesticida</a>.
     Stanje na dan 26. listopada 2026.
 </p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Pretakanje u boce od pića.</strong> Najčešći uzrok slučajnih trovanja, posebno djece. Sredstvo uvijek ostaje u originalnoj ambalaži s etiketom.</li>
+    <li><strong>Sredstva uz hranu, stočnu hranu ili sjeme.</strong> Prostor za sredstva mora biti odvojen i zaključan.</li>
+    <li><strong>Neisprana prazna ambalaža.</strong> Ambalaža se ispire tri puta, a voda od ispiranja ulijeva se u spremnik prskalice.</li>
+    <li><strong>Spaljivanje ili zakopavanje ambalaže.</strong> To je zabranjeno. Ambalaža se predaje ovlaštenom sakupljaču ili na mjesto koje odredi prodavač.</li>
+    <li><strong>Zalihe sredstava kojima je istekla dozvola.</strong> Sredstva koja se više ne smiju koristiti zbrinjavaju se kao opasni otpad, a ne „potroše do kraja".</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Mogu li čuvati sredstva u garaži?</h3>
+<p>
+    Mogu, ako su u zaključanom ormaru ili odvojenom dijelu prostora, daleko od hrane i izvora topline, zaštićena od
+    smrzavanja i nedostupna djeci i životinjama.
+</p>
+<h3>Što s ostatkom škropiva?</h3>
+<p>
+    Najbolje je ostatak ne imati: izračunaj škropivo prije punjenja, vidi
+    <a href="{{ route('vodic', 'kako-izracunati-skropivo-za-prskalicu') }}">Kako izračunati škropivo</a>. Mali ostatak
+    razrijedi i isprskaj po već tretiranoj površini, nikad u kanal ili odvod.
+</p>
+<h3>Što ako se sredstvo prolije?</h3>
+<p>
+    Upij ga pijeskom, piljevinom ili drugim upijajućim materijalom, skupi u posudu i zbrini kao opasni otpad. Ne
+    ispiri ga vodom u odvod.
+</p>

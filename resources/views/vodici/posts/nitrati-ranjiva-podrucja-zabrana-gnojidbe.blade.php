@@ -100,3 +100,36 @@
     <a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2012_11_130_2771.html" rel="nofollow noopener" target="_blank">Odluka o određivanju ranjivih područja (NN 130/12)</a>.
     Stanje na dan 26. listopada 2026.
 </p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Stajski gnoj se ne računa.</strong> Ograničenje dušika iz stajskog gnoja vrijedi za sav organski dušik koji se unese, pa ga treba upisivati i zbrajati po parceli.</li>
+    <li><strong>Gnojidba uz potok ili kanal.</strong> Uz vode postoje zaštitni pojasevi u kojima se gnojivo ne smije razbacivati.</li>
+    <li><strong>Gnojidba na smrznuto, poplavljeno ili snijegom pokriveno tlo.</strong> Hranivo tada otječe u vode, zbog čega je to u ranjivim područjima zabranjeno.</li>
+    <li><strong>Gnojidba u razdoblju zabrane „jer je toplo".</strong> Razdoblja zabrane vrijede po kalendaru, bez obzira na vrijeme.</li>
+    <li><strong>Neuredno skladištenje gnoja.</strong> Gnoj na golom tlu uz vodu ili bez dovoljnog kapaciteta spremnika čest je nalaz pri kontroli.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Kako znam je li moja parcela u ranjivom području?</h3>
+<p>
+    Ranjiva područja određuju se propisom i prikazana su na službenim kartama. Ako nisi siguran, provjeri kod
+    savjetodavne službe Ministarstva poljoprivrede ili u uputama za potpore za tekuću godinu.
+</p>
+<h3>Vrijedi li ograničenje i za mineralna gnojiva?</h3>
+<p>
+    Ograničenje od 170 kg N/ha po godini odnosi se na dušik iz stajskog gnoja. Mineralna gnojiva se dodaju prema
+    potrebama kulture, ali ukupna gnojidba mora biti u skladu s pravilima dobre poljoprivredne prakse i ne smije
+    prelaziti potrebe biljaka.
+</p>
+<h3>Što ako nemam dovoljno prostora za skladištenje gnoja?</h3>
+<p>
+    Kapacitet mora pokriti razdoblje u kojem je gnojidba zabranjena. Ako ga nemaš, rješenje je izgradnja ili proširenje
+    spremnika, ugovor o predaji gnoja drugom gospodarstvu ili smanjenje broja grla.
+</p>
+
+<h2>Kako ti pomaže AgroLog</h2>
+<p>
+    AgroLog iz upisanih gnojidbi računa dušik po parceli, a za stajski gnoj pokazuje prosjek gospodarstva
+    u odnosu na granicu od 170 kg N/ha.
+</p>

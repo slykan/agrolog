@@ -68,3 +68,33 @@
     opremu i poštuj zaštitne zone prema vodama.
 </div>
 <p>Nakon prskanja zapiši sredstvo, dozu, površinu i datum u <a href="{{ route('vodic', 'elektronicka-evidencija-sredstava-za-zastitu-bilja') }}">evidenciju o uporabi sredstava</a>.</p>
+
+<h2>Česta pitanja</h2>
+<h3>Je li doza na etiketi po hektaru ili po litri vode?</h3>
+<p>
+    Može biti jedno ili drugo, ovisno o sredstvu. Ako je doza po hektaru (npr. 1 l/ha), računaš prema površini koju
+    pokriva spremnik. Ako je izražena kao koncentracija (npr. 0,1 %), računaš prema litrama vode u spremniku:
+    0,1 % u 400 l vode je 0,4 l sredstva.
+</p>
+<h3>Kako za vrt ili malu površinu?</h3>
+<p>
+    Dozu po hektaru podijeli s 100 da dobiješ dozu za 100 m². Primjer: 1 l/ha znači 10 ml na 100 m². Za mjerenje
+    koristi menzuru ili špricu, ne žlicu.
+</p>
+<h3>Smijem li smanjiti količinu vode?</h3>
+<p>
+    Samo u okviru utroška vode koji dopušta etiketa. Premalo vode znači lošu pokrivenost, a previše znači da
+    škropivo curi s lista.
+</p>
+<h3>Mogu li unaprijed pripremiti škropivo za sutra?</h3>
+<p>
+    Ne preporučuje se. Škropivo se priprema neposredno prije primjene, a ono što je pripremljeno treba potrošiti isti
+    dan.
+</p>
+
+<h2>Kako ti pomaže AgroLog</h2>
+<p>
+    <a href="{{ route('alat', 'kalkulator-skropiva') }}">Kalkulator škropiva</a> izračuna koliko sredstva ide u svako
+    punjenje i koliko u zadnje, nepuno punjenje. Samo prskanje zatim upišeš u AgroLog, i ono ide u evidenciju
+    sredstava za zaštitu bilja.
+</p>

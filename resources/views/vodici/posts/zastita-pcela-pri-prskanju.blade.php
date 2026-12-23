@@ -66,3 +66,35 @@
     Izvori: <a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2022_04_46_573.html" rel="nofollow noopener" target="_blank">Zakon o održivoj uporabi pesticida (NN 46/22), čl. 71.</a>
     Stanje na dan 26. listopada 2026.
 </p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Kultura ne cvate, ali cvate korov u nasadu.</strong> Pčele dolaze na cvatući maslačak, djetelinu ili facelju između redova. Prije tretiranja pokosi ili smrvi cvatući pokrov.</li>
+    <li><strong>Prskanje po vjetru.</strong> Zanošenje odnese sredstvo na susjednu cvatuću parcelu ili rub polja.</li>
+    <li><strong>Prskanje usred dana.</strong> Tada je let pčela najjači. Ako je tretiranje nužno, radi se kasno navečer, kad pčele više ne lete.</li>
+    <li><strong>Miješanje više sredstava „na slijepo".</strong> Neke kombinacije mogu biti opasnije za pčele nego svako sredstvo zasebno. Drži se uputa s etiketa.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Kako znam je li sredstvo opasno za pčele?</h3>
+<p>
+    Na etiketi su upozorenja i posebne mjere za zaštitu pčela i drugih oprašivača, s uvjetima pod kojima se sredstvo
+    smije primijeniti. Ako na etiketi stoji da je sredstvo opasno za pčele, ne smije se primjenjivati na cvatuće
+    biljke ni kad pčele lete.
+</p>
+<h3>Koje je doba dana najsigurnije?</h3>
+<p>
+    Kasna večer, nakon prestanka leta pčela, uz mirno vrijeme. Rano jutro je lošiji izbor jer pčele počnu letjeti
+    čim se ugrije.
+</p>
+<h3>Trebam li znati gdje su košnice u blizini?</h3>
+<p>
+    Da. Dogovor sa susjednim pčelarom o terminu prskanja najbolji je način da se izbjegnu trovanja i sporovi. Pčelar
+    tada može privremeno zatvoriti ili premjestiti košnice.
+</p>
+
+<h2>Kako ti pomaže AgroLog</h2>
+<p>
+    Uz svako prskanje u AgroLogu se spremaju datum, vrijeme, sredstvo i parcela. Ako dođe do sumnje na trovanje pčela,
+    imaš točan zapis što si i kada primijenio.
+</p>

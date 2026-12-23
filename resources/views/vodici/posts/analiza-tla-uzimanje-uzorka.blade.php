@@ -63,3 +63,29 @@
     Izvori: <a href="https://www.hapih.hr/wp-content/uploads/2019/04/Uputa-za-uzimanje-uzoraka-tla-_HAPIH_CT_radno_.doc" rel="nofollow noopener" target="_blank">HAPIH — uputa za uzimanje uzoraka tla</a>,
     priručnici za pedologiju i agrokemiju. Stanje na dan 26. listopada 2026.
 </p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Uzorak s ruba parcele, uz put ili mjesto gdje je stajao gnoj.</strong> Takva mjesta nisu reprezentativna i iskrive nalaz.</li>
+    <li><strong>Premalo pojedinačnih uboda.</strong> Prosječni uzorak se sastavlja od više pojedinačnih uzoraka s cijele parcele. Nekoliko uboda nije dovoljno.</li>
+    <li><strong>Uzorak odmah nakon gnojidbe ili kalcizacije.</strong> Nalaz tada pokazuje gnojivo, a ne stanje tla. Pričekaj nekoliko mjeseci.</li>
+    <li><strong>Mokar uzorak u zatvorenoj vrećici danima.</strong> Uzorak treba što prije odnijeti u laboratorij ili ga osušiti na zraku.</li>
+    <li><strong>Jedan uzorak za vrlo različite dijelove parcele.</strong> Ako je dio parcele vidno drukčiji (nizina, pjeskovit dio), uzmi zaseban uzorak.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Koliko često treba raditi analizu tla?</h3>
+<p>
+    Za oranice se obično preporučuje svakih četiri do pet godina, a za trajne nasade prije sadnje i zatim redovito
+    tijekom iskorištavanja. Neki programi potpore traže analizu u određenim rokovima, pa provjeri uvjete svog programa.
+</p>
+<h3>Tko radi analizu?</h3>
+<p>
+    Ovlašteni laboratoriji, uključujući laboratorij Hrvatske agencije za poljoprivredu i hranu (HAPIH) te
+    laboratorije poljoprivrednih fakulteta. Na nalazu traži i preporuku gnojidbe za kulturu koju planiraš.
+</p>
+<h3>Što ako je tlo kiselo?</h3>
+<p>
+    Niski pH smanjuje dostupnost hraniva i prinos. Rješenje je kalcizacija, vidi vodič
+    <a href="{{ route('vodic', 'kalcizacija-kiselih-tala') }}">Kalcizacija kiselih tala</a>.
+</p>

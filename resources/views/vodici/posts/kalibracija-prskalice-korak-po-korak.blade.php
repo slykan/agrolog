@@ -77,3 +77,38 @@
     Izvori: Pravilnik o strojevima za primjenu pesticida i ispitnim stanicama (NN 141/21, čl. 21. — obveza
     redovitog umjeravanja), opće preporuke savjetodavne službe. Stanje na dan 26. listopada 2026.
 </p>
+
+<h2>Primjer izračuna</h2>
+<p>
+    Ratarska prskalica ima 24 sapnice na razmaku 50 cm (radni zahvat 12 m). Izmjerena brzina je 7 km/h, a prosječni
+    protok sapnice 1,4 l/min. Utrošak je:
+</p>
+<p><strong>1,4 × 600 ÷ (7 × 0,5) = 240 l/ha</strong></p>
+<p>
+    Ako preporuka za sredstvo traži 200 do 300 l vode po hektaru, prskalica je dobro podešena. Ako ne, mijenja se
+    brzina, tlak ili sapnice.
+</p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Brzina s brzinomjera traktora.</strong> Na mekom tlu kotači proklizavaju i stvarna brzina je manja. Uvijek izmjeri stazu i vrijeme.</li>
+    <li><strong>Mjerenje samo jedne sapnice.</strong> Istrošene sapnice daju više, a začepljene manje. Izmjeri sve.</li>
+    <li><strong>Kalibracija čistom vodom na drugom tlaku od onog na kojem prskaš.</strong> Protok ovisi o tlaku, pa mjeri na radnom tlaku.</li>
+    <li><strong>Jednom kalibrirano, zauvijek.</strong> Sapnice se troše, pa provjeru treba ponoviti svake sezone.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Kada zamijeniti sapnicu?</h3>
+<p>
+    Uobičajeno pravilo je zamjena sapnice čiji protok odstupa više od 10 % od nazivnog ili od prosjeka ostalih.
+    Ako ih je više istrošeno, zamijeni cijeli komplet.
+</p>
+<h3>Koliko često kalibrirati?</h3>
+<p>
+    Na početku sezone, pri svakoj promjeni sapnica i kad promijeniš brzinu ili tlak rada.
+</p>
+<h3>Je li kalibracija isto što i pregled prskalice?</h3>
+<p>
+    Nije. Kalibraciju radiš sam, za svaki posao. Pregled je obavezna provjera ispravnosti stroja kod ovlaštene
+    stanice, vidi <a href="{{ route('vodic', 'pregled-prskalice-svake-tri-godine') }}">Pregled prskalice</a>.
+</p>

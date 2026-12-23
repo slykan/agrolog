@@ -74,3 +74,28 @@
     <a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2022_04_46_573.html" target="_blank" rel="nofollow noopener">Zakon o održivoj uporabi pesticida (NN 46/2022)</a>;
     Uredba (EZ) 1107/2009, Provedbena uredba (EU) 2023/564. Stanje na dan 13. listopada 2026.
 </p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Skenirana bilježnica.</strong> Fotografija ili PDF rukom pisane evidencije nije strojno čitljiv zapis.</li>
+    <li><strong>Nepotpun upis.</strong> Bez parcele, kulture, doze ili datuma evidencija ne ispunjava svrhu, ma koliko bila „elektronička".</li>
+    <li><strong>Upis tek na kraju sezone.</strong> Evidencija se vodi uz rad, a ne naknadno po sjećanju.</li>
+    <li><strong>Evidencija samo na jednom računalu bez kopije.</strong> Kvar ili krađa računala znači gubitak godina zapisa.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Je li Excel tablica dovoljna?</h3>
+<p>
+    Tablica s uredno popunjenim stupcima strojno je čitljiva. Važno je da sadrži sve propisane podatke i da je
+    vodiš redovito. Aplikacija tu pomaže jer ne dopušta da ostane prazno obavezno polje.
+</p>
+<h3>Kome se evidencija pokazuje?</h3>
+<p>
+    Fitosanitarnoj i poljoprivrednoj inspekciji pri kontroli, a često je traže i otkupljivači, trgovački lanci i
+    certifikacijska tijela.
+</p>
+<h3>Što ako netko drugi prska umjesto mene?</h3>
+<p>
+    Evidenciju o primjeni vodi korisnik sredstava, a podaci moraju odgovarati onome što je stvarno primijenjeno. Ako
+    radi usluga, traži od izvođača podatke o sredstvu, dozi i datumu i upiši ih.
+</p>

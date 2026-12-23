@@ -143,3 +143,34 @@
     Izvor: Meier, U. (ur.): Growth stages of mono- and dicotyledonous plants, BBCH Monograph, Julius
     Kühn-Institut. Stanje na dan 30. studenoga 2026.
 </p>
+
+<h2>Krumpir i povrće</h2>
+<p>
+    Ljestvica je ista za sve kulture: prva znamenka je glavna faza (0 klijanje, 1 razvoj listova, 5 pojava cvatova,
+    6 cvatnja, 7 razvoj plodova ili gomolja, 8 zrioba, 9 odumiranje), a druga pobliže opisuje fazu. Kod krumpira je,
+    na primjer, BBCH 60 do 69 cvatnja, a u fazi 4 razvijaju se gomolji.
+</p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Faza „od oka" za cijelu parcelu.</strong> BBCH opisuje stanje većine biljaka na parceli. Pogledaj više mjesta, ne samo rub.</li>
+    <li><strong>Brkanje glavne i pobliže faze.</strong> BBCH 31 kod pšenice je početak vlatanja, a ne „treći list".</li>
+    <li><strong>Upis faze kulture umjesto faze korova.</strong> Kod herbicida etiketa ponekad navodi fazu korova. Upiši onu na koju se etiketa odnosi.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Je li upis BBCH faze obavezan?</h3>
+<p>
+    Faza razvoja kulture pomaže dokazati da je sredstvo primijenjeno u dopuštenom razdoblju, a etikete često
+    ograničavaju primjenu do određene BBCH faze. Zato je upis koristan i kad nije izričito tražen.
+</p>
+<h3>Gdje naći opise faza za moju kulturu?</h3>
+<p>
+    U monografiji BBCH ljestvice koju je izdao njemački Julius Kühn-Institut, besplatno dostupnoj na internetu, i u
+    priručnicima savjetodavne službe.
+</p>
+
+<h2>Kako ti pomaže AgroLog</h2>
+<p>
+    Pri upisu prskanja AgroLog nudi BBCH faze za odabranu kulturu s kratkim opisom, pa ne moraš pamtiti brojeve.
+</p>

@@ -61,3 +61,41 @@
     <li>Otkupljivači i trgovački lanci često traže dokaz o tretiranjima.</li>
     <li>Evidencija o uporabi sredstava zakonska je obveza — vidi vodič <a href="{{ route('vodic', 'elektronicka-evidencija-sredstava-za-zastitu-bilja') }}">Elektronička evidencija sredstava za zaštitu bilja</a>.</li>
 </ul>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Računanje samo od zadnjeg prskanja.</strong> Karenca se računa za svako sredstvo posebno, od dana njegove zadnje primjene. Mjerodavna je ona koja ističe najkasnije.</li>
+    <li><strong>Karenca s druge kulture.</strong> Isto sredstvo za jabuku i za salatu može imati vrlo različitu karencu. Uvijek gledaj redak za svoju kulturu na etiketi.</li>
+    <li><strong>„Oprat ću plodove pa je u redu".</strong> Pranje, kiša ili guljenje ne skraćuju karencu. Ostaci se razgrađuju vremenom, a ne pranjem.</li>
+    <li><strong>Pretpostavka da okućnica ne treba paziti.</strong> Karenca vrijedi i za hranu za vlastiti stol, ne samo za prodaju.</li>
+    <li><strong>Veća doza „za sigurnost".</strong> Karenca je izračunata za propisanu dozu i broj primjena. Veća doza ili više tretiranja od dopuštenog znače da ostaci do berbe možda neće pasti ispod dopuštene granice.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Ima li karencu i herbicid?</h3>
+<p>
+    Ima. Kod herbicida je karenca često „osigurana vremenom primjene": sredstvo se smije primijeniti samo do
+    određene faze razvoja kulture, pa do žetve sigurno prođe dovoljno vremena. Što točno vrijedi, piše na etiketi.
+</p>
+<h3>Imaju li karencu i sredstva dopuštena u ekološkoj proizvodnji?</h3>
+<p>
+    Da. I sredstva dopuštena u ekološkoj proizvodnji, na primjer pripravci na bazi bakra ili sumpora, imaju karencu
+    navedenu na etiketi i treba je poštovati jednako kao kod ostalih sredstava.
+</p>
+<h3>Što ako je plod dozrio prije isteka karence?</h3>
+<p>
+    Ne smije se brati ni za prodaju ni za vlastitu upotrebu dok karenca ne istekne. Kod kultura s više berbi zato se
+    biraju sredstva s kratkom karencom i tretira odmah nakon berbe.
+</p>
+<h3>Gdje provjeriti je li sredstvo uopće dopušteno za moju kulturu?</h3>
+<p>
+    U tražilici registriranih sredstava Ministarstva poljoprivrede (FIS). Tamo su navedene dopuštene kulture, doze
+    i karence za svako sredstvo koje je na tržištu u Hrvatskoj.
+</p>
+
+<h2>Kako ti pomaže AgroLog</h2>
+<p>
+    Kad u AgroLog upišeš prskanje s karencom, aplikacija za svaku parcelu pokazuje do kada traje karenca i upozori
+    te ako pokušaš upisati berbu prije isteka. Za brzu provjeru bez prijave koristi
+    <a href="{{ route('alat', 'kalkulator-karence') }}">kalkulator karence</a>.
+</p>

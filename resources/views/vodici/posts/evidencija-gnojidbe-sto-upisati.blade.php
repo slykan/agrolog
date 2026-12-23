@@ -67,3 +67,42 @@
     Izvori: <a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_95_1296.html" rel="nofollow noopener" target="_blank">Akcijski program zaštite voda od onečišćenja uzrokovanog nitratima poljoprivrednog podrijetla (NN 95/25), čl. 7. i Dodatak III.</a>
     Stanje na dan 26. listopada 2026.
 </p>
+
+<h2>Primjer jednog upisa</h2>
+<table class="tbl">
+    <tr><th>Polje</th><th>Primjer</th></tr>
+    <tr><td>Datum</td><td>12.03.2027.</td></tr>
+    <tr><td>Parcela</td><td>Kod pruge (ARKOD 1234567), 3,2 ha</td></tr>
+    <tr><td>Kultura</td><td>ozima pšenica</td></tr>
+    <tr><td>Gnojivo</td><td>KAN 27 % N</td></tr>
+    <tr><td>Količina</td><td>200 kg/ha, ukupno 640 kg</td></tr>
+    <tr><td>Dušik</td><td>54 kg N/ha</td></tr>
+</table>
+<p>
+    Iz ovakvog zapisa u svakom trenutku vidiš koliko je dušika dobila parcela u godini i jesi li unutar dopuštenog.
+</p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Nema stajskog gnoja.</strong> Organska gnojiva upisuju se jednako kao mineralna, a u ranjivim područjima ulaze i u ograničenje dušika iz stajskog gnoja.</li>
+    <li><strong>Upis „za cijelo gospodarstvo".</strong> Evidencija se vodi po parceli. Bez toga se ne može izračunati dušik po hektaru.</li>
+    <li><strong>Upis tek na kraju sezone, po sjećanju.</strong> Datumi i količine tada su procjena. Upisuj isti dan.</li>
+    <li><strong>Bacanje računa za gnojivo.</strong> Računi su najbolji dokaz količina pri kontroli. Čuvaj ih uz evidenciju.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Treba li evidencija i za male površine?</h3>
+<p>
+    Obveze ovise o tome je li gospodarstvo u ranjivom području i koristi li potpore. I kad nije obavezna, evidencija
+    pomaže da ne pretjeraš s gnojidbom i da vidiš što se isplatilo.
+</p>
+<h3>Koliko dugo čuvati evidenciju?</h3>
+<p>
+    Onoliko koliko traže propisi i programi potpora u kojima sudjeluješ, a to je u pravilu nekoliko godina. U
+    AgroLogu evidencija ostaje spremljena i možeš je u svakom trenutku ispisati ili izvesti.
+</p>
+<h3>Može li evidencija biti u bilježnici?</h3>
+<p>
+    Može, ako je uredna i potpuna. Prednost aplikacije je što sama računa dušik po hektaru, ne gubi se i ispisuje se
+    jednim klikom kad je zatraži inspekcija ili savjetodavna služba.
+</p>

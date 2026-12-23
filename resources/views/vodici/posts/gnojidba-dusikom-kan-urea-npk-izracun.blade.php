@@ -57,3 +57,43 @@
     Izvori: <a href="https://narodne-novine.nn.hr/clanci/sluzbeni/full/2025_06_95_1296.html" target="_blank" rel="nofollow noopener">IV. Akcijski program zaštite voda od onečišćenja uzrokovanog nitratima poljoprivrednog podrijetla (NN 95/2025)</a>;
     Direktiva Vijeća 91/676/EEZ (Nitratna direktiva). Stanje na dan 13. listopada 2026.
 </p>
+
+<h2>Brza tablica: koliko gnojiva za čest broj kilograma dušika</h2>
+<table class="tbl">
+    <tr><th>Želim dati</th><th class="num">KAN (27 % N)</th><th class="num">UREA (46 % N)</th></tr>
+    <tr><td>40 kg N/ha</td><td class="num">148 kg/ha</td><td class="num">87 kg/ha</td></tr>
+    <tr><td>60 kg N/ha</td><td class="num">222 kg/ha</td><td class="num">130 kg/ha</td></tr>
+    <tr><td>80 kg N/ha</td><td class="num">296 kg/ha</td><td class="num">174 kg/ha</td></tr>
+    <tr><td>120 kg N/ha</td><td class="num">444 kg/ha</td><td class="num">261 kg/ha</td></tr>
+</table>
+<p>
+    Vreća od 50 kg KAN-a sadrži 13,5 kg dušika, a vreća od 50 kg uree 23 kg dušika. Za 120 kg N/ha treba tako oko
+    9 vreća KAN-a ili oko 5 i pol vreća uree po hektaru. Za bilo koju drugu kombinaciju koristi
+    <a href="{{ route('alat', 'kalkulator-gnojiva') }}">kalkulator gnojiva</a>.
+</p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Brkanje kilograma gnojiva i kilograma dušika.</strong> Preporuka „80 kg dušika" ne znači 80 kg KAN-a, nego oko 300 kg KAN-a.</li>
+    <li><strong>Sav dušik odjednom.</strong> Velika jednokratna doza povećava gubitke ispiranjem i polijeganje žitarica. Bolje je podijeliti je u dva ili tri obroka.</li>
+    <li><strong>Urea po površini u toplom i suhom vremenu.</strong> Iz uree koja ostane na površini dio dušika ishlapi kao amonijak. Najbolje je unijeti je u tlo ili primijeniti prije očekivane kiše.</li>
+    <li><strong>Zaboravljen dušik iz NPK-a i stajskog gnoja.</strong> U ukupnu količinu dušika ulazi sav dušik, i iz složenih gnojiva i iz organskih gnojiva.</li>
+    <li><strong>Gnojidba na smrznuto ili snijegom pokriveno tlo.</strong> Hranivo se ne može upiti i otječe. U ranjivim područjima to je i izričito zabranjeno.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>KAN ili urea?</h3>
+<p>
+    KAN djeluje brže i manje je osjetljiv na gubitke pa je čest izbor za proljetnu prihranu žitarica. Urea ima više
+    dušika po vreći pa je jeftinija po kilogramu dušika, ali traži unošenje u tlo ili vlagu da se gubici smanje.
+</p>
+<h3>Kako znam koliko dušika treba mojoj kulturi?</h3>
+<p>
+    Najpouzdanije iz analize tla i očekivanog prinosa. Vidi vodič
+    <a href="{{ route('vodic', 'analiza-tla-uzimanje-uzorka') }}">Analiza tla: kako pravilno uzeti uzorak</a>.
+</p>
+<h3>Moram li upisati svaku prihranu?</h3>
+<p>
+    Da, svaka gnojidba ide u evidenciju gnojidbe, s datumom, parcelom, gnojivom i količinom. AgroLog iz upisanih
+    kilograma gnojiva sam izračuna kilograme dušika po hektaru.
+</p>

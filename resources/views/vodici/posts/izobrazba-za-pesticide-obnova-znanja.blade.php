@@ -77,3 +77,27 @@
     <a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2023_07_80_1268.html" rel="nofollow noopener" target="_blank">Pravilnik o izobrazbi za sigurno rukovanje i pravilnu primjenu pesticida (NN 80/23)</a>.
     Stanje na dan 26. listopada 2026.
 </p>
+
+<h2>Česte pogreške</h2>
+<ul>
+    <li><strong>Istekla iskaznica.</strong> Bez važeće potvrde o izobrazbi ne mogu se kupiti ni primjenjivati sredstva za profesionalnu uporabu. Prati datum na iskaznici.</li>
+    <li><strong>„Prska sin, a iskaznicu imam ja."</strong> Izobrazbu mora imati osoba koja stvarno primjenjuje sredstva.</li>
+    <li><strong>Prijava u zadnji tren.</strong> Termini se popunjavaju, posebno pred proljeće. Prijavi se nekoliko mjeseci prije isteka.</li>
+</ul>
+
+<h2>Česta pitanja</h2>
+<h3>Gdje se prijavljujem na izobrazbu?</h3>
+<p>
+    Kod ovlaštenih provoditelja izobrazbe. Informacije o terminima daje savjetodavna služba Ministarstva poljoprivrede
+    u tvojoj županiji.
+</p>
+<h3>Što ako izgubim iskaznicu?</h3>
+<p>
+    Obrati se tijelu koje je izdalo potvrdu ili savjetodavnoj službi za duplikat. Do tada čuvaj kopiju ili fotografiju
+    iskaznice.
+</p>
+<h3>Trebam li izobrazbu za sredstva za okućnicu?</h3>
+<p>
+    Sredstva namijenjena neprofesionalnim korisnicima prodaju se u malim pakiranjima i ne traže izobrazbu. Za sredstva
+    za profesionalnu uporabu izobrazba je obavezna bez obzira na veličinu površine.
+</p>
