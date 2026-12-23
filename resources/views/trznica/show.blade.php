@@ -3,6 +3,7 @@
     'description' => \Illuminate\Support\Str::limit($proizvod->naziv . ', ' . $proizvod->cijenaTekst() . '. ' . $p->naziv . ', ' . $p->mjesto . '. ' . ($proizvod->opis ?? ''), 155),
     'active' => 'trznica',
     'ads' => false,
+    'robots' => $p->jeDemo() ? 'noindex, follow' : 'index, follow',
     'ogType' => 'product',
     'ogImage' => $proizvod->slikaUrl() ?: $p->slikaUrl(),
     // Google (merchant listings) traži sliku: proizvod, inače slika gospodarstva; bez ijedne nema Product podataka

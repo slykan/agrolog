@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} – AgroLog</title>
     <meta name="description" content="{{ $description }}">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="{{ $robots ?? 'index, follow' }}">
     <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
     @include('partials.favicon')
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">

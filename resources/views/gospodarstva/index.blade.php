@@ -2,6 +2,8 @@
     'title' => 'Gospodarstva',
     'description' => 'Popis obiteljskih gospodarstava i proizvođača: voće, povrće, vino, med, maslinovo ulje i ostalo, po mjestu i županiji, s prodajom na kućnom pragu.',
     'active' => 'gospodarstva',
+    // dok nema nijednog pravog OPG-a (samo primjer), popis ne ide u Google
+    'robots' => \App\Models\Prezentacija::stvarne()->exists() ? 'index, follow' : 'noindex, follow',
     'ads' => false,
 ])
 

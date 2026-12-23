@@ -4,6 +4,8 @@
         ? 'Proizvodi gospodarstva ' . $prodavac->naziv . ' iz mjesta ' . $prodavac->mjesto . ' s cijenama. Kupite izravno od proizvođača.'
         : 'Tržnica domaćih proizvoda izravno od obiteljskih gospodarstava: med, voće, povrće, vino, ulje i drugo, s cijenama i kontaktom proizvođača.',
     'active' => 'trznica',
+    // dok nema nijednog pravog OPG-a (samo primjer), popis ne ide u Google
+    'robots' => \App\Models\Prezentacija::stvarne()->exists() ? 'index, follow' : 'noindex, follow',
     'ads' => false,
 ])
 

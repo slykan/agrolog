@@ -37,6 +37,19 @@ class Prezentacija extends Model
         return $q->where('vidljivo', true)->whereNotNull('odobreno_at');
     }
 
+    /** Primjer ili naše gospodarstvo (ne pravi OPG): ne ide u Google ni u sitemap (AdSense low value content). */
+    public const DEMO_SLUGOVI = ['test-gospodarstvo-demo', 'on-click-obrt-za-racunalne-djelatnosti-osijek'];
+
+    public function jeDemo(): bool
+    {
+        return in_array($this->slug, self::DEMO_SLUGOVI, true);
+    }
+
+    public function scopeStvarne($q)
+    {
+        return $q->javne()->whereNotIn('slug', self::DEMO_SLUGOVI);
+    }
+
     public function jeJavna(): bool
     {
         return $this->vidljivo && $this->odobreno_at !== null;
