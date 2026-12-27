@@ -101,6 +101,47 @@
                 </div>
             </div>
 
+            {{-- sjeme sa skladišta (sjetva, sadnja) --}}
+            @if($jeSjetva)
+                @php
+                    $sjKljuc = \App\Support\Skladiste::kljuc($form['sjeme_naziv'] ?? '');
+                    $sjArtikl = $sjKljuc === '' ? null : $sjemena->first(fn ($a) => \App\Support\Skladiste::kljuc($a['naziv']) === $sjKljuc);
+                    $sjJed = $sjArtikl['jedinica'] ?? 'kg';
+                    $sjHa = ! blank($form['povrsina_ha'] ?? null) ? $form['povrsina_ha'] : ($viseKultura ? null : $haKulture);
+                    $sjNapomena = \App\Support\Skladiste::napomena(auth()->user(), 'sjeme', $form['sjeme_naziv'] ?? null, $form['sjeme_kolicina_ha'] ?? null, $sjHa, $form['sjeme_skladiste_id'] ?? null);
+                @endphp
+                <div class="mt-4 rounded-lg border border-amber-200 bg-white p-3">
+                    <p class="text-sm font-semibold text-gray-800">🌱 Sjeme <span class="font-normal text-gray-500 text-xs">neobavezno · skida se sa skladišta, trošak ide na kulturu</span></p>
+                    <div class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <label class="block text-xs text-gray-600 sm:col-span-2">Sjeme (kultura i sorta / hibrid)
+                            <input type="text" wire:model.live.blur="form.sjeme_naziv" data-prijedlozi="sjeme-skladiste" autocomplete="off" placeholder="npr. Pšenica Kraljica" class="form-input w-full mt-1 block">
+                            <datalist id="sjeme-skladiste">@foreach($sjemena->pluck('naziv')->unique() as $n)<option value="{{ $n }}">@endforeach</datalist>
+                            @error('form.sjeme_naziv')<span class="text-red-500">{{ $message }}</span>@enderror
+                        </label>
+                        <label class="block text-xs text-gray-600">Količina ({{ $sjJed }}/ha)
+                            <input type="number" step="0.001" wire:model.live.debounce.400ms="form.sjeme_kolicina_ha" placeholder="{{ $sjJed === 's.j.' ? 'npr. 1,4' : 'npr. 220' }}" class="form-input w-full mt-1 block">
+                            @error('form.sjeme_kolicina_ha')<span class="text-red-500">{{ $message }}</span>@enderror
+                        </label>
+                        @if($skladista->count() > 1)
+                            <label class="block text-xs text-gray-600">Skladište
+                                <select wire:model.live="form.sjeme_skladiste_id" class="form-input w-full mt-1 block">
+                                    <option value="">Zadano ({{ $skladista->first()->naziv }})</option>
+                                    @foreach($skladista as $sk)<option value="{{ $sk->id }}">{{ $sk->naziv }}</option>@endforeach
+                                </select>
+                                @error('form.sjeme_skladiste_id')<span class="text-red-500">{{ $message }}</span>@enderror
+                            </label>
+                        @endif
+                    </div>
+                    @if($sjNapomena)
+                        <p class="text-xs mt-2 {{ $sjNapomena['minus'] ? 'text-red-600' : 'text-green-700' }}">{{ $sjNapomena['tekst'] }}</p>
+                    @elseif(! blank($form['sjeme_naziv'] ?? null))
+                        <p class="text-xs mt-2 text-gray-500">Ovo sjeme nije na skladištu, pa se ništa ne skida ni ne računa. Dodajte ga u <a href="{{ route('skladiste') }}" class="underline">Skladište → + Nabava sjemena</a> s cijenom.</p>
+                    @elseif($sjemena->isEmpty())
+                        <p class="text-xs mt-2 text-gray-500">Na skladištu još nema sjemena. Dodajte ga u <a href="{{ route('skladiste') }}" class="underline">Skladište → + Nabava sjemena</a>, pa će se ovdje skidati.</p>
+                    @endif
+                </div>
+            @endif
+
             {{-- izvedba --}}
             <div class="mt-4 inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-sm" role="group" aria-label="Tko je radio">
                 @foreach(['vlastito' => 'Vlastiti rad', 'usluga' => 'Usluga (plaćeno drugome)'] as $k => $v)
@@ -233,6 +274,7 @@
                             <td class="mob-puna px-4 py-2 font-medium text-gray-800">
                                 {{ $r->vrsta }}
                                 @if($r->povrsina_ha)<span class="font-normal text-gray-500"> · {{ $broj($r->povrsina_ha) }} ha</span>@endif
+                                @if($r->sjeme_naziv)<span class="block text-xs font-normal text-amber-800">🌱 {{ $r->sjeme_naziv }}{{ $r->sjeme_kolicina_ha ? ' · ' . $broj($r->sjeme_kolicina_ha) . '/ha' : '' }}</span>@endif
                                 @if($r->napomena)<span class="block text-xs font-normal text-gray-500">{{ $r->napomena }}</span>@endif
                             </td>
                             <td data-label="Izvedba" class="px-4 py-2 text-gray-600">

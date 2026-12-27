@@ -29,6 +29,7 @@ class RadoviTable extends Component
         'form.stroj_id' => 'stroj', 'form.povrsina_ha' => 'površina', 'form.sati' => 'sati rada', 'form.gorivo_l' => 'gorivo',
         'form.cijena_goriva' => 'cijena goriva', 'form.radni_sati' => 'radni sati', 'form.cijena_sata' => 'cijena sata',
         'form.usluga_cijena' => 'cijena usluge', 'form.usluga_po' => 'način obračuna', 'form.izvodac' => 'izvođač', 'form.napomena' => 'napomena',
+        'form.sjeme_naziv' => 'sjeme', 'form.sjeme_kolicina_ha' => 'količina sjemena', 'form.sjeme_skladiste_id' => 'skladište',
     ];
 
     public function mount(): void
@@ -40,6 +41,11 @@ class RadoviTable extends Component
             $this->form['vrsta'] = mb_substr($plan->opis, 0, 100);
         }
         $this->showForm = $otvori;
+        // izbornik Aktivnosti → Sjetva: odmah forma sa sjetvom
+        if (! $otvori && request()->query('vrsta') === 'sjetva') {
+            $this->form['vrsta'] = 'Sjetva';
+            $this->showForm = true;
+        }
     }
 
     private function praznaForma(): array
@@ -49,7 +55,8 @@ class RadoviTable extends Component
 
         return ['kultura_id' => '', 'datum' => date('Y-m-d'), 'vrsta' => '', 'izvedba' => 'vlastito', 'stroj_id' => '', 'povrsina_ha' => '',
             'sati' => '', 'gorivo_l' => '', 'cijena_goriva' => $zadnji?->cijena_goriva ?? '', 'radni_sati' => '', 'cijena_sata' => $zadnji?->cijena_sata ?? '',
-            'usluga_cijena' => '', 'usluga_po' => 'ha', 'izvodac' => '', 'napomena' => ''];
+            'usluga_cijena' => '', 'usluga_po' => 'ha', 'izvodac' => '', 'napomena' => '',
+            'sjeme_naziv' => '', 'sjeme_kolicina_ha' => '', 'sjeme_skladiste_id' => ''];
     }
 
     public function dodaj(): void
@@ -150,7 +157,7 @@ class RadoviTable extends Component
         $r = Rad::where('user_id', auth()->id())->findOrFail($id);
         $this->editId = $r->id;
         $this->form = ['kultura_id' => $r->kultura_id, 'datum' => $r->datum->format('Y-m-d')];
-        foreach (['vrsta', 'izvedba', 'stroj_id', 'povrsina_ha', 'sati', 'gorivo_l', 'cijena_goriva', 'radni_sati', 'cijena_sata', 'usluga_cijena', 'usluga_po', 'izvodac', 'napomena'] as $k) {
+        foreach (['vrsta', 'izvedba', 'stroj_id', 'povrsina_ha', 'sati', 'gorivo_l', 'cijena_goriva', 'radni_sati', 'cijena_sata', 'usluga_cijena', 'usluga_po', 'izvodac', 'napomena', 'sjeme_naziv', 'sjeme_kolicina_ha', 'sjeme_skladiste_id'] as $k) {
             $this->form[$k] = $r->{$k} ?? '';
         }
         $this->form['usluga_po'] = $r->usluga_po ?: 'ha';
@@ -196,6 +203,12 @@ class RadoviTable extends Component
         return Rad::izracunajTrosak($this->form, $this->kultura()?->posadjena_povrsina_ha);
     }
 
+    /** Sjetva ili sadnja: nudi se sjeme sa skladišta. */
+    public function getJeSjetvaProperty(): bool
+    {
+        return (bool) preg_match('/sjetv|sijanj|sadnj|presadi|podsijav/u', mb_strtolower((string) ($this->form['vrsta'] ?? '')));
+    }
+
     /** Upisana vrsta izgleda kao vožnja autom, koja pripada općim troškovima. */
     public function getJeVoznjaProperty(): bool
     {
@@ -210,6 +223,7 @@ class RadoviTable extends Component
         $usluga = ($this->form['izvedba'] ?? '') === 'usluga';
         $broj = fn ($k) => blank($this->form[$k] ?? null) || ! is_numeric($this->form[$k]) ? null : $this->form[$k];
         $tekst = fn ($k) => blank($this->form[$k] ?? null) ? null : trim($this->form[$k]);
+        $sjeme = $this->jeSjetva && ! blank($this->form['sjeme_naziv'] ?? null);
 
         return [
             'kultura_id' => blank($this->form['kultura_id'] ?? null) ? null : (int) $this->form['kultura_id'], 'datum' => $this->form['datum'],
@@ -219,6 +233,10 @@ class RadoviTable extends Component
             'gorivo_l' => $usluga ? null : $broj('gorivo_l'), 'cijena_goriva' => $usluga ? null : $broj('cijena_goriva'),
             'radni_sati' => $usluga ? null : $broj('radni_sati'), 'cijena_sata' => $usluga ? null : $broj('cijena_sata'),
             'usluga_cijena' => $usluga ? $broj('usluga_cijena') : null, 'usluga_po' => $usluga ? ($this->form['usluga_po'] ?: 'ukupno') : null,
+            // sjeme se pamti samo uz sjetvu i kad je upisan naziv
+            'sjeme_naziv' => $sjeme ? trim(preg_replace('/\s+/u', ' ', $this->form['sjeme_naziv'])) : null,
+            'sjeme_kolicina_ha' => $sjeme ? $broj('sjeme_kolicina_ha') : null,
+            'sjeme_skladiste_id' => $sjeme ? $broj('sjeme_skladiste_id') : null,
         ];
     }
 
@@ -245,6 +263,9 @@ class RadoviTable extends Component
             'form.usluga_po' => 'nullable|in:ukupno,ha',
             'form.izvodac' => 'nullable|string|max:150',
             'form.napomena' => 'nullable|string|max:500',
+            'form.sjeme_naziv' => 'nullable|string|max:200',
+            'form.sjeme_kolicina_ha' => ($this->jeSjetva && ! blank($this->form['sjeme_naziv'] ?? null) ? 'required' : 'nullable') . '|numeric|gt:0|max:1000000',
+            'form.sjeme_skladiste_id' => ['nullable', Rule::exists('skladista', 'id')->where('user_id', $uid)],
         ]);
 
         $podaci = $this->podaci();
@@ -312,6 +333,9 @@ class RadoviTable extends Component
             ])->sortByDesc('trosak')->values(),
             'bezTroska' => $radovi->whereNull('trosak')->count(),
             'odabraniHa' => $odabraniHa, 'jeVoznja' => $this->showForm && $this->jeVoznja,
+            'jeSjetva' => $this->showForm && $this->jeSjetva,
+            'skladista' => $this->showForm ? \App\Support\Skladiste::skladista(auth()->user()) : collect(),
+            'sjemena' => $this->showForm ? \App\Support\Skladiste::stanje(auth()->user())->where('vrsta', 'sjeme')->values() : collect(),
         ]);
     }
 }

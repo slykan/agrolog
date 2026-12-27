@@ -4,23 +4,28 @@ namespace App\Support;
 
 use App\Models\Gnojidba;
 use App\Models\Prskanje;
+use App\Models\Rad;
 use App\Models\Skladiste as SkladisteModel;
 use App\Models\SkladisteUlaz;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * Stanje skladišta sredstava za zaštitu bilja i gnojiva.
+ * Stanje skladišta sredstava za zaštitu bilja, gnojiva i sjemena.
  *
  * Korisnik može imati više skladišta; dok nema nijedno, skladište se ne koristi (nema napomena ni upozorenja).
  * Prati se samo artikl za koji u skladištu postoji barem jedan ulaz (nabava). Potrošnja se ne sprema nego računa
- * iz evidencije: prskanje = doza (L ili kg po ha) × tretirana površina, gnojidba = kg/ha × površina kulture.
+ * iz evidencije: prskanje = doza (L ili kg po ha) × tretirana površina, gnojidba = kg/ha × površina kulture,
+ * sjetva (ostali rad sa sjemenom) = količina po ha × obrađena površina (inače površina kulture).
  * Zapis troši iz svog skladišta (skladiste_id), a zapis bez skladišta iz zadanog.
  * Računaju se samo zapisi od datuma prvog ulaza artikla u to skladište, da stara evidencija ne ode u minus.
  */
 class Skladiste
 {
-    public const VRSTE = ['szb' => 'Sredstvo za zaštitu bilja', 'gnojivo' => 'Gnojivo'];
+    public const VRSTE = ['szb' => 'Sredstvo za zaštitu bilja', 'gnojivo' => 'Gnojivo', 'sjeme' => 'Sjeme'];
+
+    /** Jedinice po vrsti; tone se spremaju kao kg, s.j. = sjetvena jedinica (npr. 50.000 zrna kukuruza). */
+    public const JEDINICE = ['szb' => ['L', 'kg'], 'gnojivo' => ['kg', 't', 'L'], 'sjeme' => ['kg', 't', 's.j.']];
 
     /** Udio nabavljene količine ispod kojeg je artikl "pri kraju". */
     public const PRAG_PRI_KRAJU = 0.15;
@@ -115,6 +120,21 @@ class Skladiste
             }
         }
 
+        if ($vrste->contains('sjeme')) {
+            $sjetve = Rad::where('radovi.user_id', $user->id)
+                ->where('radovi.datum', '>=', $od)
+                ->whereNotNull('radovi.sjeme_naziv')->whereNotNull('radovi.sjeme_kolicina_ha')
+                ->join('kulture', 'kulture.id', '=', 'radovi.kultura_id')
+                ->join('parcele', 'parcele.id', '=', 'kulture.parcela_id')
+                ->orderBy('radovi.datum')->orderBy('radovi.id')
+                ->get(['radovi.id', 'radovi.sjeme_skladiste_id', 'radovi.datum', 'radovi.sjeme_naziv', 'radovi.sjeme_kolicina_ha', 'radovi.povrsina_ha',
+                       'kulture.id as kultura_id', 'kulture.posadjena_povrsina_ha', 'kulture.naziv as kultura_naziv', 'parcele.arkod_broj', 'parcele.naziv as parcela_naziv', 'parcele.rucno_ucrtana']);
+            foreach ($sjetve as $r) {
+                $k = ($r->sjeme_skladiste_id ?? $zadano) . '|sjeme|' . self::kljuc($r->sjeme_naziv);
+                self::dodajPotrosnju($artikli, $k, $r->datum, (float) $r->sjeme_kolicina_ha, (float) ($r->povrsina_ha ?? $r->posadjena_povrsina_ha), $r);
+            }
+        }
+
         return collect($artikli)->map(function ($a) use ($sPotrosnjom) {
             $a['stanje'] = round($a['nabavljeno'] + $a['korekcije'] - $a['potroseno'], 3);
             $a['cijena_po_jedinici'] = $a['placena_kolicina'] > 0 ? round($a['placeno'] / $a['placena_kolicina'], 2) : null;
@@ -122,12 +142,15 @@ class Skladiste
             $ukupnoUlaz = $a['nabavljeno'] + max($a['korekcije'], 0);
             $a['status'] = $a['stanje'] < -0.0005 ? 'minus'
                 : ($a['stanje'] < 0.0005 || ($ukupnoUlaz > 0 && $a['stanje'] < $ukupnoUlaz * self::PRAG_PRI_KRAJU) ? 'malo' : 'ok');
+            if ($a['vrsta'] === 'sjeme' && $a['status'] === 'malo' && $a['stanje'] < 0.0005) {
+                $a['status'] = 'ok';   // sjeme potrošeno u sjetvi do kraja je normalno, ne upozorava
+            }
             if (! $sPotrosnjom) {
                 unset($a['ulazi'], $a['potrosnja']);
             }
 
             return $a;
-        })->sortBy(fn ($a) => [$a['vrsta'] === 'szb' ? 0 : 1, self::kljuc($a['naziv'])]);
+        })->sortBy(fn ($a) => [array_search($a['vrsta'], array_keys(self::VRSTE), true), self::kljuc($a['naziv'])]);
     }
 
     private static function dodajPotrosnju(array &$artikli, string $k, $datum, float $doza, float $povrsina, $zapis): void

@@ -28,13 +28,14 @@ class PrskanjeTable extends Component
         'vrijeme_od' => '',
         'vrijeme_do' => '',
         'kolicina_vode_l_ha' => '',
+        'rad_eur_ha' => '',
     ];
 
     public array $editForm = [];
 
     public ?int $editingId = null;
 
-    public array $visibleColumns = ['datum', 'arkod', 'kultura', 'vel_povrsina', 'tret_povrsina', 'sredstvo', 'kolicina', 'vrijeme', 'voda', 'szb'];
+    public array $visibleColumns = ['datum', 'arkod', 'kultura', 'vel_povrsina', 'tret_povrsina', 'sredstvo', 'kolicina', 'vrijeme', 'voda', 'rad', 'szb'];
 
     public string $search = '';
 
@@ -122,7 +123,7 @@ class PrskanjeTable extends Component
         if (! $z) {
             return;
         }
-        foreach (['trgovacki_naziv_sredstva', 'registracijski_broj', 'kolicina_sredstva_l_ha', 'kolicina_vode_l_ha', 'vrsta_uporabe', 'sustav_proizvodnje'] as $polje) {
+        foreach (['trgovacki_naziv_sredstva', 'registracijski_broj', 'kolicina_sredstva_l_ha', 'kolicina_vode_l_ha', 'rad_eur_ha', 'vrsta_uporabe', 'sustav_proizvodnje'] as $polje) {
             if ($z->{$polje} !== null && $z->{$polje} !== '') {
                 $this->form[$polje] = $z->{$polje};
             }
@@ -139,6 +140,8 @@ class PrskanjeTable extends Component
     {
         $this->sredstvoNapomena = '';
         $zadnje = Prskanje::where('user_id', auth()->id())->latest('id')->first(['vrsta_uporabe', 'sustav_proizvodnje']);
+        // rad i strojevi €/ha: predlaže se zadnji upisani
+        $zadnjiRad = Prskanje::where('user_id', auth()->id())->whereNotNull('rad_eur_ha')->latest('id')->value('rad_eur_ha');
 
         return [
             'kultura_id' => '',
@@ -150,6 +153,7 @@ class PrskanjeTable extends Component
             'vrijeme_od' => '',
             'vrijeme_do' => '',
             'kolicina_vode_l_ha' => '',
+            'rad_eur_ha' => $zadnjiRad ?? '',
             'vrsta_uporabe' => $zadnje?->vrsta_uporabe ?? 'otvoreno',
             'bbch' => '',
             'sustav_proizvodnje' => $zadnje?->sustav_proizvodnje ?? 'neekoloska',
@@ -382,11 +386,13 @@ class PrskanjeTable extends Component
             'form.vrijeme_od' => 'nullable|date_format:H:i',
             'form.vrijeme_do' => 'nullable|date_format:H:i',
             'form.kolicina_vode_l_ha' => 'nullable|numeric|min:0|max:999999.99',
+            'form.rad_eur_ha' => 'nullable|numeric|min:0|max:99999',
         ] + $this->szbPravila('form'));
 
         $data = $this->form;
         $data['tretirana_povrsina_ha'] = $data['tretirana_povrsina_ha'] !== '' ? $data['tretirana_povrsina_ha'] : null;
         $data['kolicina_vode_l_ha'] = $data['kolicina_vode_l_ha'] !== '' ? $data['kolicina_vode_l_ha'] : null;
+        $data['rad_eur_ha'] = blank($data['rad_eur_ha'] ?? null) ? null : $data['rad_eur_ha'];
         $data['vrijeme_od'] = $data['vrijeme_od'] !== '' ? $data['vrijeme_od'] : null;
         $data['vrijeme_do'] = $data['vrijeme_do'] !== '' ? $data['vrijeme_do'] : null;
         $data['registracijski_broj'] = blank($data['registracijski_broj'] ?? null) ? null : trim($data['registracijski_broj']);
@@ -418,6 +424,7 @@ class PrskanjeTable extends Component
             'form.vrijeme_od' => 'nullable|date_format:H:i',
             'form.vrijeme_do' => 'nullable|date_format:H:i',
             'form.kolicina_vode_l_ha' => 'nullable|numeric|min:0|max:999999.99',
+            'form.rad_eur_ha' => 'nullable|numeric|min:0|max:99999',
         ] + $this->szbPravila('form'));
 
         $kulture = $this->filteredKulture;
@@ -428,7 +435,7 @@ class PrskanjeTable extends Component
             return;
         }
 
-        $nullableFields = ['tretirana_povrsina_ha', 'trgovacki_naziv_sredstva', 'registracijski_broj', 'bbch', 'kolicina_sredstva_l_ha', 'kolicina_vode_l_ha', 'vrijeme_od', 'vrijeme_do'];
+        $nullableFields = ['tretirana_povrsina_ha', 'trgovacki_naziv_sredstva', 'registracijski_broj', 'bbch', 'kolicina_sredstva_l_ha', 'kolicina_vode_l_ha', 'rad_eur_ha', 'vrijeme_od', 'vrijeme_do'];
         $data = $this->form;
         foreach ($nullableFields as $field) {
             $data[$field] = blank($data[$field]) ? null : $data[$field];
@@ -466,6 +473,7 @@ class PrskanjeTable extends Component
             'vrijeme_od' => $row->vrijeme_od ? substr($row->vrijeme_od, 0, 5) : '',
             'vrijeme_do' => $row->vrijeme_do ? substr($row->vrijeme_do, 0, 5) : '',
             'kolicina_vode_l_ha' => $row->kolicina_vode_l_ha,
+            'rad_eur_ha' => $row->rad_eur_ha ?? '',
             'vrsta_uporabe' => $row->vrsta_uporabe ?? 'otvoreno',
             'bbch' => $row->bbch ?? '',
             'sustav_proizvodnje' => $row->sustav_proizvodnje ?? 'neekoloska',
@@ -485,11 +493,13 @@ class PrskanjeTable extends Component
             'editForm.vrijeme_od' => 'nullable|date_format:H:i',
             'editForm.vrijeme_do' => 'nullable|date_format:H:i',
             'editForm.kolicina_vode_l_ha' => 'nullable|numeric|min:0|max:999999.99',
+            'editForm.rad_eur_ha' => 'nullable|numeric|min:0|max:99999',
         ] + $this->szbPravila('editForm'));
 
         $data = $this->editForm;
         $data['tretirana_povrsina_ha'] = $data['tretirana_povrsina_ha'] !== '' ? $data['tretirana_povrsina_ha'] : null;
         $data['kolicina_vode_l_ha'] = $data['kolicina_vode_l_ha'] !== '' ? $data['kolicina_vode_l_ha'] : null;
+        $data['rad_eur_ha'] = blank($data['rad_eur_ha'] ?? null) ? null : $data['rad_eur_ha'];
         $data['vrijeme_od'] = $data['vrijeme_od'] !== '' ? $data['vrijeme_od'] : null;
         $data['vrijeme_do'] = $data['vrijeme_do'] !== '' ? $data['vrijeme_do'] : null;
         $data['registracijski_broj'] = blank($data['registracijski_broj'] ?? null) ? null : trim($data['registracijski_broj']);
@@ -524,6 +534,7 @@ class PrskanjeTable extends Component
             'vrijeme_od' => $row->vrijeme_od,
             'vrijeme_do' => $row->vrijeme_do,
             'kolicina_vode_l_ha' => $row->kolicina_vode_l_ha,
+            'rad_eur_ha' => $row->rad_eur_ha,
             'vrsta_uporabe' => $row->vrsta_uporabe,
             'bbch' => $row->bbch,
             'sustav_proizvodnje' => $row->sustav_proizvodnje,
@@ -636,6 +647,7 @@ class PrskanjeTable extends Component
                     'vrijeme_od' => $p->vrijeme_od,
                     'vrijeme_do' => $p->vrijeme_do,
                     'kolicina_vode_l_ha' => $p->kolicina_vode_l_ha,
+                    'rad_eur_ha' => $p->rad_eur_ha,
                     'vrsta_uporabe' => $p->vrsta_uporabe,
                     'bbch' => $p->bbch,
                     'sustav_proizvodnje' => $p->sustav_proizvodnje,

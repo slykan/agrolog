@@ -34,10 +34,11 @@
                         <div x-show="akt" x-cloak x-transition.origin.top.left
                              class="absolute left-0 top-full z-50 mt-1 w-48 rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5">
                             <a href="{{ route('kalendar') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('kalendar') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Kalendar</a>
+                            <a href="{{ route('radovi', ['vrsta' => 'sjetva']) }}" class="block px-4 py-2 text-sm {{ request()->routeIs('radovi') && request('vrsta') === 'sjetva' ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Sjetva</a>
                             <a href="{{ route('gnojidba') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('gnojidba') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Gnojidba</a>
                             <a href="{{ route('prskanje') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('prskanje') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Prskanje</a>
                             <a href="{{ route('berba') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('berba') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Berba i žetva</a>
-                            <a href="{{ route('radovi') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('radovi') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Ostali radovi</a>
+                            <a href="{{ route('radovi') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('radovi') && request('vrsta') !== 'sjetva' ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Ostali radovi</a>
                             <a href="{{ route('eko-sheme') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('eko-sheme') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Eko sheme</a>
                         </div>
                     </div>
@@ -161,10 +162,11 @@
             <x-responsive-nav-link :href="route('parcele')" :active="request()->routeIs('parcele')">Parcele &amp; Kulture</x-responsive-nav-link>
             <div class="ps-4 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Aktivnosti</div>
             <x-responsive-nav-link :href="route('kalendar')" :active="request()->routeIs('kalendar')" class="ps-7">Kalendar</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('radovi', ['vrsta' => 'sjetva'])" :active="request()->routeIs('radovi') && request('vrsta') === 'sjetva'" class="ps-7">Sjetva</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('gnojidba')" :active="request()->routeIs('gnojidba')" class="ps-7">Gnojidba</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('prskanje')" :active="request()->routeIs('prskanje')" class="ps-7">Prskanje</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('berba')" :active="request()->routeIs('berba')" class="ps-7">Berba i žetva</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('radovi')" :active="request()->routeIs('radovi')" class="ps-7">Ostali radovi</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('radovi')" :active="request()->routeIs('radovi') && request('vrsta') !== 'sjetva'" class="ps-7">Ostali radovi</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('eko-sheme')" :active="request()->routeIs('eko-sheme')" class="ps-7">Eko sheme</x-responsive-nav-link>
             <div class="border-t border-gray-100 my-1"></div>
             <x-responsive-nav-link :href="route('skladiste')" :active="request()->routeIs('skladiste')">Skladište</x-responsive-nav-link>

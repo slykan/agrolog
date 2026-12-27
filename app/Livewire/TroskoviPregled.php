@@ -106,6 +106,7 @@ class TroskoviPregled extends Component
                     ? $g->pluck('arkod')->unique()->implode(', ')
                     : $g->map(fn ($r) => $r['kultura'] . ' ' . $r['godina'] . '.')->unique()->implode(', '),
                 'ha' => $ha, 'szb' => round((float) $g->sum('szb'), 2), 'gnojivo' => round((float) $g->sum('gnojivo'), 2),
+                'sjeme' => round((float) $g->sum('sjeme'), 2),
                 'radovi' => round((float) $g->sum('radovi'), 2),
                 'gorivo' => round((float) $g->sum('gorivo'), 2),
                 'ukupno' => round($ukupno, 2), 'po_ha' => $ha > 0 ? round($ukupno / $ha, 2) : null,
@@ -118,15 +119,16 @@ class TroskoviPregled extends Component
         [$od, $do] = $this->granice();
         $t = Troskovi::izracun(auth()->user(), $od, $do);
 
-        $mjeseci = $this->mjeseciRazdoblja($od, $do, ['szb' => 0.0, 'gnojivo' => 0.0]);
+        $mjeseci = $this->mjeseciRazdoblja($od, $do, ['szb' => 0.0, 'gnojivo' => 0.0, 'sjeme' => 0.0]);
         foreach ($t['nabava'] as $u) {
             $k = $u->datum->format('Y-m');
             if (isset($mjeseci[$k])) {
                 $mjeseci[$k][$u->vrsta] += (float) $u->cijena;
             }
         }
-        $poVrsti = ['szb' => (float) $t['nabava']->where('vrsta', 'szb')->sum('cijena'), 'gnojivo' => (float) $t['nabava']->where('vrsta', 'gnojivo')->sum('cijena')];
-        [$vrh, $korak] = $this->ljestvica(collect($mjeseci)->max(fn ($m) => $m['szb'] + $m['gnojivo']));
+        $poVrsti = array_filter(['szb' => (float) $t['nabava']->where('vrsta', 'szb')->sum('cijena'), 'gnojivo' => (float) $t['nabava']->where('vrsta', 'gnojivo')->sum('cijena'),
+            'sjeme' => (float) $t['nabava']->where('vrsta', 'sjeme')->sum('cijena')], fn ($v, $k) => $k !== 'sjeme' || $v > 0, ARRAY_FILTER_USE_BOTH);
+        [$vrh, $korak] = $this->ljestvica(collect($mjeseci)->max(fn ($m) => $m['szb'] + $m['gnojivo'] + $m['sjeme']));
 
         $grupe = $this->grupe($t['redovi']);
         $utroseno = (float) $t['redovi']->sum('ukupno');

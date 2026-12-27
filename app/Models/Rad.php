@@ -9,7 +9,7 @@ class Rad extends Model
 {
     protected $table = 'radovi';
     protected $fillable = ['user_id', 'kultura_id', 'datum', 'vrsta', 'izvedba', 'stroj_id', 'povrsina_ha', 'sati', 'gorivo_l', 'cijena_goriva',
-        'radni_sati', 'cijena_sata', 'usluga_cijena', 'usluga_po', 'izvodac', 'trosak', 'napomena'];
+        'radni_sati', 'cijena_sata', 'usluga_cijena', 'usluga_po', 'izvodac', 'trosak', 'napomena', 'sjeme_naziv', 'sjeme_kolicina_ha', 'sjeme_skladiste_id'];
     protected $casts = ['datum' => 'date'];
 
     public function kultura() { return $this->belongsTo(Kultura::class); }

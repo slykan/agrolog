@@ -35,7 +35,7 @@
     {{-- Odabir vidljivih stupaca + search --}}
     <div class="no-print mob-stupci flex flex-wrap gap-3 mb-3 text-sm items-center bg-gray-50 p-2 rounded">
         <span class="font-semibold text-gray-600 mr-1">Stupci:</span>
-        @foreach(['datum' => 'Datum', 'arkod' => 'ARKOD', 'kultura' => 'Kultura', 'povrsina' => 'Površina', 'gnojivo' => 'Tip gnojiva', 'kolicina' => 'Kol. kg/ha', 'hraniva' => 'kg N/ha'] as $key => $label)
+        @foreach(['datum' => 'Datum', 'arkod' => 'ARKOD', 'kultura' => 'Kultura', 'povrsina' => 'Površina', 'gnojivo' => 'Tip gnojiva', 'kolicina' => 'Kol. kg/ha', 'hraniva' => 'kg N/ha', 'rad' => 'Rad €/ha'] as $key => $label)
             <label class="flex items-center gap-1 cursor-pointer select-none">
                 <input type="checkbox" wire:click="toggleColumn('{{ $key }}')" @checked(in_array($key, $visibleColumns)) class="rounded">
                 {{ $label }}
@@ -140,6 +140,9 @@
                     @if(in_array('hraniva', $visibleColumns))
                     <th class="border border-gray-300 px-3 py-2 text-right" title="Udjeli N-P₂O₅-K₂O (%) i kg dušika po hektaru">N-P-K % / kg N/ha</th>
                     @endif
+                    @if(in_array('rad', $visibleColumns))
+                    <th class="no-print border border-gray-300 px-3 py-2 text-right" title="Rad traktora, rasipača i radnika ili usluga, po hektaru. Ulazi u Troškove; ne ispisuje se u evidenciji.">Rad i strojevi €/ha</th>
+                    @endif
                     <th class="border border-gray-300 px-3 py-2 no-print text-center">Akcije</th>
                 </tr>
             </thead>
@@ -226,6 +229,12 @@
                         {{ ($x = \App\Support\Gnojiva::kgHraniva($form['kolicina_kg_ha'] ?? null, $form['n_posto'] ?? null)) !== null ? number_format($x, 1, ',', '.') . ' kg N' : '—' }}
                     </td>
                     @endif
+                    @if(in_array('rad', $visibleColumns))
+                    <td data-label="Rad i strojevi €/ha" class="no-print p-1 border border-gray-200">
+                        <input type="number" wire:model="form.rad_eur_ha" step="0.01" placeholder="npr. 10" title="Neobavezno: trošak rada i strojeva po ha (vlastiti rad ili usluga)." class="form-input w-full">
+                        @error('form.rad_eur_ha')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </td>
+                    @endif
                     <td class="mob-puna mob-akcije p-1 border border-gray-200 whitespace-nowrap">
                         <button type="button" wire:click="saveNew" wire:loading.attr="disabled" class="btn-xs-green">Spremi</button>
                         @if($formKulturaSearch)
@@ -283,6 +292,9 @@
                             {{ ($x = \App\Support\Gnojiva::kgHraniva($editForm['kolicina_kg_ha'] ?? null, $editForm['n_posto'] ?? null)) !== null ? number_format($x, 1, ',', '.') . ' kg N' : '—' }}
                         </td>
                         @endif
+                        @if(in_array('rad', $visibleColumns))
+                        <td data-label="Rad i strojevi €/ha" class="no-print p-1 border border-gray-200"><input type="number" wire:model="editForm.rad_eur_ha" step="0.01" class="form-input w-full"></td>
+                        @endif
                         <td class="mob-puna mob-akcije p-1 border border-gray-200 no-print whitespace-nowrap">
                             <button wire:click="saveEdit" class="btn-xs-green">Spremi</button>
                             <button wire:click="cancelEdit" class="btn-xs-gray">Odustani</button>
@@ -302,6 +314,7 @@
                             @if($row->n_posto !== null)<div class="text-xs text-gray-500">{{ \App\Support\Gnojiva::postotak($row->n_posto) }}-{{ \App\Support\Gnojiva::postotak($row->p_posto) }}-{{ \App\Support\Gnojiva::postotak($row->k_posto) }}{{ $row->organsko ? ' · stajski' : '' }}</div>@endif
                         </td>
                         @endif
+                        @if(in_array('rad', $visibleColumns))<td data-label="Rad i strojevi €/ha" class="no-print px-3 py-2 border border-gray-200 text-right">{{ $row->rad_eur_ha !== null ? number_format($row->rad_eur_ha, 2, ',', '.') : '' }}</td>@endif
                         <td class="mob-puna mob-akcije px-2 py-2 border border-gray-200 no-print whitespace-nowrap text-center">
                             @php $gd = $row->datum?->format('Y-m-d'); $gorivoDan = $gd ? ($this->gorivoDani()[$gd] ?? null) : null; @endphp
                             @if($gd && ($gorivoDan || $this->pratiGorivo()))

@@ -37,7 +37,7 @@
 
     <div class="no-print mob-stupci flex flex-wrap gap-3 mb-3 text-sm items-center bg-gray-50 p-2 rounded">
         <span class="font-semibold text-gray-600 mr-1">Stupci:</span>
-        @foreach(['datum' => 'Datum', 'arkod' => 'ARKOD', 'kultura' => 'Kultura', 'vel_povrsina' => 'Vel. površine', 'tret_povrsina' => 'Tretirana', 'sredstvo' => 'Sredstvo', 'kolicina' => 'Kol. L/ha', 'vrijeme' => 'Vrijeme', 'voda' => 'Voda L/ha', 'szb' => 'Fenofaza i uporaba'] as $key => $label)
+        @foreach(['datum' => 'Datum', 'arkod' => 'ARKOD', 'kultura' => 'Kultura', 'vel_povrsina' => 'Vel. površine', 'tret_povrsina' => 'Tretirana', 'sredstvo' => 'Sredstvo', 'kolicina' => 'Kol. L/ha', 'vrijeme' => 'Vrijeme', 'voda' => 'Voda L/ha', 'rad' => 'Rad €/ha', 'szb' => 'Fenofaza i uporaba'] as $key => $label)
             <label class="flex items-center gap-1 cursor-pointer select-none">
                 <input type="checkbox" wire:click="toggleColumn('{{ $key }}')" @checked(in_array($key, $visibleColumns)) class="rounded">
                 {{ $label }}
@@ -111,6 +111,9 @@
                     @endif
                     @if(in_array('voda', $visibleColumns))
                     <th class="border border-gray-300 px-2 py-2 text-right">Količina vode L/ha</th>
+                    @endif
+                    @if(in_array('rad', $visibleColumns))
+                    <th class="no-print border border-gray-300 px-2 py-2 text-right" title="Rad traktora, prskalice i radnika ili usluga, po hektaru. Ulazi u Troškove; ne ispisuje se u evidenciji.">Rad i strojevi €/ha</th>
                     @endif
                     @if(in_array('szb', $visibleColumns))
                     <th class="border border-gray-300 px-2 py-2 text-left" title="Polja koja od 1.1.2027. traži Ministarstvova evidencija SZB (EU 2023/564)">Fenofaza (BBCH) / vrsta uporabe / sustav</th>
@@ -215,6 +218,12 @@
                         <input type="number" wire:model="form.kolicina_vode_l_ha" step="0.01" placeholder="200" class="form-input w-full">
                     </td>
                     @endif
+                    @if(in_array('rad', $visibleColumns))
+                    <td data-label="Rad i strojevi €/ha" class="no-print p-1 border border-gray-200">
+                        <input type="number" wire:model="form.rad_eur_ha" step="0.01" placeholder="npr. 15" title="Neobavezno: trošak rada i strojeva po ha (vlastiti rad ili usluga). Kod više sredstava u istom prolazu dovoljno je u jednom retku." class="form-input w-full">
+                        @error('form.rad_eur_ha')<p class="text-red-500 text-xs">{{ $message }}</p>@enderror
+                    </td>
+                    @endif
                     @if(in_array('szb', $visibleColumns))
                     <td data-label="Fenofaza / uporaba / sustav" class="mob-puna p-1 border border-gray-200 min-w-[220px]">
                         <input type="text" wire:model="form.bbch" data-prijedlozi="bbch-form" placeholder="fenofaza (BBCH)" class="form-input w-full" autocomplete="off">
@@ -292,6 +301,9 @@
                         @if(in_array('voda', $visibleColumns))
                         <td data-label="Voda L/ha" class="p-1 border border-gray-200"><input type="number" wire:model="editForm.kolicina_vode_l_ha" step="0.01" class="form-input w-full"></td>
                         @endif
+                        @if(in_array('rad', $visibleColumns))
+                        <td data-label="Rad i strojevi €/ha" class="no-print p-1 border border-gray-200"><input type="number" wire:model="editForm.rad_eur_ha" step="0.01" class="form-input w-full"></td>
+                        @endif
                         @if(in_array('szb', $visibleColumns))
                         <td data-label="Fenofaza / uporaba / sustav" class="mob-puna p-1 border border-gray-200 min-w-[220px]">
                             <input type="text" wire:model="editForm.bbch" data-prijedlozi="bbch-editForm" placeholder="fenofaza (BBCH)" class="form-input w-full" autocomplete="off">
@@ -329,6 +341,7 @@
                         @if(in_array('kolicina', $visibleColumns))<td data-label="Količina L/ha" class="px-2 py-2 border border-gray-200 text-right">{{ number_format($row->kolicina_sredstva_l_ha, 2) }}</td>@endif
                         @if(in_array('vrijeme', $visibleColumns))<td data-label="Vrijeme" class="px-2 py-2 border border-gray-200 text-center">{{ $row->vrijeme_od ? substr($row->vrijeme_od,0,5).'-'.substr($row->vrijeme_do,0,5) : '' }}</td>@endif
                         @if(in_array('voda', $visibleColumns))<td data-label="Voda L/ha" class="px-2 py-2 border border-gray-200 text-right">{{ $row->kolicina_vode_l_ha ? number_format($row->kolicina_vode_l_ha, 2) : '' }}</td>@endif
+                        @if(in_array('rad', $visibleColumns))<td data-label="Rad i strojevi €/ha" class="no-print px-2 py-2 border border-gray-200 text-right">{{ $row->rad_eur_ha !== null ? number_format($row->rad_eur_ha, 2, ',', '.') : '' }}</td>@endif
                         @if(in_array('szb', $visibleColumns))
                         <td data-label="Fenofaza / uporaba / sustav" class="mob-puna px-2 py-2 border border-gray-200 text-xs">
                             {{ $row->bbch ?: '—' }}

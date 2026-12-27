@@ -21,7 +21,7 @@ class GnojidbaTable extends Component
     ];
     public array $editForm = [];
     public ?int $editingId = null;
-    public array $visibleColumns = ['datum', 'arkod', 'kultura', 'povrsina', 'gnojivo', 'kolicina', 'hraniva'];
+    public array $visibleColumns = ['datum', 'arkod', 'kultura', 'povrsina', 'gnojivo', 'kolicina', 'hraniva', 'rad'];
     public string $search = '';
     public array $filters = ['arkod' => '', 'kultura' => '', 'datum' => '', 'gnojivo' => ''];
     public string $formKulturaSearch = '';
@@ -67,6 +67,8 @@ class GnojidbaTable extends Component
         return [
             'kultura_id' => '', 'datum' => date('Y-m-d'), 'tip_gnojiva' => '', 'kolicina_kg_ha' => '',
             'n_posto' => '', 'p_posto' => '', 'k_posto' => '', 'organsko' => false,
+            // rad i strojevi €/ha: predlaže se zadnji upisani
+            'rad_eur_ha' => Gnojidba::where('user_id', auth()->id())->whereNotNull('rad_eur_ha')->latest('id')->value('rad_eur_ha') ?? '',
             'skladiste_id' => \App\Support\Skladiste::zadanoId(auth()->user()) ?? '',
         ];
     }
@@ -268,6 +270,7 @@ class GnojidbaTable extends Component
             'form.datum'          => 'required|date',
             'form.tip_gnojiva'    => 'required|string|max:100',
             'form.kolicina_kg_ha' => 'required|numeric|min:0.01|max:999999.99',
+            'form.rad_eur_ha'     => 'nullable|numeric|min:0|max:99999',
         ] + $this->hranivaPravila('form'));
 
         $zapis = Gnojidba::create(Gnojidba::sHranivima(array_merge($this->form, ['user_id' => auth()->id(), 'skladiste_id' => $this->skladisteZaSpremanje($this->form['skladiste_id'] ?? null)])));
@@ -291,6 +294,7 @@ class GnojidbaTable extends Component
             'form.datum'          => 'required|date',
             'form.tip_gnojiva'    => 'nullable|string|max:100',
             'form.kolicina_kg_ha' => 'nullable|numeric|min:0.01|max:999999.99',
+            'form.rad_eur_ha'     => 'nullable|numeric|min:0|max:99999',
         ] + $this->hranivaPravila('form'));
 
         $kulture = $this->filteredKulture;
@@ -308,6 +312,7 @@ class GnojidbaTable extends Component
             'p_posto'        => $this->form['p_posto'],
             'k_posto'        => $this->form['k_posto'],
             'organsko'       => $this->form['organsko'],
+            'rad_eur_ha'     => $this->form['rad_eur_ha'] ?? null,
             'skladiste_id'   => $this->skladisteZaSpremanje($this->form['skladiste_id'] ?? null),
             'user_id'        => auth()->id(),
         ];
@@ -337,6 +342,7 @@ class GnojidbaTable extends Component
             'p_posto'        => $row->p_posto ?? '',
             'k_posto'        => $row->k_posto ?? '',
             'organsko'       => (bool) $row->organsko,
+            'rad_eur_ha'     => $row->rad_eur_ha ?? '',
             'skladiste_id'   => $row->skladiste_id ?? '',
         ];
     }
@@ -348,6 +354,7 @@ class GnojidbaTable extends Component
             'editForm.datum'          => 'required|date',
             'editForm.tip_gnojiva'    => 'required|string|max:100',
             'editForm.kolicina_kg_ha' => 'required|numeric|min:0.01|max:999999.99',
+            'editForm.rad_eur_ha'     => 'nullable|numeric|min:0|max:99999',
         ] + $this->hranivaPravila('editForm'));
 
         Gnojidba::where('id', $this->editingId)
@@ -378,6 +385,7 @@ class GnojidbaTable extends Component
             'k_posto'        => $row->k_posto,
             'organsko'       => $row->organsko,
             'kg_n_ha'        => $row->kg_n_ha,
+            'rad_eur_ha'     => $row->rad_eur_ha,
             'skladiste_id'   => $row->skladiste_id,
         ]);
         $this->javiGorivo(now()->toDateString());

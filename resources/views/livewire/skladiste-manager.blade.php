@@ -83,9 +83,10 @@
             @if($priKraju)<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800">Pri kraju: <strong>{{ $priKraju }}</strong></span>@endif
             @if($vrijednost > 0)<span class="px-3 py-1 rounded-full bg-green-50 text-green-800">Vrijednost zalihe: <strong>{{ $b($vrijednost) }} €</strong></span>@endif
         </div>
-        <div class="grid grid-cols-2 gap-2 sm:flex">
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <button wire:click="novaNabava('szb')" class="btn-primary">+ Nabava sredstva</button>
             <button wire:click="novaNabava('gnojivo')" class="btn-primary">+ Nabava gnojiva</button>
+            <button wire:click="novaNabava('sjeme')" class="btn-primary">+ Nabava sjemena</button>
         </div>
     </div>
 
@@ -109,9 +110,9 @@
                     </select>
                 </label>
                 <label class="block text-sm sm:col-span-1 lg:col-span-2">
-                    <span class="text-gray-600">{{ $form['vrsta'] === 'gnojivo' ? 'Gnojivo' : 'Trgovački naziv sredstva' }}</span>
+                    <span class="text-gray-600">{{ ['gnojivo' => 'Gnojivo', 'sjeme' => 'Sjeme (kultura i sorta / hibrid)'][$form['vrsta']] ?? 'Trgovački naziv sredstva' }}</span>
                     <input type="text" wire:model.live.blur="form.naziv" data-prijedlozi="skladiste-{{ $form['vrsta'] }}" autocomplete="off"
-                           placeholder="{{ $form['vrsta'] === 'gnojivo' ? 'npr. KAN 27% N' : 'npr. Roundup' }}" class="form-input w-full mt-1">
+                           placeholder="{{ ['gnojivo' => 'npr. KAN 27% N', 'sjeme' => 'npr. Pšenica Kraljica'][$form['vrsta']] ?? 'npr. Roundup' }}" class="form-input w-full mt-1">
                     @error('form.naziv')<span class="text-red-500 text-xs">{{ $message }}</span>@enderror
                 </label>
                 <label class="block text-sm">
@@ -122,11 +123,9 @@
                 <div class="block text-sm">
                     <span class="text-gray-600">Količina</span>
                     <div class="flex gap-1 mt-1">
-                        <input type="number" step="0.001" wire:model="form.kolicina" placeholder="{{ $form['vrsta'] === 'gnojivo' ? '1000' : '5' }}" class="form-input flex-1 min-w-0">
+                        <input type="number" step="0.001" wire:model="form.kolicina" placeholder="{{ ['gnojivo' => '1000', 'sjeme' => '500'][$form['vrsta']] ?? '5' }}" class="form-input flex-1 min-w-0">
                         <select wire:model="form.jedinica" class="form-input w-20">
-                            <option value="L">L</option>
-                            <option value="kg">kg</option>
-                            @if($form['vrsta'] === 'gnojivo')<option value="t">t</option>@endif
+                            @foreach(\App\Support\Skladiste::JEDINICE[$form['vrsta']] ?? ['L', 'kg'] as $jed)<option value="{{ $jed }}">{{ $jed }}</option>@endforeach
                         </select>
                     </div>
                     @error('form.kolicina')<span class="text-red-500 text-xs">{{ $message }}</span>@enderror
@@ -158,15 +157,16 @@
 
     <datalist id="skladiste-szb">@foreach($this->prijedlozi['szb'] as $n)<option value="{{ $n }}">@endforeach</datalist>
     <datalist id="skladiste-gnojivo">@foreach($this->prijedlozi['gnojivo'] as $n)<option value="{{ $n }}">@endforeach</datalist>
+    <datalist id="skladiste-sjeme">@foreach($this->prijedlozi['sjeme'] as $n)<option value="{{ $n }}">@endforeach</datalist>
 
     @if($artikli->isEmpty())
         <div class="text-center py-12 text-gray-500">
             <p class="font-medium text-gray-700 mb-1">U skladištu {{ $aktivnoSkl->naziv }} još nema ničega.</p>
-            <p class="text-sm">Unesite prvu nabavu. Od tog datuma AgroLog oduzima potrošnju iz prskanja i gnojidbe.</p>
+            <p class="text-sm">Unesite prvu nabavu. Od tog datuma AgroLog oduzima potrošnju iz prskanja, gnojidbe i sjetve.</p>
         </div>
     @else
         <div class="flex gap-1 mb-3 text-sm no-print">
-            @foreach(['' => 'Sve', 'szb' => 'Sredstva', 'gnojivo' => 'Gnojiva'] as $k => $v)
+            @foreach(['' => 'Sve', 'szb' => 'Sredstva', 'gnojivo' => 'Gnojiva', 'sjeme' => 'Sjeme'] as $k => $v)
                 <button wire:click="$set('filterVrsta', '{{ $k }}')"
                         class="px-3 py-1 rounded-full border {{ $filterVrsta === $k ? 'bg-green-600 border-green-600 text-white' : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50' }}">{{ $v }}</button>
             @endforeach
@@ -191,7 +191,7 @@
                 <tr wire:key="art-{{ $kid }}" class="{{ $a['status'] === 'minus' ? 'bg-red-50' : ($a['status'] === 'malo' ? 'bg-amber-50' : '') }}">
                     <td class="mob-puna px-3 py-2 border border-gray-200">
                         <button wire:click="otvori('{{ $kid }}')" class="font-medium text-gray-800 hover:text-green-700 text-left">{{ $a['naziv'] }}</button>
-                        <div class="text-xs text-gray-400">{{ $a['vrsta'] === 'szb' ? 'Sredstvo' : 'Gnojivo' }} · prati se od {{ $a['od']->format('d.m.Y.') }}</div>
+                        <div class="text-xs text-gray-400">{{ ['szb' => 'Sredstvo', 'gnojivo' => 'Gnojivo', 'sjeme' => 'Sjeme'][$a['vrsta']] ?? '' }} · prati se od {{ $a['od']->format('d.m.Y.') }}</div>
                     </td>
                     <td data-label="Nabavljeno" class="px-3 py-2 border border-gray-200 text-right whitespace-nowrap">{{ $b($a['nabavljeno'] + $a['korekcije'], 3) }} {{ $j }}</td>
                     <td data-label="Potrošeno" class="px-3 py-2 border border-gray-200 text-right whitespace-nowrap">{{ $b($a['potroseno'], 3) }} {{ $j }}</td>
@@ -256,9 +256,9 @@
                                 @endif
                             </div>
                             <div>
-                                <h5 class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Potrošnja iz evidencije {{ $a['vrsta'] === 'szb' ? 'prskanja' : 'gnojidbe' }}</h5>
+                                <h5 class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Potrošnja iz evidencije {{ ['szb' => 'prskanja', 'gnojivo' => 'gnojidbe', 'sjeme' => 'sjetve'][$a['vrsta']] ?? '' }}</h5>
                                 @if(empty($a['potrosnja']))
-                                    <p class="text-sm text-gray-500 bg-white rounded border border-gray-200 px-3 py-2">Od {{ $a['od']->format('d.m.Y.') }} još nema zapisa s ovim {{ $a['vrsta'] === 'szb' ? 'sredstvom' : 'gnojivom' }}.</p>
+                                    <p class="text-sm text-gray-500 bg-white rounded border border-gray-200 px-3 py-2">Od {{ $a['od']->format('d.m.Y.') }} još nema zapisa s ovim {{ ['szb' => 'sredstvom', 'gnojivo' => 'gnojivom', 'sjeme' => 'sjemenom'][$a['vrsta']] ?? '' }}.</p>
                                 @else
                                     <ul class="divide-y divide-gray-200 bg-white rounded border border-gray-200">
                                         @foreach(array_reverse($a['potrosnja']) as $p)

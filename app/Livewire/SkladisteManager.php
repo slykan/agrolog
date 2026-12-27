@@ -52,7 +52,7 @@ class SkladisteManager extends Component
     {
         return [
             'skladiste_id' => $skladisteId ?? $this->aktivno, 'vrsta' => $vrsta, 'naziv' => $naziv, 'datum' => date('Y-m-d'), 'kolicina' => '',
-            'jedinica' => $vrsta === 'gnojivo' ? 'kg' : 'L', 'cijena' => '', 'dobavljac' => '', 'napomena' => '',
+            'jedinica' => $vrsta === 'szb' ? 'L' : 'kg', 'cijena' => '', 'dobavljac' => '', 'napomena' => '',
         ];
     }
 
@@ -156,6 +156,14 @@ class SkladisteManager extends Component
         $this->resetErrorBag();
     }
 
+    public function updatedFormVrsta($vrsta): void
+    {
+        $dopustene = Skladiste::JEDINICE[$vrsta] ?? ['kg'];
+        if (! in_array($this->form['jedinica'] ?? '', $dopustene, true)) {
+            $this->form['jedinica'] = $dopustene[0];
+        }
+    }
+
     /** Naziv s popisa: prepozna se vrsta (sredstvo iz registra ili gnojivo) i preuzme jedinica postojećeg artikla. */
     public function updatedFormNaziv($naziv): void
     {
@@ -185,11 +193,11 @@ class SkladisteManager extends Component
     {
         $this->validate([
             'form.skladiste_id' => 'required|integer',
-            'form.vrsta'     => 'required|in:szb,gnojivo',
+            'form.vrsta'     => 'required|in:' . implode(',', array_keys(Skladiste::VRSTE)),
             'form.naziv'     => 'required|string|max:200',
             'form.datum'     => 'required|date',
             'form.kolicina'  => 'required|numeric|min:0.001|max:9999999',
-            'form.jedinica'  => 'required|in:L,kg,t',
+            'form.jedinica'  => ['required', \Illuminate\Validation\Rule::in(Skladiste::JEDINICE[$this->form['vrsta'] ?? 'szb'] ?? [])],
             'form.cijena'    => 'nullable|numeric|min:0|max:9999999',
             'form.dobavljac' => 'nullable|string|max:150',
             'form.napomena'  => 'nullable|string|max:255',
@@ -315,7 +323,7 @@ class SkladisteManager extends Component
         return Skladiste::stanje(auth()->user(), true);
     }
 
-    /** Prijedlozi naziva: sredstva iz registra i vlastite evidencije, odnosno gnojiva s popisa i iz evidencije. */
+    /** Prijedlozi naziva: sredstva iz registra i vlastite evidencije, gnojiva s popisa i iz evidencije, sjeme iz ranijih sjetvi. */
     public function getPrijedloziProperty(): array
     {
         $uid = auth()->id();
@@ -326,6 +334,7 @@ class SkladisteManager extends Component
                 ->merge(SzbSredstvo::where('aktivno', true)->orderBy('naziv')->pluck('naziv'))),
             'gnojivo' => $jedinstveno(Gnojidba::where('user_id', $uid)->distinct()->pluck('tip_gnojiva')
                 ->merge(array_keys(Gnojiva::POPIS))),
+            'sjeme' => $jedinstveno(\App\Models\Rad::where('user_id', $uid)->whereNotNull('sjeme_naziv')->distinct()->pluck('sjeme_naziv')),
         ];
     }
 

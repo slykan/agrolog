@@ -423,10 +423,10 @@
                 <section id="skladiste">
                     <div class="flex items-center gap-3 mb-5">
                         <div class="w-8 h-8 bg-green-600 text-white rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0">★</div>
-                        <h2 class="text-2xl font-bold text-gray-900">Skladište sredstava i gnojiva (neobavezno)</h2>
+                        <h2 class="text-2xl font-bold text-gray-900">Skladište sredstava, gnojiva i sjemena (neobavezno)</h2>
                     </div>
                     <div class="space-y-4 text-gray-600 leading-relaxed">
-                        <p>Skladište pokazuje koliko vam je ostalo svakog sredstva i gnojiva. Vi upisujete samo nabavu, a potrošnju AgroLog računa iz evidencije.</p>
+                        <p>Skladište pokazuje koliko vam je ostalo svakog sredstva, gnojiva i sjemena. Vi upisujete samo nabavu, a potrošnju AgroLog računa iz evidencije.</p>
                         <h3 class="font-semibold text-gray-800 text-lg">Prvo skladište</h3>
                         <p>U izborniku kliknite <strong class="text-gray-800">Skladište</strong> i upišite naziv, npr. „Glavno skladište”. Dok ne dodate skladište, AgroLog ne prati zalihe i ništa se ne mijenja.</p>
                         <h3 class="font-semibold text-gray-800 text-lg mt-6">Više skladišta</h3>
@@ -439,12 +439,14 @@
                         </ul>
                         <h3 class="font-semibold text-gray-800 text-lg mt-6">Nabava (ulaz)</h3>
                         <ol class="list-decimal pl-6 space-y-1">
-                            <li>Kliknite <strong class="text-gray-800">+ Nabava sredstva</strong> ili <strong class="text-gray-800">+ Nabava gnojiva</strong></li>
+                            <li>Kliknite <strong class="text-gray-800">+ Nabava sredstva</strong>, <strong class="text-gray-800">+ Nabava gnojiva</strong> ili <strong class="text-gray-800">+ Nabava sjemena</strong></li>
                             <li>Odaberite naziv s popisa: sredstva iz registra FIS-a, gnojiva s popisa ili ona koja ste već koristili</li>
                             <li>Upišite datum i ukupnu količinu (npr. 4 kanistra po 5 L = 20 L, ili 2 t gnojiva). Cijenu i dobavljača možete preskočiti</li>
                         </ol>
                         <h3 class="font-semibold text-gray-800 text-lg mt-6">Potrošnja (izlaz) ide sama</h3>
                         <p>Za svaki zapis prskanja ili gnojidbe s istim nazivom AgroLog oduzme <strong>dozu po hektaru × površinu</strong>: kod prskanja tretiranu površinu, a kod gnojidbe površinu kulture. Ako zapis izmijenite ili obrišete, stanje se samo ispravi. Računaju se samo zapisi od datuma prve nabave, pa starija evidencija ne utječe na stanje.</p>
+                        <h3 class="font-semibold text-gray-800 text-lg mt-6">Sjeme i sjetva</h3>
+                        <p>Sjeme upišite u kg (ili t) ili u <strong>sjetvenim jedinicama (s.j.)</strong>, npr. kukuruz u vrećama od 50.000 zrna. Kod sjetve, u <strong>Aktivnosti → Sjetva</strong> (ili Ostali radovi s vrstom Sjetva ili Sadnja), pojavi se dio <strong>🌱 Sjeme</strong>: odaberite sjeme sa skladišta i upišite količinu po hektaru (kg/ha ili s.j./ha). AgroLog oduzme količinu × obrađenu površinu (ako je ne upišete, cijelu površinu kulture), a trošak sjemena po nabavnoj cijeni ulazi u Troškove te kulture.</p>
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
                             <strong>Pazite na dvije stvari:</strong> (1) naziv u evidenciji mora biti isti kao na skladištu (velika i mala slova nisu bitna), a najlakše je odabrati ga s popisa. (2) Jedinica mora odgovarati dozi: ako dozu sredstva upisujete u L/ha, nabavu upišite u litrama, a za praškasta sredstva u kg.
                         </div>
@@ -468,9 +470,10 @@
                     <div class="space-y-4 text-gray-600 leading-relaxed">
                         <p>Stranica <strong class="text-gray-800">Troškovi</strong> računa koliko vas stoji zaštita bilja i gnojidba, iz <a href="#skladiste" class="text-green-700 hover:underline">skladišta</a> i evidencije:</p>
                         <ul class="list-disc pl-6 space-y-1">
-                            <li><strong>Nabava</strong> su ulazi na skladište s upisanom cijenom, po mjesecima i po vrsti (zaštita bilja, gnojivo). Prijenosi između skladišta i inventure se ne broje.</li>
-                            <li><strong>Utrošak</strong> je doza × površina iz svakog zapisa prskanja i gnojidbe, pomnožena s prosječnom nabavnom cijenom tog sredstva ili gnojiva.</li>
-                            <li><strong>Radovi i ostalo</strong> su <a href="#ostali-radovi" class="text-green-700 hover:underline">ostali radovi</a> (oranje, rezidba, košnja…) i <a href="#opci-troskovi" class="text-green-700 hover:underline">opći troškovi</a> koje ste vezali uz kulturu.</li>
+                            <li><strong>Nabava</strong> su ulazi na skladište s upisanom cijenom, po mjesecima i po vrsti (zaštita bilja, gnojivo, sjeme). Prijenosi između skladišta i inventure se ne broje.</li>
+                            <li><strong>Utrošak</strong> je doza × površina iz svakog zapisa prskanja, gnojidbe i sjetve, pomnožena s prosječnom nabavnom cijenom tog sredstva, gnojiva ili sjemena.</li>
+                            <li><strong>Radovi i ostalo</strong> su <a href="#ostali-radovi" class="text-green-700 hover:underline">ostali radovi</a> (oranje, rezidba, košnja…) i <a href="#opci-troskovi" class="text-green-700 hover:underline">opći troškovi</a> koje ste vezali uz kulturu, te <strong>rad i strojevi</strong> upisani uz prskanje i gnojidbu.</li>
+                            <li><strong>Rad i strojevi kod prskanja i gnojidbe:</strong> u stupcu <strong>Rad i strojevi €/ha</strong> upišite koliko vas po hektaru stoji rad traktora, prskalice ili rasipača i radnika, ili koliko plaćate uslugu. Množi se s tretiranom površinom (kod gnojidbe s površinom kulture). Zadnji upisani iznos sam se predlaže. Više sredstava istog dana na istoj kulturi je jedan prolaz, pa se rad broji jednom. Ako gorivo upisujete po danu, u €/ha ne uračunavajte gorivo, da se ne zbroji dvaput. Taj stupac se ne ispisuje u evidenciji za Ministarstvo.</li>
                             <li><strong>Gorivo</strong> je <a href="#gorivo" class="text-green-700 hover:underline">gorivo upisano po danu</a>, podijeljeno na prskanja, gnojidbe i radove tog dana po hektarima.</li>
                             <li>Tablica <strong>Trošak po parceli i kulturi</strong> pokazuje iznos za zaštitu, gnojidbu, radove i ostalo, ukupno i po hektaru. Gumbima <strong>Parcela / Kultura</strong> desno birate grupiranje, a graf ispod pokazuje isto.</li>
                             <li><strong>Mehanizacija</strong> na dnu zbraja troškove servisa iz <a href="#mehanizacija" class="text-green-700 hover:underline">servisne knjige</a> i iznose uz rokove (registracija, osiguranje…). Gore su zbrojevi <strong>Trošak mehanizacije</strong>, <strong>Opći troškovi</strong> i <strong>Sveukupni trošak</strong> (parcele + mehanizacija + opći troškovi).</li>

@@ -100,7 +100,7 @@ class Izvjestaji
                     continue;
                 }
                 $redovi->push([
-                    'datum' => $p['datum'], 'skladiste' => $a['skladiste'], 'promet' => $a['vrsta'] === 'szb' ? 'Potrošnja (prskanje)' : 'Potrošnja (gnojidba)',
+                    'datum' => $p['datum'], 'skladiste' => $a['skladiste'], 'promet' => ['szb' => 'Potrošnja (prskanje)', 'gnojivo' => 'Potrošnja (gnojidba)', 'sjeme' => 'Potrošnja (sjetva)'][$a['vrsta']] ?? 'Potrošnja',
                     'artikl' => $a['naziv'], 'kolicina' => -$p['kolicina'], 'jedinica' => $a['jedinica'],
                     'iznos' => $cijena !== null ? -round($p['kolicina'] * $cijena, 2) : null, 'parcela' => $p['arkod'], 'kultura' => $p['kultura'],
                     'napomena' => Skladiste::broj($p['doza'], 3) . ' ' . $a['jedinica'] . '/ha × ' . Skladiste::broj($p['povrsina']) . ' ha',

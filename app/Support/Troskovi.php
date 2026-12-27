@@ -12,14 +12,15 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 
 /**
- * Troškovi iz skladišta: nabava (ulazi s cijenom) i utrošak (potrošnja iz prskanja i gnojidbe × prosječna cijena po jedinici).
+ * Troškovi iz skladišta: nabava (ulazi s cijenom) i utrošak (potrošnja iz prskanja, gnojidbe i sjetve × prosječna cijena po jedinici).
+ * Rad i strojevi u prskanju i gnojidbi (€/ha × površina) idu u radove; isti prolaz (dan, kultura) s više sredstava broji se jednom.
  * Prijenosi između skladišta i inventure nisu nabava. Utrošak po kulturi = zbroj potrošnje svih zapisa te kulture u razdoblju,
  * plus ostali radovi i opći troškovi vezani uz kulturu. Opći troškovi bez kulture ulaze samo u ukupni trošak.
  */
 class Troskovi
 {
     /** Trošak kulture po vrsti: zaštita, gnojivo, ostali radovi, opći troškovi vezani uz kulturu. */
-    private const PRAZNO = ['szb' => 0.0, 'gnojivo' => 0.0, 'radovi' => 0.0, 'ostalo' => 0.0, 'gorivo' => 0.0];
+    private const PRAZNO = ['szb' => 0.0, 'gnojivo' => 0.0, 'sjeme' => 0.0, 'radovi' => 0.0, 'ostalo' => 0.0, 'gorivo' => 0.0];
 
     /**
      * Troškovi mehanizacije u razdoblju: servisi (datum servisa) i iznosi uz rokove — registracija, osiguranje,
@@ -58,6 +59,38 @@ class Troskovi
         ])->sortByDesc('ukupno')->values();
 
         return ['stavke' => $stavke, 'po_stroju' => $poStroju, 'ukupno' => round($stavke->sum('iznos'), 2)];
+    }
+
+    /**
+     * Rad i strojevi iz prskanja i gnojidbe po kulturi: €/ha × površina. Više redaka istog dana na istoj kulturi
+     * (više sredstava u jednom prolazu) je jedan prolaz, pa se uzima najveći upisani iznos, ne zbroj.
+     *
+     * @return array<int, float> kultura_id => €
+     */
+    public static function radUProlazima(User $user, string $odS, string $doS): array
+    {
+        $prolazi = [];
+        $prskanja = \App\Models\Prskanje::where('prskanja.user_id', $user->id)->whereNotNull('prskanja.rad_eur_ha')
+            ->where('prskanja.datum_tretiranja', '>=', $odS)->where('prskanja.datum_tretiranja', '<', $doS)
+            ->join('kulture', 'kulture.id', '=', 'prskanja.kultura_id')
+            ->get(['prskanja.kultura_id', 'prskanja.datum_tretiranja as datum', 'prskanja.rad_eur_ha', 'prskanja.tretirana_povrsina_ha as ha', 'kulture.posadjena_povrsina_ha']);
+        $gnojidbe = \App\Models\Gnojidba::where('gnojidbe.user_id', $user->id)->whereNotNull('gnojidbe.rad_eur_ha')
+            ->where('gnojidbe.datum', '>=', $odS)->where('gnojidbe.datum', '<', $doS)
+            ->join('kulture', 'kulture.id', '=', 'gnojidbe.kultura_id')
+            ->get(['gnojidbe.kultura_id', 'gnojidbe.datum', 'gnojidbe.rad_eur_ha', 'kulture.posadjena_povrsina_ha']);
+        foreach (['p' => $prskanja, 'g' => $gnojidbe] as $vrsta => $zapisi) {
+            foreach ($zapisi as $z) {
+                $eur = (float) $z->rad_eur_ha * (float) ($z->ha ?? $z->posadjena_povrsina_ha);
+                $kljuc = $vrsta . '|' . substr((string) $z->datum, 0, 10) . '|' . $z->kultura_id;
+                $prolazi[$kljuc] = ['kultura_id' => $z->kultura_id, 'eur' => max($eur, $prolazi[$kljuc]['eur'] ?? 0.0)];
+            }
+        }
+        $po = [];
+        foreach ($prolazi as $p) {
+            $po[$p['kultura_id']] = ($po[$p['kultura_id']] ?? 0.0) + $p['eur'];
+        }
+
+        return $po;
     }
 
     public static function izracun(User $user, Carbon $od, Carbon $do): array
@@ -107,6 +140,11 @@ class Troskovi
             $poKulturi[$r->kultura_id] ??= self::PRAZNO;
             $poKulturi[$r->kultura_id]['radovi'] += (float) $r->trosak;
         }
+        // rad i strojevi u prskanju i gnojidbi
+        foreach (self::radUProlazima($user, $odS, $doS) as $kid => $eur) {
+            $poKulturi[$kid] ??= self::PRAZNO;
+            $poKulturi[$kid]['radovi'] += $eur;
+        }
         $opci = OpciTrosak::where('user_id', $user->id)->where('datum', '>=', $odS)->where('datum', '<', $doS)->get();
         foreach ($opci->whereNotNull('kultura_id') as $o) {
             $poKulturi[$o->kultura_id] ??= self::PRAZNO;
@@ -123,12 +161,12 @@ class Troskovi
         $redovi = collect($poKulturi)->map(function ($t, $id) use ($kulture) {
             $k = $kulture[$id] ?? null;
             $ha = (float) ($k?->posadjena_povrsina_ha ?? 0);
-            $ukupno = $t['szb'] + $t['gnojivo'] + $t['radovi'] + $t['ostalo'] + $t['gorivo'];
+            $ukupno = $t['szb'] + $t['gnojivo'] + $t['sjeme'] + $t['radovi'] + $t['ostalo'] + $t['gorivo'];
 
             return [
                 'kultura_id' => $id, 'parcela_id' => $k?->parcela_id, 'parcela_ha' => (float) ($k?->parcela?->povrsina_ha ?? 0),
                 'arkod' => \App\Models\Parcela::kratko($k?->parcela?->arkod_broj, $k?->parcela?->naziv), 'kultura' => $k?->naziv, 'godina' => $k?->godina, 'ha' => $ha,
-                'szb' => round($t['szb'], 2), 'gnojivo' => round($t['gnojivo'], 2), 'radovi' => round($t['radovi'] + $t['ostalo'], 2),
+                'szb' => round($t['szb'], 2), 'gnojivo' => round($t['gnojivo'], 2), 'sjeme' => round($t['sjeme'], 2), 'radovi' => round($t['radovi'] + $t['ostalo'], 2),
                 'gorivo' => round($t['gorivo'], 2),
                 'ukupno' => round($ukupno, 2),
                 'po_ha' => $ha > 0 ? round($ukupno / $ha, 2) : null,

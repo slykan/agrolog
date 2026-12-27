@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Gnojidba extends Model
 {
     protected $table = 'gnojidbe';
-    protected $fillable = ['user_id', 'kultura_id', 'skladiste_id', 'datum', 'tip_gnojiva', 'kolicina_kg_ha', 'n_posto', 'p_posto', 'k_posto', 'organsko', 'kg_n_ha'];
+    protected $fillable = ['user_id', 'kultura_id', 'skladiste_id', 'datum', 'tip_gnojiva', 'kolicina_kg_ha', 'n_posto', 'p_posto', 'k_posto', 'organsko', 'kg_n_ha', 'rad_eur_ha'];
     protected $casts = ['datum' => 'date', 'organsko' => 'boolean'];
 
     /**
@@ -24,6 +24,9 @@ class Gnojidba extends Model
         }
         $data['organsko'] = (bool) ($data['organsko'] ?? ($poznato['organsko'] ?? false));
         $data['kg_n_ha'] = \App\Support\Gnojiva::kgHraniva($data['kolicina_kg_ha'] ?? null, $data['n_posto']);
+        if (array_key_exists('rad_eur_ha', $data) && blank($data['rad_eur_ha'])) {
+            $data['rad_eur_ha'] = null;
+        }
 
         return $data;
     }
