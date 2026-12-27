@@ -124,7 +124,8 @@ class NdviTest extends TestCase
         $this->lazniApi([]);
 
         $this->actingAs($p->user)->get(route('parcela.ndvi', $p))->assertOk()
-            ->assertSee('0,72')->assertSee('bujna vegetacija')->assertSee('01.06.2026.')->assertSee('03.06.2025.')->assertSee('<circle', false);
+            ->assertSee('0,72')->assertSee('bujna vegetacija')->assertSee('01.06.2026.')->assertSee('03.06.2025.')->assertSee('<circle', false)
+            ->assertSee('id="ndviKliznik"', false)->assertSee('</span> / 2 snimki', false)->assertDontSee('rounded-full px-3 py-1 border', false);
         $this->get(route('parcela.ndvi.slika', [$p, '2026-06-01']))->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->get(route('parcela.ndvi.slika', [$p, '2026-06-01']))->assertOk();
         Http::assertSentCount(2);   // token + jedna slika; druga iz spremljene datoteke

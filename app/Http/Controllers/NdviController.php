@@ -31,7 +31,7 @@ class NdviController extends Controller
         $lani = $zadnje ? $mjerenja->filter(fn ($m) => abs($m->datum->diffInDays($zadnje->datum->copy()->subYear(), false)) <= 10)
             ->sortBy(fn ($m) => abs($m->datum->diffInDays($zadnje->datum->copy()->subYear(), false)))->first() : null;
 
-        $snimke = $mjerenja->sortByDesc('datum')->take(12)->values();
+        $snimke = $mjerenja->sortByDesc('datum')->take(24)->values();
         $odabrana = $snimke->first(fn ($m) => $m->datum->toDateString() === $request->query('datum')) ?? $snimke->first();
 
         return view('ndvi', [

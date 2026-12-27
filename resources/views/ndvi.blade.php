@@ -50,20 +50,34 @@
                 {{-- karta sa snimkom --}}
                 <div class="bg-white shadow rounded-lg overflow-hidden">
                     <div class="px-5 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="font-semibold text-gray-800">Snimka {{ $odabrana->datum->format('d.m.Y.') }} <span class="font-normal text-gray-500">· NDVI {{ \App\Support\NdviDohvat::broj($odabrana->srednji) }}</span></h3>
+                        <h3 class="font-semibold text-gray-800">Snimka <span id="ndviNaslovDatum">{{ $odabrana->datum->format('d.m.Y.') }}</span> <span class="font-normal text-gray-500">· NDVI <span id="ndviNaslovBroj">{{ \App\Support\NdviDohvat::broj($odabrana->srednji) }}</span></span></h3>
                         <label class="text-sm text-gray-600 flex items-center gap-2">Prozirnost
                             <input type="range" min="0" max="100" value="85" id="ndviProzirnost" class="w-28 accent-green-700">
                         </label>
                     </div>
                     @include('partials.karta')
                     <div id="ndviKarta" class="h-[55vh] bg-gray-100"></div>
-                    <div class="px-5 py-3 flex flex-wrap gap-2 border-t">
-                        @foreach($snimke as $s)
-                            <a href="{{ route('parcela.ndvi', [$parcela, 'datum' => $s->datum->toDateString()]) }}"
-                               class="text-xs rounded-full px-3 py-1 border {{ $s->is($odabrana) ? 'bg-green-700 text-white border-green-700' : 'border-gray-300 text-gray-700 hover:border-green-600' }}">
-                                {{ $s->datum->format('d.m.Y.') }} · {{ \App\Support\NdviDohvat::broj($s->srednji) }}
-                            </a>
-                        @endforeach
+                    @php($niz = $snimke->sortBy('datum')->values())
+                    <div class="px-5 pt-3 pb-3 border-t">
+                        <div class="flex items-center justify-between gap-3 mb-2">
+                            <button type="button" id="ndviNazad" class="shrink-0 w-10 h-10 rounded-full border border-gray-300 text-lg text-gray-700 hover:border-green-600 disabled:opacity-30" aria-label="Starija snimka">‹</button>
+                            <div class="text-center leading-tight">
+                                <div class="font-semibold text-gray-800" id="ndviDatum">{{ $odabrana->datum->format('d.m.Y.') }}</div>
+                                <div class="text-xs text-gray-500"><span id="ndviRedni">{{ $niz->search(fn ($m) => $m->is($odabrana)) + 1 }}</span> / {{ $niz->count() }} snimki</div>
+                            </div>
+                            <button type="button" id="ndviNaprijed" class="shrink-0 w-10 h-10 rounded-full border border-gray-300 text-lg text-gray-700 hover:border-green-600 disabled:opacity-30" aria-label="Novija snimka">›</button>
+                        </div>
+                        <div class="flex h-2 rounded overflow-hidden gap-px mb-1" aria-hidden="true">
+                            @foreach($niz as $s)
+                                <span class="flex-1" style="background: {{ \App\Support\Copernicus::boja($s->srednji) }}"></span>
+                            @endforeach
+                        </div>
+                        <input type="range" id="ndviKliznik" min="0" max="{{ max(0, $niz->count() - 1) }}" step="1"
+                               value="{{ $niz->search(fn ($m) => $m->is($odabrana)) }}" class="w-full h-8 accent-green-700" aria-label="Datum snimke">
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>{{ $niz->first()->datum->format('d.m.Y.') }}</span>
+                            <span>{{ $niz->last()->datum->format('d.m.Y.') }}</span>
+                        </div>
                     </div>
                     <div class="px-5 pb-4 text-xs text-gray-600 flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span>Ljestvica:</span>
@@ -95,12 +109,43 @@
     </div>
 
     @if($zadnje && $parcela->arkod_poligon)
+        @php($snimkeJs = $snimke->sortBy('datum')->values()->map(fn ($m) => ['datum' => $m->datum->format('d.m.Y.'), 'dan' => $m->datum->toDateString(), 'ndvi' => \App\Support\NdviDohvat::broj($m->srednji), 'url' => route('parcela.ndvi.slika', [$parcela, $m->datum->toDateString()])]))
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 const el = document.getElementById('ndviKarta');
                 const map = agroKarta.karta(el);
                 const okvir = @json($okvir);
-                const slika = L.imageOverlay(@json(route('parcela.ndvi.slika', [$parcela, $odabrana->datum->toDateString()])), okvir, { opacity: 0.85 }).addTo(map);
+                const snimke = @json($snimkeJs);
+                const kliznik = document.getElementById('ndviKliznik');
+                const slika = L.imageOverlay(snimke[kliznik.value].url, okvir, { opacity: 0.85 }).addTo(map);
+                let cekanje = null;
+                const prikazi = (i, odmah) => {
+                    const s = snimke[i];
+                    document.getElementById('ndviDatum').textContent = s.datum;
+                    document.getElementById('ndviNaslovDatum').textContent = s.datum;
+                    document.getElementById('ndviNaslovBroj').textContent = s.ndvi;
+                    document.getElementById('ndviRedni').textContent = i + 1;
+                    document.getElementById('ndviNazad').disabled = i === 0;
+                    document.getElementById('ndviNaprijed').disabled = i === snimke.length - 1;
+                    // snimka se mijenja tek kad se kliznik smiri, da se ne dohvaća svaka preskočena
+                    clearTimeout(cekanje);
+                    cekanje = setTimeout(() => {
+                        slika.setUrl(s.url);
+                        const url = new URL(location.href);
+                        url.searchParams.set('datum', s.dan);
+                        history.replaceState(null, '', url);
+                    }, odmah ? 0 : 250);
+                };
+                kliznik.addEventListener('input', () => prikazi(+kliznik.value, false));
+                const korak = (d) => {
+                    const i = Math.min(snimke.length - 1, Math.max(0, +kliznik.value + d));
+                    kliznik.value = i;
+                    prikazi(i, true);
+                };
+                document.getElementById('ndviNazad').addEventListener('click', () => korak(-1));
+                document.getElementById('ndviNaprijed').addEventListener('click', () => korak(1));
+                document.getElementById('ndviNazad').disabled = +kliznik.value === 0;
+                document.getElementById('ndviNaprijed').disabled = +kliznik.value === snimke.length - 1;
                 const obrub = L.polygon(@json($parcela->arkod_poligon), { color: '#ffffff', weight: 2, fill: false }).addTo(map);
                 map.fitBounds(obrub.getBounds(), { padding: [24, 24], maxZoom: 18 });
                 setTimeout(() => map.fitBounds(obrub.getBounds(), { padding: [24, 24], maxZoom: 18 }), 200);
