@@ -127,6 +127,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/izvjestaji/skladiste.csv', [\App\Http\Controllers\IzvjestajiController::class, 'skladisteCsv'])->name('izvjestaji.skladiste.csv');
     Route::get('/prskanje/izvoz.xlsx', [EvidencijaIzvozController::class, 'prskanjaXlsx'])->name('prskanje.xlsx');
 
+    // recenzija (zabranjena savjetniku u klijentovom gospodarstvu)
+    Route::get('/recenzija', [\App\Http\Controllers\RecenzijaController::class, 'uredi'])->name('recenzija');
+    Route::post('/recenzija', [\App\Http\Controllers\RecenzijaController::class, 'spremi'])->middleware('throttle:10,1')->name('recenzija.spremi');
+    Route::post('/recenzija/kasnije', [\App\Http\Controllers\RecenzijaController::class, 'kasnije'])->name('recenzija.kasnije');
+    Route::delete('/recenzija', [\App\Http\Controllers\RecenzijaController::class, 'obrisi'])->name('recenzija.obrisi');
+
     Route::middleware('can:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/ponude', [\App\Http\Controllers\PonudaController::class, 'index'])->name('ponude');
         Route::post('/ponude', [\App\Http\Controllers\PonudaController::class, 'posalji'])->name('ponude.posalji');
@@ -141,6 +147,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/korisnici/{user}/obavijesti', [ObavijestController::class, 'prekidac'])->name('korisnik.obavijesti');
         Route::get('/obavijesti', [ObavijestController::class, 'index'])->name('obavijesti');
         Route::post('/obavijesti', [ObavijestController::class, 'posalji'])->name('obavijesti.posalji');
+        Route::get('/recenzije', [\App\Http\Controllers\RecenzijaController::class, 'admin'])->name('recenzije');
+        Route::post('/recenzije/{recenzija}/odobri', [\App\Http\Controllers\RecenzijaController::class, 'odobri'])->name('recenzije.odobri');
+        Route::post('/recenzije/{recenzija}/sakrij', [\App\Http\Controllers\RecenzijaController::class, 'sakrij'])->name('recenzije.sakrij');
     });
 
     // savjetnik: gospodarstvo poziva iz profila; savjetnik radi u "Klijenti"

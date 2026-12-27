@@ -25,6 +25,20 @@
                 </div>
             @endif
 
+            {{-- Zamolba za recenziju: nakon 2 tjedna korištenja i nekoliko zapisa, „Kasnije” pita opet za 30 dana --}}
+            @if(\App\Models\Recenzija::zamoliti(auth()->user()))
+                <div class="rounded-xl border border-green-200 bg-white p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shadow-sm">
+                    <div>
+                        <p class="text-sm font-semibold text-gray-900"><span aria-hidden="true">🌱🌱🌱🌱🌱</span> Kako vam se sviđa AgroLog?</p>
+                        <p class="text-sm text-gray-600 mt-0.5">Puno bi nam značilo da napišete par rečenica. Recenziju objavljujemo na naslovnoj stranici s nazivom vašeg gospodarstva, a drugim poljoprivrednicima pomaže da se odluče.</p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <a href="{{ route('recenzija') }}" class="btn-primary whitespace-nowrap text-center">Napiši recenziju</a>
+                        <form method="post" action="{{ route('recenzija.kasnije') }}">@csrf<button class="text-sm text-gray-600 underline whitespace-nowrap">Kasnije</button></form>
+                    </div>
+                </div>
+            @endif
+
             {{-- Što je novo: najnovija novost, može se zatvoriti (pamti se u pregledniku po novosti) --}}
             @php
                 $novost = \App\Http\Controllers\SadrzajController::novosti()[0] ?? null;

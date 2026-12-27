@@ -93,6 +93,9 @@
                         <x-dropdown-link :href="route('profile.edit')">
                             Profil
                         </x-dropdown-link>
+                        <x-dropdown-link :href="route('recenzija')">
+                            🌱 Napiši recenziju
+                        </x-dropdown-link>
                         @endunless
                         <x-dropdown-link :href="route('izvjestaji')">
                             Izvještaji
@@ -120,6 +123,9 @@
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.obavijesti')">
                                 Obavijesti korisnicima
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.recenzije')">
+                                Recenzije{{ ($naPreg = \App\Models\Recenzija::whereNull('odobreno_at')->whereNull('skriveno_at')->count()) ? ' (' . $naPreg . ' čeka)' : '' }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.prijave')">
                                 Prijave sadržaja{{ ($novePrijave = \App\Models\PrijavaSadrzaja::where('status', 'nova')->count()) ? ' (' . $novePrijave . ')' : '' }}
@@ -191,6 +197,9 @@
                 <x-responsive-nav-link :href="route('profile.edit')">
                     Profil
                 </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('recenzija')" :active="request()->routeIs('recenzija')">
+                    🌱 Napiši recenziju
+                </x-responsive-nav-link>
                 @endunless
                 <x-responsive-nav-link :href="route('izvjestaji')" :active="request()->routeIs('izvjestaji*')">
                     Izvještaji
@@ -218,6 +227,9 @@
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.obavijesti')" :active="request()->routeIs('admin.obavijesti*')">
                         Obavijesti korisnicima
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.recenzije')" :active="request()->routeIs('admin.recenzije*')">
+                        Recenzije
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.prijave')" :active="request()->routeIs('admin.prijave*')">
                         Prijave sadržaja

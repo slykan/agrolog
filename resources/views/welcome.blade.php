@@ -635,6 +635,51 @@
         @endif
     </section>
 
+    {{-- RECENZIJE: samo odobrene recenzija stvarnih korisnika (bez schema.org ocjena — Google ne dopušta ocjene o sebi), klizač kao kod mogućnosti --}}
+    @php
+        $recenzije = \App\Models\Recenzija::javne()->latest('odobreno_at')->take(12)->get();
+    @endphp
+    @if($recenzije->isNotEmpty())
+    <section id="recenzije" class="scroll-mt-24 py-20 bg-[#f3f7f1]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <p class="text-sm font-bold uppercase tracking-widest text-green-700">Iskustva poljoprivrednika</p>
+                <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">Što kažu oni koji koriste AgroLog</h2>
+            </div>
+            <div x-data="{
+                    str: 0, ukupno: 1,
+                    korak() { const t = this.$refs.traka; return t.clientWidth + parseFloat(getComputedStyle(t).columnGap || 0); },
+                    izracunaj() { const t = this.$refs.traka; this.ukupno = Math.max(1, Math.round((t.scrollWidth - t.clientWidth) / this.korak()) + 1); this.str = Math.min(this.ukupno - 1, Math.round(t.scrollLeft / this.korak())); },
+                    idi(i) { i = (i + this.ukupno) % this.ukupno; this.$refs.traka.scrollTo({ left: i * this.korak(), behavior: 'smooth' }); this.kreni(); },
+                    stoji: false, sat: null,
+                    kreni() { clearInterval(this.sat); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.sat = setInterval(() => { if (!this.stoji && !document.hidden) this.idi(this.str + 1); }, 6000); },
+                 }" x-init="$nextTick(() => { izracunaj(); kreni(); })" @mouseenter="stoji = true" @mouseleave="stoji = false" @touchstart.passive="stoji = true" @touchend.passive="setTimeout(() => stoji = false, 4000)" @focusin="stoji = true" @focusout="stoji = false" @resize.window.debounce.150ms="izracunaj()"
+                 role="region" aria-roledescription="klizač" aria-label="Recenzije korisnika">
+                <div x-ref="traka" @scroll.debounce.80ms="izracunaj()"
+                     class="grid grid-rows-1 grid-flow-col gap-5 auto-cols-[100%] sm:auto-cols-[calc((100%_-_1.25rem)/2)] lg:auto-cols-[calc((100%_-_2.5rem)/3)] overflow-x-auto snap-x snap-mandatory scroll-smooth py-3 -my-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    @foreach($recenzije as $r)
+                        <figure class="snap-start flex flex-col p-7 rounded-2xl bg-white ring-1 ring-black/5 shadow-sm">
+                            @include('partials.biljke', ['ocjena' => $r->ocjena, 'velicina' => 'text-xl'])
+                            <blockquote class="mt-4 flex-1 text-gray-700 leading-relaxed whitespace-pre-line break-words">„{{ \Illuminate\Support\Str::limit($r->tekst, 400) }}”</blockquote>
+                            <figcaption class="mt-5 pt-4 border-t border-gray-100">
+                                <p class="font-bold text-gray-900">{{ $r->potpis }}</p>
+                                @if($r->mjesto)<p class="text-sm text-gray-500">{{ $r->mjesto }}</p>@endif
+                            </figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+                <div class="mt-8 flex items-center justify-center gap-2" x-show="ukupno > 1">
+                    <template x-for="i in ukupno" :key="i">
+                        <button type="button" @click="idi(i - 1)" :aria-label="'Stranica ' + i" :aria-current="str === i - 1"
+                                class="h-2.5 rounded-full transition-all duration-300" :class="str === i - 1 ? 'w-8 bg-[#022a20]' : 'w-2.5 bg-[#022a20]/25 hover:bg-[#022a20]/50'"></button>
+                    </template>
+                </div>
+            </div>
+            <p class="mt-8 text-center text-sm text-gray-600">Koristite AgroLog? <a href="{{ route('recenzija') }}" class="font-semibold text-green-700 hover:underline">Napišite svoju recenziju &rarr;</a></p>
+        </div>
+    </section>
+    @endif
+
     {{-- STATS --}}
     @php
         $statsKorisnici = \App\Models\User::count();

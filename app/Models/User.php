@@ -32,6 +32,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'recenzija_kasnije_at' => 'datetime',
             'obavijesti_odjava_at' => 'datetime',
             'push_obavijesti' => 'boolean',
             'je_savjetnik' => 'boolean',
@@ -66,6 +67,7 @@ class User extends Authenticatable
 
     public function parcele() { return $this->hasMany(Parcela::class); }
     public function prezentacija() { return $this->hasOne(Prezentacija::class); }
+    public function recenzija() { return $this->hasOne(Recenzija::class); }
     public function kulture() { return $this->hasMany(Kultura::class); }
     public function gnojidbe() { return $this->hasMany(Gnojidba::class); }
     public function prskanja() { return $this->hasMany(Prskanje::class); }
