@@ -26,7 +26,7 @@
     <div class="mt-4 grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div class="min-w-0">
             @if($proizvod->slika)
-                <img src="{{ $proizvod->slikaUrl() }}" alt="{{ $proizvod->naziv }}" class="w-full max-h-[30rem] object-cover rounded-2xl border border-gray-200">
+                <img src="{{ $proizvod->slikaUrl() }}" alt="{{ $proizvod->naziv }}" data-zoom tabindex="0" class="cursor-zoom-in w-full max-h-[30rem] object-cover rounded-2xl border border-gray-200">
             @endif
             <p class="mt-5 text-sm text-gray-500"><a href="{{ route('trznica', ['vrsta' => $proizvod->vrsta]) }}" class="rounded-full bg-green-50 px-3 py-1 text-green-900 hover:bg-green-100">{{ $proizvod->vrsta }}</a></p>
             <h1 class="mt-3 text-3xl sm:text-4xl font-bold text-gray-900">{{ $proizvod->naziv }}</h1>

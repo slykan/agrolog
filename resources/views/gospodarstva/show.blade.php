@@ -20,7 +20,7 @@
     <a href="{{ route('gospodarstva') }}" class="text-sm text-green-700 hover:underline">&larr; Sva gospodarstva</a>
 
     @if($p->slika)
-        <img src="{{ $p->slikaUrl() }}" alt="{{ $p->naziv }}" class="mt-4 w-full max-h-[28rem] object-cover rounded-2xl border border-gray-200">
+        <img src="{{ $p->slikaUrl() }}" alt="{{ $p->naziv }}" data-zoom tabindex="0" class="cursor-zoom-in mt-4 w-full max-h-[28rem] object-cover rounded-2xl border border-gray-200">
     @endif
 
     <div class="mt-6 flex flex-col gap-8 lg:flex-row">
