@@ -61,6 +61,17 @@ class RecenzijaTest extends TestCase
         $this->get(route('home'))->assertSee('Prskanje upisujem na polju')->assertSee('OPG Probni')->assertSee('Ocjena 5 od 5', false);
     }
 
+    public function test_odobrenje_salje_zahvalu(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(); config(['app.admin_emails' => [strtolower($admin->email)]]);
+        $u = $this->iskusni();
+        $r = Recenzija::create(['user_id' => $u->id, 'ocjena' => 5, 'tekst' => 'Odlično, sve na jednom mjestu.', 'potpis' => 'OPG Probni']);
+        $this->actingAs($admin)->post(route('admin.recenzije.odobri', $r))->assertRedirect();
+        $this->assertNotNull($r->fresh()->odobreno_at);
+        Mail::assertQueued(\App\Mail\PreporukaMail::class, fn ($m) => $m->hasTo($u->email) && $m->predmet === 'Vaša recenzija je objavljena na AgroLogu');
+    }
+
     public function test_samo_admin_odobrava(): void
     {
         $u = $this->iskusni();

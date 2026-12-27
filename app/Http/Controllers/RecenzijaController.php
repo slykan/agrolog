@@ -97,6 +97,16 @@ class RecenzijaController extends Controller
                 link: route('home') . '#recenzije',
                 gumb: 'Pogledaj na naslovnoj',
             ));
+            // i push na mobitel / preglednik, dodir vodi na recenzije na naslovnoj
+            $naslov = 'Hvala vam od AgroLoga! 🌱';
+            $tekst = 'Vaša recenzija je objavljena na naslovnoj stranici. Puno nam znači i pomaže drugim poljoprivrednicima.';
+            $url = route('home') . '#recenzije';
+            try {
+                \App\Support\MobilePush::korisniku($recenzija->user, $naslov, $tekst, $url);
+                \App\Support\WebPush::korisniku($recenzija->user, $naslov, $tekst, $url);
+            } catch (\Throwable $e) {
+                report($e);   // push nije obavezan, odobrenje ostaje
+            }
         }
 
         return back()->with('status', 'Objavljeno: ' . $recenzija->potpis);
