@@ -37,6 +37,18 @@
             izračunaj datum posebno i uzmi <strong>najkasniji</strong>. Kalkulator zato pokreni za svako sredstvo zasebno.
         </p>
 
+        <h2>Česte pogreške</h2>
+        <ul>
+            <li><strong>Karenca za krivu kulturu.</strong> Isto sredstvo može imati različitu karencu na jabuci, grožđu
+                ili povrću. Uvijek uzmi broj dana iz retka etikete za kulturu koju ćeš brati.</li>
+            <li><strong>Gleda se samo zadnje tretiranje.</strong> Ranije sredstvo s duljom karencom može isteći kasnije od
+                zadnjeg (vidi treći primjer iznad).</li>
+            <li><strong>Berba u više navrata.</strong> Kod jagode, rajčice ili krastavca bere se svakih nekoliko dana. Svako
+                tretiranje usred berbe ponovno pokreće karencu za sve plodove koji se beru poslije njega.</li>
+            <li><strong>Datum zapisan napamet.</strong> Ako tretiranje nije odmah upisano u evidenciju, za tjedan-dva teško je
+                točno znati kojeg je dana bilo. Upiši ga isti dan, s nazivom sredstva i kulturom.</li>
+        </ul>
+
         <h2>Česta pitanja</h2>
         <h3>Računa li se dan tretiranja?</h3>
         <p>

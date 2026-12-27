@@ -62,6 +62,21 @@ class SadrzajController extends Controller
         ];
     }
 
+    /**
+     * Novosti o propisima i potporama koje Google smije indeksirati. Ostale novosti opisuju mogućnosti
+     * aplikacije (kratke, za korisnike), pa su noindex i nisu u sitemapu (AdSense: low value content).
+     */
+    public const NOVOSTI_INDEKS = [
+        'secerna-repa-potpora-2026-2027',
+        'povrce-novi-program-potpora-2027',
+        'evidencija-szb-format-ministarstva-2027',
+    ];
+
+    public static function novostIndeksira(string $slug): bool
+    {
+        return in_array($slug, self::NOVOSTI_INDEKS, true);
+    }
+
     /** Novosti o AgroLogu i propisima, najnovija prva (prva se ističe na naslovnici). */
     public static function novosti(): array
     {

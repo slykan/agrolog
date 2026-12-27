@@ -71,6 +71,9 @@ Route::get('/sitemap.xml', function () {
     }
     $urls[] = ['loc' => route('novosti'), 'priority' => '0.8', 'changefreq' => 'weekly'];
     foreach (SadrzajController::novosti() as $n) {
+        if (! SadrzajController::novostIndeksira($n['slug'])) {
+            continue;
+        }
         $urls[] = ['loc' => route('novost', $n['slug']), 'priority' => '0.8', 'changefreq' => 'monthly'];
     }
     $urls[] = ['loc' => route('vodici'), 'priority' => '0.8', 'changefreq' => 'weekly'];

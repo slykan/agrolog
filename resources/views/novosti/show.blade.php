@@ -2,6 +2,7 @@
     'title' => $n['title'],
     'description' => $n['excerpt'],
     'active' => 'novosti',
+    'robots' => \App\Http\Controllers\SadrzajController::novostIndeksira($n['slug']) ? 'index, follow' : 'noindex, follow',
     'ads' => false, // novosti = opis mogućnosti aplikacije, ne sadržaj za oglase (AdSense)
     'oglasMjesto' => 'novosti',
     'ogType' => 'article',
