@@ -50,6 +50,13 @@ class SzbPopisi
 
     private static ?array $eppo = null;
     private static ?array $bbch = null;
+    private static ?array $bbchDodatno = null;
+
+    /** Nazivi kultura koje korisnici upisuju → naziv s popisa fenofaza. */
+    private const BBCH_SINONIMI = [
+        ' travne trake ' => ' travnjaci ', ' trava ' => ' travnjaci ', ' livada ' => ' livade ', ' livade ' => ' livade ',
+        ' pašnjak ' => ' pašnjaci ', ' bijeli luk ' => ' češnjak ', ' kupus ' => ' glavati kupus ', ' salata ' => ' zelena salata ',
+    ];
 
     /** @return array<string, string> naziv usjeva => EPPO kod */
     public static function eppo(): array
@@ -107,40 +114,51 @@ class SzbPopisi
             return [];
         }
 
+        $sve = array_merge(self::bbch(), self::$bbchDodatno ??= require resource_path('data/szb/bbch-dodatno.php'));
+        $usjev = fn ($f) => mb_strtolower(trim(explode(' - ', ltrim($f), 2)[0]));
+        // naziv s popisa → nazivi po kojima se traži („Prašume i livade / Travnjaci i … / Pašnjaci i travnjaci”)
         $usjevi = [];
-        foreach (self::bbch() as $faza) {
-            $u = mb_strtolower(trim(explode(' - ', ltrim($faza), 2)[0]));
-            if ($u !== '') {
-                $usjevi[$u] = true;
+        foreach ($sve as $faza) {
+            $u = $usjev($faza);
+            if ($u === '' || $u === 'suho sjeme') {   // jedan red u popisu nema kulturu
+                continue;
+            }
+            foreach (preg_split('/\s*\/\s*|\s+i\s+/u', $u) as $dio) {
+                $dio = trim(preg_replace('/\(.*?\)/u', '', $dio));
+                if (mb_strlen($dio) >= 3) {
+                    $usjevi[$dio] = $u;
+                }
             }
         }
         // dulji nazivi prvi, da „uljana repica” pobijedi neki kraći
-        $usjevi = array_keys($usjevi);
-        usort($usjevi, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        $kljucevi = array_keys($usjevi);
+        usort($kljucevi, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
 
         foreach ($nazivi as $naziv) {
             $tekst = ' '.preg_replace('/[^\p{L}]+/u', ' ', mb_strtolower($naziv)).' ';
+            $tekst = strtr($tekst, self::BBCH_SINONIMI);
             $nadjen = null;
-            foreach ($usjevi as $u) {
+            foreach ($kljucevi as $u) {
                 if (str_contains($tekst, ' '.$u.' ')) {
-                    $nadjen = $u;
+                    $nadjen = $usjevi[$u];
                     break;
                 }
             }
             if ($nadjen === null) {
                 // samo prva riječ usjeva (npr. „Šećerna” za „Šećerna repa” upisanu drukčije)
-                foreach ($usjevi as $u) {
+                foreach ($kljucevi as $u) {
                     $prva = explode(' ', $u)[0];
                     if (mb_strlen($prva) >= 4 && str_contains($tekst, ' '.$prva.' ')) {
-                        $nadjen = $u;
+                        $nadjen = $usjevi[$u];
                         break;
                     }
                 }
             }
             if ($nadjen !== null) {
                 return array_values(array_filter(
-                    self::bbch(),
-                    fn ($f) => mb_strtolower(trim(explode(' - ', ltrim($f), 2)[0])) === $nadjen,
+                    $sve,
+                    // bez redova koji su u Ministarstvovu popisu krivo kopirani pod drugu kulturu („Soja - Suncokret - …”)
+                    fn ($f) => $usjev($f) === $nadjen && ! in_array(mb_strtolower(trim(explode(' - ', ltrim($f), 3)[1] ?? '')), array_values($usjevi), true),
                 ));
             }
         }

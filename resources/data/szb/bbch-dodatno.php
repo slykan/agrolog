@@ -1,0 +1,45 @@
+<?php
+
+// Fenofaze za usjeve kojih nema na Ministarstvovu popisu ("feno faze" u predlošku Evidencija SBZ).
+// Prema BBCH monografiji (Meier, ur., BBCH Monograph, JKI 2018) — grašak (Pisum sativum).
+// Ministarstvo traži fenofazu kao tekst, pa se ove spajaju na isti popis prijedloga.
+
+return [
+    'Grašak - suho sjeme (BBCH 00)',
+    'Grašak - početak bubrenja sjemena (BBCH 01)',
+    'Grašak - završetak bubrenja sjemena (BBCH 03)',
+    'Grašak - pojava korijenka iz sjemena (BBCH 05)',
+    'Grašak - izbijanje izdanka iz sjemena (BBCH 07)',
+    'Grašak - izdanak raste prema površini tla (BBCH 08)',
+    'Grašak - nicanje, izdanak izbija na površinu (BBCH 09)',
+    'Grašak - razvijen par ljuskastih listova (BBCH 10)',
+    'Grašak - razvijen prvi list (prvi par listića s viticom) (BBCH 11)',
+    'Grašak - razvijena 2 lista (BBCH 12)',
+    'Grašak - razvijena 3 lista (BBCH 13)',
+    'Grašak - razvijena 4 lista (BBCH 14)',
+    'Grašak - razvijeno 5 listova (BBCH 15)',
+    'Grašak - razvijeno 6 listova (BBCH 16)',
+    'Grašak - razvijeno 9 ili više listova (BBCH 19)',
+    'Grašak - početak produživanja stabljike (BBCH 30)',
+    'Grašak - vidljiv 1 razvijeni internodij (BBCH 31)',
+    'Grašak - vidljiva 2 razvijena internodija (BBCH 32)',
+    'Grašak - vidljivo 5 razvijenih internodija (BBCH 35)',
+    'Grašak - vidljivo 9 ili više razvijenih internodija (BBCH 39)',
+    'Grašak - prvi cvjetni pupovi vidljivi izvan listova (BBCH 51)',
+    'Grašak - prvi odvojeni cvjetni pupovi vidljivi izvan listova, ali još zatvoreni (BBCH 55)',
+    'Grašak - prve latice vidljive, cvjetovi još zatvoreni (BBCH 59)',
+    'Grašak - prvi cvjetovi otvoreni (BBCH 60)',
+    'Grašak - početak cvatnje: 10 % cvjetova otvoreno (BBCH 61)',
+    'Grašak - puna cvatnja: 50 % cvjetova otvoreno (BBCH 65)',
+    'Grašak - cvatnja završava, većina latica opala ili suha (BBCH 67)',
+    'Grašak - kraj cvatnje (BBCH 69)',
+    'Grašak - 10 % mahuna dosegnulo tipičnu duljinu (BBCH 71)',
+    'Grašak - 20 % mahuna dosegnulo tipičnu duljinu (BBCH 72)',
+    'Grašak - 50 % mahuna dosegnulo tipičnu duljinu (BBCH 75)',
+    'Grašak - mahune dosegle tipičnu duljinu, zrna potpuno formirana (zeleni grašak) (BBCH 79)',
+    'Grašak - 10 % mahuna zrelo, zrna konačne boje, suha i tvrda (BBCH 81)',
+    'Grašak - 50 % mahuna zrelo (BBCH 85)',
+    'Grašak - potpuna zrelost, sve mahune zrele (BBCH 89)',
+    'Grašak - biljke odumrle i suhe (BBCH 97)',
+    'Grašak - ubrani proizvod (BBCH 99)',
+];
