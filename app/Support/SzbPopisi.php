@@ -95,17 +95,56 @@ class SzbPopisi
         return null;
     }
 
-    /** Fenofaze za usjev (po nazivu s popisa ili nazivu kulture); prazno = cijeli popis. */
-    public static function bbchZaUsjev(?string $usjev): array
+    /**
+     * Fenofaze za usjev (EPPO naziv ili naziv kulture). Usjev se traži kao cijela riječ bilo gdje u nazivu,
+     * pa i „Ozima pšenica”, „Ozimi ječam” ili „Kukuruz za zrno” nađu svoje faze. Ako se usjev ne prepozna,
+     * nema prijedloga (slobodan unos ostaje).
+     */
+    public static function bbchZaUsjev(?string ...$nazivi): array
     {
-        $prva = mb_strtolower(preg_split('/[\s,(]+/u', trim((string) $usjev))[0] ?? '');
-        if ($prva === '') {
+        $nazivi = array_values(array_filter(array_map(fn ($n) => trim((string) $n), $nazivi)));
+        if (! $nazivi) {
             return [];
         }
 
-        return array_values(array_filter(
-            self::bbch(),
-            fn ($f) => str_starts_with(mb_strtolower(ltrim($f)), $prva),
-        ));
+        $usjevi = [];
+        foreach (self::bbch() as $faza) {
+            $u = mb_strtolower(trim(explode(' - ', ltrim($faza), 2)[0]));
+            if ($u !== '') {
+                $usjevi[$u] = true;
+            }
+        }
+        // dulji nazivi prvi, da „uljana repica” pobijedi neki kraći
+        $usjevi = array_keys($usjevi);
+        usort($usjevi, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+
+        foreach ($nazivi as $naziv) {
+            $tekst = ' '.preg_replace('/[^\p{L}]+/u', ' ', mb_strtolower($naziv)).' ';
+            $nadjen = null;
+            foreach ($usjevi as $u) {
+                if (str_contains($tekst, ' '.$u.' ')) {
+                    $nadjen = $u;
+                    break;
+                }
+            }
+            if ($nadjen === null) {
+                // samo prva riječ usjeva (npr. „Šećerna” za „Šećerna repa” upisanu drukčije)
+                foreach ($usjevi as $u) {
+                    $prva = explode(' ', $u)[0];
+                    if (mb_strlen($prva) >= 4 && str_contains($tekst, ' '.$prva.' ')) {
+                        $nadjen = $u;
+                        break;
+                    }
+                }
+            }
+            if ($nadjen !== null) {
+                return array_values(array_filter(
+                    self::bbch(),
+                    fn ($f) => mb_strtolower(trim(explode(' - ', ltrim($f), 2)[0])) === $nadjen,
+                ));
+            }
+        }
+
+        return [];
     }
 }

@@ -172,7 +172,7 @@ class PrskanjeTable extends Component
     {
         $k = $kulturaId ? $this->kulture->firstWhere('id', (int) $kulturaId) : null;
 
-        return $k ? SzbPopisi::bbchZaUsjev($k->eppo_naziv ?: $k->naziv) : [];
+        return $k ? SzbPopisi::bbchZaUsjev($k->eppo_naziv, $k->naziv) : [];
     }
 
     /** Provjera prema registraciji u FIS-u (kultura, karenca, broj tretmana) za formu unosa ili uređivanja. */

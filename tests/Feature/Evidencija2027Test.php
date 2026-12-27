@@ -25,6 +25,10 @@ class Evidencija2027Test extends TestCase
         $this->assertSame(['Kukuruz', 'ZEAMX'], SzbPopisi::usjevZaKulturu('Kukuruz hibrid 2026'));
         $this->assertNull(SzbPopisi::usjevZaKulturu('Nešto izmišljeno'));
         $this->assertNotEmpty(SzbPopisi::bbchZaUsjev('Pšenica'));
+        $this->assertStringStartsWith('Pšenica - ', SzbPopisi::bbchZaUsjev('Ozima pšenica', 'Pšenica')[0]);
+        $this->assertStringStartsWith('Ječam - ', SzbPopisi::bbchZaUsjev('Ozimi ječam')[0]);
+        $this->assertStringStartsWith('Kukuruz - ', SzbPopisi::bbchZaUsjev('Kukuruz za zrno')[0]);
+        $this->assertSame([], SzbPopisi::bbchZaUsjev('Travnjaci'));
 
         // svaka česta kultura iz prijedloga ima EPPO kod na Ministarstvovu popisu
         foreach (SzbPopisi::CESTE_KULTURE as $k) {
