@@ -445,7 +445,7 @@
                         </ol>
                         <h3 class="font-semibold text-gray-800 text-lg mt-6">Potrošnja (izlaz) ide sama</h3>
                         <p>Za svaki zapis prskanja ili gnojidbe s istim nazivom AgroLog oduzme <strong>dozu po hektaru × površinu</strong>: kod prskanja tretiranu površinu, a kod gnojidbe površinu kulture. Ako zapis izmijenite ili obrišete, stanje se samo ispravi. Računaju se samo zapisi od datuma prve nabave, pa starija evidencija ne utječe na stanje.</p>
-                        <h3 class="font-semibold text-gray-800 text-lg mt-6">Sjeme i sjetva</h3>
+                        <h3 id="sjeme" class="font-semibold text-gray-800 text-lg mt-6 scroll-mt-24">Sjeme i sjetva</h3>
                         <p>Sjeme upišite u kg (ili t) ili u <strong>sjetvenim jedinicama (s.j.)</strong>, npr. kukuruz u vrećama od 50.000 zrna. Kod sjetve, u <strong>Aktivnosti → Sjetva</strong> (ili Ostali radovi s vrstom Sjetva ili Sadnja), pojavi se dio <strong>🌱 Sjeme</strong>: odaberite sjeme sa skladišta i upišite količinu po hektaru (kg/ha ili s.j./ha). AgroLog oduzme količinu × obrađenu površinu (ako je ne upišete, cijelu površinu kulture), a trošak sjemena po nabavnoj cijeni ulazi u Troškove te kulture.</p>
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
                             <strong>Pazite na dvije stvari:</strong> (1) naziv u evidenciji mora biti isti kao na skladištu (velika i mala slova nisu bitna), a najlakše je odabrati ga s popisa. (2) Jedinica mora odgovarati dozi: ako dozu sredstva upisujete u L/ha, nabavu upišite u litrama, a za praškasta sredstva u kg.
