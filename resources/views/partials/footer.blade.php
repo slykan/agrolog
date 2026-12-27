@@ -23,10 +23,11 @@
 @endphp
 
 <footer class="bg-gray-900 text-gray-400 mt-8 text-sm">
-    <div class="max-w-6xl mx-auto px-6 pt-12 pb-8">
-        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 pb-8">
+        {{-- mobitel: marka preko cijele širine, ispod tri stupca poveznica jedan do drugog --}}
+        <div class="grid grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             {{-- marka --}}
-            <div class="text-center sm:text-left">
+            <div class="col-span-3 sm:col-span-1 text-center sm:text-left">
                 <a href="{{ url('/') }}" aria-label="agro-log.app — naslovnica" class="inline-block"><x-application-logo bijeli class="h-9" /></a>
                 <p class="mt-4 max-w-xs mx-auto sm:mx-0 leading-relaxed text-gray-400">
                     Evidencija prskanja i gnojidbe za hrvatske poljoprivrednike, s ARKOD kartom i pripremom za AGRONET.
@@ -42,8 +43,8 @@
             {{-- stupci poveznica --}}
             @foreach ($stupci as $naslov => $poveznice)
                 <nav aria-label="{{ $naslov }}" class="text-center sm:text-left">
-                    <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-white">{{ $naslov }}</h3>
-                    <ul class="mt-4 space-y-2.5">
+                    <h3 class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.2em] text-white">{{ $naslov }}</h3>
+                    <ul class="mt-3 sm:mt-4 space-y-2 sm:space-y-2.5 text-[13px] sm:text-sm leading-snug">
                         @foreach ($poveznice as [$href, $tekst])
                             <li><a href="{{ $href }}" class="hover:text-white transition">{{ $tekst }}</a></li>
                         @endforeach
