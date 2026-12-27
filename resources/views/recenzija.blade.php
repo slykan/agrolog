@@ -25,15 +25,15 @@
                     <div>
                         <p class="text-sm font-medium text-gray-700 mb-1">Ocjena</p>
                         <input type="hidden" name="ocjena" :value="ocjena || ''">
-                        <div class="flex items-center gap-1" role="radiogroup" aria-label="Ocjena od 1 do 5" @mouseleave="preko = 0">
+                        <div class="flex items-center gap-0.5 sm:gap-1" role="radiogroup" aria-label="Ocjena od 1 do 5" @mouseleave="preko = 0">
                             @for($i = 1; $i <= 5; $i++)
                                 <button type="button" role="radio" :aria-checked="ocjena === {{ $i }}" aria-label="{{ $i }} od 5"
                                         @click="ocjena = {{ $i }}" @mouseenter="preko = {{ $i }}"
-                                        class="text-4xl sm:text-5xl leading-none p-1 rounded-lg transition hover:scale-110 focus:outline-none focus:ring-2 focus:ring-green-500"
+                                        class="text-[2.5rem] sm:text-5xl leading-none p-1 rounded-lg transition hover:scale-110 focus:outline-none focus:ring-2 focus:ring-green-500"
                                         :class="(preko || ocjena) >= {{ $i }} ? '' : 'grayscale opacity-25'">🌱</button>
                             @endfor
-                            <span class="ml-2 text-sm text-gray-600" x-text="['', 'Slabo', 'Može bolje', 'Dobro', 'Vrlo dobro', 'Odlično!'][preko || ocjena]"></span>
                         </div>
+                        <p class="mt-1 h-5 text-sm font-medium text-green-800" x-text="['', 'Slabo', 'Može bolje', 'Dobro', 'Vrlo dobro', 'Odlično!'][preko || ocjena]"></p>
                         @error('ocjena')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
                     </div>
 
