@@ -1,6 +1,7 @@
 @extends('layouts.pravno')
 @section('naslov', 'AgroLog za Android')
 @section('opis', 'Preuzmite AgroLog aplikaciju za Android s Google Playa. Ažuriranja stižu automatski.')
+@section('noindex', '1')
 
 {{-- stranica za push obavijest testerima (18.12.2026): push smije voditi samo na agro-log.app, gumbi odavde otvaraju Google Play --}}
 @section('sadrzaj')

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('naslov') – AgroLog</title>
     <meta name="description" content="@yield('opis')">
+    @hasSection('noindex')<meta name="robots" content="noindex">@endif
     <link rel="canonical" href="{{ url()->current() }}">
     @include('partials.favicon')
     <meta property="og:type" content="website">
