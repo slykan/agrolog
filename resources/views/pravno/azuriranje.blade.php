@@ -7,6 +7,12 @@
 @section('sadrzaj')
     @php $g = 'flex items-center justify-center gap-2 w-full sm:w-auto rounded-xl px-5 py-3 text-base font-semibold'; @endphp
 
+    @if (\App\Support\Uredjaj::iosAplikacija())
+    {{-- iPhone aplikacija: bez Androida i Google Playa (App Store pravila); nova verzija je bila samo za Android --}}
+    <p>Vaša AgroLog aplikacija je ažurna. Hvala što koristite AgroLog!</p>
+    <a href="{{ route('dashboard') }}" class="{{ $g }} bg-green-700 text-white hover:bg-green-800">Na početnu</a>
+    @else
+
     <p>Na Google Playu je nova verzija AgroLoga (0.5.9). Play je obično ažurira sam, a ako ne želite čekati, kliknite gumb ispod pa <strong>Ažuriraj</strong>.</p>
 
     <a href="https://play.google.com/store/apps/details?id=app.agro_log.mobile" target="_blank" rel="noopener" class="{{ $g }} bg-green-700 text-white hover:bg-green-800">Ažuriraj na Google Playu</a>
@@ -22,4 +28,5 @@
     </section>
 
     <p class="text-sm text-gray-600">Ako Play ne nudi ažuriranje, pričekajte sat-dva pa pokušajte ponovno. Pomoć: <a href="mailto:info@agro-log.app" class="text-green-700 hover:underline">info@agro-log.app</a></p>
+    @endif
 @endsection
