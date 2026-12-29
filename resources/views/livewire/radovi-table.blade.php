@@ -31,7 +31,7 @@
 
     {{-- Unos --}}
     @if($showForm)
-        <div class="rounded-lg border border-green-200 bg-green-50 p-4">
+        <div class="rounded-lg border border-green-200 bg-green-50 p-4" x-data x-init="$nextTick(() => { const r = $el.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * 0.6) $el.scrollIntoView({ behavior: 'smooth', block: 'start' }) })" style="scroll-margin-top: 80px">
             <p class="text-sm font-semibold text-gray-800 mb-3">{{ $editId ? 'Uredi rad' : 'Novi rad' }}</p>
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 @if($viseKultura)

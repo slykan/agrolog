@@ -149,7 +149,7 @@
             <tbody>
                 {{-- Forma za novi red --}}
                 @if($showForm)
-                <tr class="bg-yellow-50 no-print">
+                <tr class="bg-yellow-50 no-print" x-data x-init="$nextTick(() => { const r = $el.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * 0.6) $el.scrollIntoView({ behavior: 'smooth', block: 'start' }) })" style="scroll-margin-top: 80px">
                     <td class="mob-skrij p-1 border border-gray-200 text-center text-gray-400">*</td>
                     @if(in_array('datum', $visibleColumns))
                     <td data-label="Datum" class="p-1 border border-gray-200">
