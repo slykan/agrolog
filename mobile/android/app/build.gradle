@@ -36,8 +36,8 @@ android {
         applicationId 'app.agro_log.mobile'
         minSdk 29
         targetSdk 36
-        versionCode 14
-        versionName '0.5.9'
+        versionCode 15
+        versionName '0.6.0'
         testInstrumentationRunner 'android.test.InstrumentationTestRunner'
     }
     buildFeatures { buildConfig true }
@@ -50,5 +50,6 @@ android {
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:35.1.0')
     implementation 'com.google.firebase:firebase-messaging'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'   // povuci dolje = osvježi
     testImplementation 'junit:junit:4.13.2'
 }

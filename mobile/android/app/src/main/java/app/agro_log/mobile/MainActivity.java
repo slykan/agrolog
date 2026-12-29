@@ -25,6 +25,15 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private androidx.swiperefreshlayout.widget.SwipeRefreshLayout swipe;
+    private volatile boolean unutraSkrolano;
+    /** Povuci dolje = osvježi, osim kad dodir krene na karti ili u unutarnjem popisu koji je odskrolan (kao u Pulsu). */
+    private static final String PTR_JS = "(function(){if(window.__agroPtr)return;window.__agroPtr=1;"
+        + "document.addEventListener('touchstart',function(e){var el=e.target,b=false;"
+        + "if(el&&el.closest&&el.closest('.leaflet-container,[data-no-ptr]'))b=true;"
+        + "while(!b&&el&&el!==document.documentElement&&el!==document.body){if(el.nodeType===1){var s=getComputedStyle(el);"
+        + "if(/(auto|scroll)/.test(s.overflowY)&&el.scrollHeight>el.clientHeight+1&&el.scrollTop>0)b=true;}el=el.parentNode;}"
+        + "try{AgroPtr.blok(b);}catch(x){}},{passive:true,capture:true});})();";
     private LinearLayout error;
     private ProgressBar progress;
     private String retryUrl = NavigationPolicy.HOME;
@@ -81,7 +90,15 @@ public class MainActivity extends Activity {
         root.addView(error, new LinearLayout.LayoutParams(-1, 0, 1));
 
         web = new WebView(this);
-        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        swipe = new androidx.swiperefreshlayout.widget.SwipeRefreshLayout(this);
+        swipe.addView(web, new android.view.ViewGroup.LayoutParams(-1, -1));
+        swipe.setColorSchemeColors(Color.parseColor("#033728"));
+        swipe.setOnChildScrollUpCallback((parent, child) -> web.getScrollY() > 0 || unutraSkrolano);
+        swipe.setOnRefreshListener(() -> { if (failed) reload(); else web.reload(); });
+        web.addJavascriptInterface(new Object() {
+            @android.webkit.JavascriptInterface public void blok(boolean b) { unutraSkrolano = b; }
+        }, "AgroPtr");
+        root.addView(swipe, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         // Keep the system launch screen until the first web screen is ready.
         // A bounded wait also releases it on slow connections and restored activities.
@@ -174,11 +191,13 @@ public class MainActivity extends Activity {
                 if (NavigationPolicy.isInternal(url)) retryUrl = url;
                 progress.setVisibility(View.VISIBLE);
                 error.setVisibility(View.GONE);
-                web.setVisibility(View.VISIBLE);
+                swipe.setVisibility(View.VISIBLE);
             }
             @Override public void onPageFinished(WebView view, String url) {
                 finishSplash();
                 progress.setVisibility(View.GONE);
+                swipe.setRefreshing(false);
+                if (NavigationPolicy.isInternal(url)) view.evaluateJavascript(PTR_JS, null);
                 CookieManager.getInstance().flush();
                 nativePush.sync(web);
                 if (failed) showError();
@@ -280,7 +299,8 @@ public class MainActivity extends Activity {
         finishSplash();
         failed = true;
         progress.setVisibility(View.GONE);
-        web.setVisibility(View.GONE);
+        swipe.setRefreshing(false);
+        swipe.setVisibility(View.GONE);
         error.setVisibility(View.VISIBLE);
     }
     private void finishSplash() {
@@ -293,6 +313,6 @@ public class MainActivity extends Activity {
     @android.annotation.SuppressLint("GestureBackNavigation")
     @Override public void onBackPressed() { goBack(); }
     @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); web.saveState(state); }
-    @Override protected void onPause() { CookieManager.getInstance().flush(); super.onPause(); }
+    @Override protected void onPause() { CookieManager.getInstance().flush(); DanasWidget.osvjezi(this); super.onPause(); }
     @Override protected void onDestroy() { launchHandler.removeCallbacks(releaseSplash); web.destroy(); super.onDestroy(); }
 }

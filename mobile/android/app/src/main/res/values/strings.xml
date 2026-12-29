@@ -9,4 +9,9 @@
     <string name="precac_gnojidba">Nova gnojidba</string>
     <string name="precac_kalendar_kratko">Kalendar</string>
     <string name="precac_kalendar">Kalendar radova</string>
+    <!-- widget -->
+    <string name="widget_danas">AgroLog danas</string>
+    <string name="widget_danas_mali">AgroLog danas (malo)</string>
+    <string name="widget_danas_opis">Radovi iz kalendara, karence i brzi unos</string>
+    <string name="widget_danas_mali_opis">Broj poslova za danas i karenci</string>
 </resources>

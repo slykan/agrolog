@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget "AgroLog danas" (DanasWidget): radovi iz kalendara, karence, brzi gumbi -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/korijen" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp" android:background="@drawable/widget_pozadina_svijetla">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/naslov" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="🌱 AgroLog danas" android:textSize="15sp" android:textStyle="bold" android:textColor="#033728"
+            android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/datum" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="12sp" android:textColor="#6B7C72" />
+        <TextView android:id="@+id/osvjezi" android:layout_width="34dp" android:layout_height="34dp" android:gravity="center"
+            android:text="⟳" android:textSize="18sp" android:textColor="#6B7C72" android:contentDescription="Osvježi" />
+        <TextView android:id="@+id/postavke" android:layout_width="30dp" android:layout_height="34dp" android:gravity="center"
+            android:text="⚙" android:textSize="15sp" android:textColor="#6B7C72" android:contentDescription="Postavke widgeta" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/poruka" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center" android:textSize="13sp" android:textColor="#6B7C72" android:visibility="gone" />
+
+    <LinearLayout android:id="@+id/sadrzaj" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView android:id="@+id/radovi_naslov" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:layout_marginBottom="4dp"
+            android:text="RADOVI" android:textSize="10sp" android:letterSpacing="0.06" android:textColor="#6B7C72" />
+            <LinearLayout android:id="@+id/rad1" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp"
+                android:paddingStart="8dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+                android:background="@drawable/widget_red_svijetli" android:visibility="gone">
+                <TextView android:id="@+id/rad1_crta" android:layout_width="4dp" android:layout_height="28dp"
+                    android:background="@drawable/widget_crta_zelena" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical" android:layout_marginStart="9dp">
+                    <TextView android:id="@+id/rad1_naslov" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="13sp" android:textColor="#1F2A24" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/rad1_opis" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="11sp" android:textColor="#6B7C72" android:maxLines="1" android:ellipsize="end" />
+                </LinearLayout>
+                <TextView android:id="@+id/rad1_oznaka" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/rad2" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp"
+                android:paddingStart="8dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+                android:background="@drawable/widget_red_svijetli" android:visibility="gone">
+                <TextView android:id="@+id/rad2_crta" android:layout_width="4dp" android:layout_height="28dp"
+                    android:background="@drawable/widget_crta_zelena" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical" android:layout_marginStart="9dp">
+                    <TextView android:id="@+id/rad2_naslov" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="13sp" android:textColor="#1F2A24" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/rad2_opis" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="11sp" android:textColor="#6B7C72" android:maxLines="1" android:ellipsize="end" />
+                </LinearLayout>
+                <TextView android:id="@+id/rad2_oznaka" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/rad3" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp"
+                android:paddingStart="8dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+                android:background="@drawable/widget_red_svijetli" android:visibility="gone">
+                <TextView android:id="@+id/rad3_crta" android:layout_width="4dp" android:layout_height="28dp"
+                    android:background="@drawable/widget_crta_zelena" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical" android:layout_marginStart="9dp">
+                    <TextView android:id="@+id/rad3_naslov" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="13sp" android:textColor="#1F2A24" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/rad3_opis" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="11sp" android:textColor="#6B7C72" android:maxLines="1" android:ellipsize="end" />
+                </LinearLayout>
+                <TextView android:id="@+id/rad3_oznaka" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+        <TextView android:id="@+id/vise" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingStart="4dp" android:paddingBottom="2dp" android:textSize="11sp" android:textColor="#6B7C72" android:visibility="gone" />
+        <TextView android:id="@+id/karence_naslov" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:layout_marginBottom="4dp"
+            android:text="KARENCA (NE BRATI)" android:textSize="10sp" android:letterSpacing="0.06" android:textColor="#6B7C72" />
+            <LinearLayout android:id="@+id/kar1" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp"
+                android:paddingStart="8dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+                android:background="@drawable/widget_red_svijetli" android:visibility="gone">
+                <TextView android:id="@+id/kar1_crta" android:layout_width="4dp" android:layout_height="28dp"
+                    android:background="@drawable/widget_crta_zelena" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical" android:layout_marginStart="9dp">
+                    <TextView android:id="@+id/kar1_naslov" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="13sp" android:textColor="#1F2A24" android:maxLines="1" android:ellipsize="end" />
+                </LinearLayout>
+                <TextView android:id="@+id/kar1_oznaka" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/kar2" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp"
+                android:paddingStart="8dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+                android:background="@drawable/widget_red_svijetli" android:visibility="gone">
+                <TextView android:id="@+id/kar2_crta" android:layout_width="4dp" android:layout_height="28dp"
+                    android:background="@drawable/widget_crta_zelena" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical" android:layout_marginStart="9dp">
+                    <TextView android:id="@+id/kar2_naslov" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="13sp" android:textColor="#1F2A24" android:maxLines="1" android:ellipsize="end" />
+                </LinearLayout>
+                <TextView android:id="@+id/kar2_oznaka" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="6dp">
+        <TextView android:id="@+id/gumb_parcela" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1"
+            android:gravity="center" android:text="📍 Na parceli sam" android:textSize="13sp" android:textStyle="bold"
+            android:textColor="#FFFFFF" android:background="@drawable/widget_gumb_tamni" android:maxLines="1" />
+        <TextView android:id="@+id/gumb_prskanje" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1"
+            android:layout_marginStart="8dp" android:gravity="center" android:text="+ Prskanje" android:textSize="13sp"
+            android:textStyle="bold" android:textColor="#033728" android:background="@drawable/widget_gumb_svijetli" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>
