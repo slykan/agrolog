@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- prečaci na ikoni aplikacije (kratko ≤ 10 znakova, dugo ≤ 25) -->
+    <string name="precac_na_parceli_kratko">Na parceli</string>
+    <string name="precac_na_parceli">Na parceli sam</string>
+    <string name="precac_prskanje_kratko">Prskanje</string>
+    <string name="precac_prskanje">Novo prskanje</string>
+    <string name="precac_gnojidba_kratko">Gnojidba</string>
+    <string name="precac_gnojidba">Nova gnojidba</string>
+    <string name="precac_kalendar_kratko">Kalendar</string>
+    <string name="precac_kalendar">Kalendar radova</string>
+</resources>

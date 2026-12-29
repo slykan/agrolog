@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="na_parceli" android:enabled="true" android:icon="@drawable/precac_parcela"
+        android:shortcutShortLabel="@string/precac_na_parceli_kratko" android:shortcutLongLabel="@string/precac_na_parceli">
+        <intent android:action="android.intent.action.VIEW" android:data="https://agro-log.app/dashboard?na-parceli=1"
+            android:targetPackage="app.agro_log.mobile" android:targetClass="app.agro_log.mobile.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="prskanje" android:enabled="true" android:icon="@drawable/precac_prskanje"
+        android:shortcutShortLabel="@string/precac_prskanje_kratko" android:shortcutLongLabel="@string/precac_prskanje">
+        <intent android:action="android.intent.action.VIEW" android:data="https://agro-log.app/prskanje?novi=1"
+            android:targetPackage="app.agro_log.mobile" android:targetClass="app.agro_log.mobile.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="gnojidba" android:enabled="true" android:icon="@drawable/precac_gnojidba"
+        android:shortcutShortLabel="@string/precac_gnojidba_kratko" android:shortcutLongLabel="@string/precac_gnojidba">
+        <intent android:action="android.intent.action.VIEW" android:data="https://agro-log.app/gnojidba?novi=1"
+            android:targetPackage="app.agro_log.mobile" android:targetClass="app.agro_log.mobile.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="kalendar" android:enabled="true" android:icon="@drawable/precac_kalendar"
+        android:shortcutShortLabel="@string/precac_kalendar_kratko" android:shortcutLongLabel="@string/precac_kalendar">
+        <intent android:action="android.intent.action.VIEW" android:data="https://agro-log.app/kalendar"
+            android:targetPackage="app.agro_log.mobile" android:targetClass="app.agro_log.mobile.MainActivity" />
+    </shortcut>
+</shortcuts>

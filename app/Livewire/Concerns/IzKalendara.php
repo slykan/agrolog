@@ -7,6 +7,7 @@ use App\Models\PlaniraniRad;
 /**
  * Unos iz kalendara: ?datum=Y-m-d otvara formu s tim datumom, ?plan=ID još i popuni kulturu i opis iz plana.
  * "Na parceli sam": ?kultura=ID otvara formu s odabranom kulturom (samo korisnikova, aktivna).
+ * Prečac aplikacije: ?novi=1 otvara praznu formu.
  * Plan se zatvara tek kad se zapis spremi.
  */
 trait IzKalendara
@@ -45,6 +46,11 @@ trait IzKalendara
                 }
                 $otvori = true;
             }
+        }
+
+        // prečac aplikacije (dugi pritisak na ikonu): ?novi=1 otvara praznu formu s današnjim datumom
+        if (request()->boolean('novi')) {
+            $otvori = true;
         }
 
         return $plan;
