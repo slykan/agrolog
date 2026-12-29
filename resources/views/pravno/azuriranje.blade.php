@@ -1,6 +1,6 @@
 @extends('layouts.pravno')
 @section('naslov', 'Nova verzija AgroLoga')
-@section('opis', 'Na Google Playu je nova verzija AgroLog aplikacije za Android.')
+@section('opis', 'Nova verzija AgroLog aplikacije i što je novo.')
 @section('noindex', '1')
 
 {{-- stranica za push "nova verzija": push smije voditi samo na agro-log.app, gumb odavde otvara Google Play --}}
