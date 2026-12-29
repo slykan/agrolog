@@ -22,7 +22,7 @@
 
     <main class="max-w-3xl mx-auto px-6 py-16">
         <h1 class="text-3xl font-bold text-gray-900 mb-2">@yield('naslov')</h1>
-        <p class="text-sm text-gray-500 mb-10">Zadnja izmjena: 06.11.2026.</p>
+        @hasSection('noindex')<div class="mb-10"></div>@else<p class="text-sm text-gray-500 mb-10">Zadnja izmjena: 06.11.2026.</p>@endif
 
         <div class="pravno space-y-8 text-gray-600 leading-relaxed">
             @yield('sadrzaj')
