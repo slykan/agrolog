@@ -124,7 +124,7 @@
 
                 {{-- mobilne aplikacije: službene oznake Google Play i App Store (iste visine); u samoj aplikaciji se ne prikazuju --}}
                 @unless(str_contains((string) request()->userAgent(), 'AgroLogNative/'))
-                <div class="mt-5 flex flex-wrap items-start gap-3">
+                <div class="mt-5 flex flex-wrap items-center gap-3">
                     <a href="https://play.google.com/store/apps/details?id=app.agro_log.mobile" target="_blank" rel="noopener" aria-label="Preuzmite AgroLog na Google Playu" class="inline-block transition hover:-translate-y-0.5">
                         <img src="/img/google-play-hr.png" alt="Preuzmite na Google Play" width="162" height="63" loading="lazy" class="block h-auto">
                     </a>
