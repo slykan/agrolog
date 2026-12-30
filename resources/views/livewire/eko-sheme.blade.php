@@ -3,7 +3,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="max-w-2xl">
                 <h3 class="font-semibold text-gray-900">Za koje eko sheme ste tražili potporu?</h3>
-                <p class="mt-1 text-sm text-gray-600">Označite sheme iz Lista A svog Jedinstvenog zahtjeva. AgroLog za svaku pokaže obveze, provjeri što može iz vaše evidencije i vodi popis dokumenata koje Agenciji treba dostaviti <b>do 31.12.{{ $godina }}.</b></p>
+                <p class="mt-1 text-sm text-gray-600">Označite sheme iz Lista A svog Jedinstvenog zahtjeva. AgroLog za svaku pokaže obveze, provjeri što može iz vaše evidencije i vodi popis dokumenata koje Agenciji treba dostaviti <b>do 31.12.{{ $godina }}.</b> Koliko donose zajedno s ostalim potporama vidite u <a href="{{ route('potpore', ['godina' => $godina]) }}" class="font-semibold text-green-700 underline">Procjeni potpora</a>.</p>
             </div>
             <div class="flex items-center gap-2 print:hidden">
                 <select wire:model.live="godina" class="form-input py-1.5 pr-8 text-sm w-auto" aria-label="Godina zahtjeva">

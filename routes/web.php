@@ -44,6 +44,7 @@ Route::get('/upute', function () {
 })->name('docs');
 
 Route::get('/alati', [SadrzajController::class, 'alati'])->name('alati');
+Route::get('/alati/kalkulator-potpora/izracun', [SadrzajController::class, 'potporeIzracun'])->middleware('throttle:120,1')->name('alat.potpore');
 Route::get('/alati/{slug}', [SadrzajController::class, 'alat'])->name('alat');
 Route::get('/novosti', [SadrzajController::class, 'novostiIndex'])->name('novosti');
 Route::get('/novosti/{slug}', [SadrzajController::class, 'novost'])->name('novost');
@@ -113,6 +114,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/radovi', fn() => view('radovi'))->name('radovi');
     Route::get('/eko-sheme', fn() => view('eko-sheme'))->name('eko-sheme');
     Route::get('/plavi-dizel', fn() => view('plavi-dizel'))->name('plavi-dizel');
+    Route::get('/potpore', fn() => view('potpore'))->name('potpore');
     Route::get('/kalendar', fn() => view('kalendar'))->name('kalendar');
     Route::get('/prskanje/izvoz.csv', [EvidencijaIzvozController::class, 'prskanja'])->name('prskanje.csv');
     Route::get('/parcele/{parcela}/arkod', ParcelaArkodController::class)->name('parcela.arkod');

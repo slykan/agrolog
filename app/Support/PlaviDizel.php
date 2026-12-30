@@ -113,7 +113,12 @@ class PlaviDizel
      */
     public static function redovi(int $userId, int $godinaKvote): Collection
     {
-        $godinaJz = $godinaKvote - 1;
+        return self::redoviGodine($userId, $godinaKvote - 1);
+    }
+
+    /** Kulture na parcelama u godini (isto pravilo: od najveće do površine parcele); koriste i Potpore. */
+    public static function redoviGodine(int $userId, int $godinaJz): Collection
+    {
         $kulture = Kultura::with('parcela')->where('user_id', $userId)->uGodini($godinaJz)->get()
             ->filter(fn ($k) => $k->parcela && (! $k->parcela->arhivirana_at || $k->parcela->arhivirana_at->year >= $godinaJz));
 

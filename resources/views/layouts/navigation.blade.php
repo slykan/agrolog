@@ -27,7 +27,7 @@
                     {{-- Aktivnosti: podizbornik s gnojidbom i prskanjem --}}
                     <div class="relative inline-flex" x-data="{ akt: false }" @click.outside="akt = false" @keydown.escape.window="akt = false">
                         <button type="button" @click="akt = ! akt" :aria-expanded="akt"
-                                class="inline-flex items-center gap-1 text-sm font-medium focus:outline-none transition {{ request()->routeIs('kalendar', 'gnojidba', 'prskanje', 'berba', 'radovi', 'eko-sheme', 'plavi-dizel') ? 'text-green-700' : 'text-gray-600 hover:text-green-700' }}">
+                                class="inline-flex items-center gap-1 text-sm font-medium focus:outline-none transition {{ request()->routeIs('kalendar', 'gnojidba', 'prskanje', 'berba', 'radovi', 'eko-sheme', 'plavi-dizel', 'potpore') ? 'text-green-700' : 'text-gray-600 hover:text-green-700' }}">
                             Aktivnosti
                             <svg class="h-4 w-4 transition" :class="akt && 'rotate-180'" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                         </button>
@@ -41,6 +41,7 @@
                             <a href="{{ route('radovi') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('radovi') && request('vrsta') !== 'sjetva' ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Ostali radovi</a>
                             <a href="{{ route('eko-sheme') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('eko-sheme') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Eko sheme</a>
                             <a href="{{ route('plavi-dizel') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('plavi-dizel') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Plavi dizel</a>
+                            <a href="{{ route('potpore') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('potpore') ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">Procjena potpora</a>
                         </div>
                     </div>
                     <x-nav-link :href="route('skladiste')" :active="request()->routeIs('skladiste')">
@@ -176,6 +177,7 @@
             <x-responsive-nav-link :href="route('radovi')" :active="request()->routeIs('radovi') && request('vrsta') !== 'sjetva'" class="ps-7">Ostali radovi</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('eko-sheme')" :active="request()->routeIs('eko-sheme')" class="ps-7">Eko sheme</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('plavi-dizel')" :active="request()->routeIs('plavi-dizel')" class="ps-7">Plavi dizel</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('potpore')" :active="request()->routeIs('potpore')" class="ps-7">Procjena potpora</x-responsive-nav-link>
             <div class="border-t border-gray-100 my-1"></div>
             <x-responsive-nav-link :href="route('skladiste')" :active="request()->routeIs('skladiste')">Skladište</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('mehanizacija')" :active="request()->routeIs('mehanizacija')">Mehanizacija</x-responsive-nav-link>

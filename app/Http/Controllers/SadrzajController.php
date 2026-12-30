@@ -20,6 +20,7 @@ class SadrzajController extends Controller
     ];
 
     public const ALATI = [
+        'kalkulator-potpora' => ['naziv' => 'Kalkulator potpora 2027', 'ico' => '💶', 'opis' => 'Okvirni iznos izravnih plaćanja, eko shema i vezane potpore iz Jedinstvenog zahtjeva po iznosima iz pravilnika za 2027.'],
         'kalkulator-plavog-dizela' => ['naziv' => 'Kalkulator plavog dizela', 'ico' => '⛽', 'opis' => 'Koliko litara plavog dizela pripada za 2027.: upiši hektare po kulturi i broj grla, dobiješ zbroj po normama iz pravilnika.'],
         'kalkulator-skropiva' => ['naziv' => 'Kalkulator škropiva', 'ico' => '💧', 'opis' => 'Koliko sredstva i vode ide u spremnik prskalice i koliko punjenja treba za tvoju površinu.'],
         'kalkulator-gnojiva' => ['naziv' => 'Kalkulator gnojiva', 'ico' => '🌱', 'opis' => 'Iz željenih kg dušika, fosfora ili kalija po hektaru izračunaj koliko KAN-a, UREE ili NPK gnojiva treba.'],
@@ -83,6 +84,7 @@ class SadrzajController extends Controller
     public static function novosti(): array
     {
         return [
+            ['slug' => 'procjena-potpora-2027', 'title' => 'Procjena potpora 2027: koliko donosi vaš Jedinstveni zahtjev', 'kratko' => 'Procjena potpora iz vaših parcela', 'opis' => 'AgroLog iz parcela, kultura, eko shema i grla izračuna okvirne potpore za 2027. po iznosima iz pravilnika, s rasponom od najmanjeg do najvećeg mogućeg iznosa.', 'excerpt' => 'Nova stranica Procjena potpora: osnovna i preraspodijeljena potpora, mladi poljoprivrednici, eko sheme, povrće, voće, šećerna repa, proteinski usjevi, stoka i ANC iz vaših podataka, uz besplatni kalkulator bez prijave.', 'date' => '2026-12-30', 'read' => '2 min'],
             ['slug' => 'plavi-dizel-kvota-i-potrosnja', 'title' => 'Plavi dizel u AgroLogu: koliko vam pripada i koliko je ostalo', 'kratko' => 'Plavi dizel: kvota i potrošnja', 'opis' => 'AgroLog iz vaših parcela izračuna koliko plavog dizela pripada za 2027., zbraja točenja iz evidencije goriva i javlja kad potrošite 80 % i 90 % kvote.', 'excerpt' => 'Nova stranica Plavi dizel: izračun litara iz parcela i stoke po normama iz pravilnika, odobrena količina s kartice, potrošnja iz evidencije goriva, usklađenje s karticom i obavijest na 80 % i 90 %. Uz to besplatni kalkulator bez prijave.', 'date' => '2026-12-30', 'read' => '2 min'],
             ['slug' => 'agrolog-za-iphone-app-store', 'title' => 'AgroLog za iPhone: aplikacija je na App Storeu', 'kratko' => 'AgroLog za iPhone na App Storeu', 'opis' => 'AgroLog aplikacija za iPhone besplatno je dostupna na App Storeu: donja traka, Na parceli sam, prijava Appleom i obavijesti na mobitel.', 'excerpt' => 'Besplatna AgroLog aplikacija za iPhone: brzi unos s donje trake, Na parceli sam po GPS-u, prijava Appleom ili Googleom i obavijesti o karenci, vremenu i NDVI-ju.', 'date' => '2026-12-22', 'read' => '1 min'],
             ['slug' => 'ndvi-sa-satelita-stanje-usjeva', 'title' => 'NDVI sa satelita: koliko je usjev zelen, bez obilaska polja', 'kratko' => 'NDVI sa satelita za svaku parcelu', 'opis' => 'AgroLog svake noći preuzme snimke satelita Sentinel-2 i za svaku parcelu pokaže NDVI, obojanu snimku polja, usporedbu s prošlom godinom i upozorenje na nagli pad.', 'excerpt' => 'Novo: stanje vegetacije sa satelita Sentinel-2 za sve parcele. Obojana snimka na karti, graf kroz godinu, usporedba s lani i obavijest kad vegetacija naglo padne. Besplatno.', 'date' => '2026-12-22', 'read' => '2 min'],
@@ -135,6 +137,26 @@ class SadrzajController extends Controller
         abort_unless(isset(self::ALATI[$slug]) && view()->exists('alati.'.$slug), 404);
 
         return view('alati.'.$slug, ['alat' => self::ALATI[$slug], 'ostali' => array_diff_key(self::ALATI, [$slug => true])]);
+    }
+
+    /** Javni kalkulator potpora: isti izračun kao u aplikaciji (App\Support\Potpore). */
+    public function potporeIzracun(\Illuminate\Http\Request $r): \Illuminate\Http\JsonResponse
+    {
+        $d = $r->validate([
+            'oranice' => 'nullable|numeric|min:0|max:100000', 'trajni' => 'nullable|numeric|min:0|max:100000', 'travnjaci' => 'nullable|numeric|min:0|max:100000',
+            'pasnjaci' => 'nullable|numeric|min:0|max:100000', 'prava' => 'nullable|numeric|min:0|max:100000', 'mladi' => 'nullable|boolean',
+            'vezana' => 'nullable|array', 'vezana.*' => 'nullable|numeric|min:0|max:1000000',
+            'eko' => 'nullable|array', 'eko.*' => 'nullable|numeric|min:0|max:100000',
+            'eca' => 'nullable|boolean', 'ranjivo' => 'nullable|boolean', 'tvpv_zona' => 'nullable|in:kontinentalna,brdsko,mediteranska',
+            'anc_zona' => 'nullable|in:gpp,zpo,ppo', 'anc_ha' => 'nullable|numeric|min:0|max:100000',
+        ]);
+        $d['vezana'] = array_intersect_key($d['vezana'] ?? [], \App\Support\Potpore::VEZANA);
+        $d['eko'] = array_intersect_key($d['eko'] ?? [], \App\Support\Potpore::EKO);
+        $d['mladi'] = $r->boolean('mladi');
+        $d['eca'] = $r->boolean('eca');
+        $d['ranjivo'] = $r->boolean('ranjivo');
+
+        return response()->json(\App\Support\Potpore::izracun($d));
     }
 
     /** Slika za dijeljenje (og:image) vodiča, novosti ili alata; izrađuje se jednom i čuva u storage/app/og. */
