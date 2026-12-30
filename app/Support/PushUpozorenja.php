@@ -6,12 +6,12 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Jednom dnevno javlja nove stavke iz zvona: karence i skladište. Rokovi mehanizacije idu uz svoje podsjetnike,
+ * Jednom dnevno javlja nove stavke iz zvona: karence, skladište i plavi dizel (80 %, 90 %, potrošeno, ostatak u prosincu). Rokovi mehanizacije idu uz svoje podsjetnike,
  * a podsjetnik "za dopuniti" (evidencija 2027., EPPO) ostaje samo u zvonu.
  */
 class PushUpozorenja
 {
-    private const VRSTE = ['karenca-', 'zaliha-'];
+    private const VRSTE = ['karenca-', 'zaliha-', 'dizel-'];
 
     /** @return int broj korisnika kojima je poslano */
     public static function posalji(): int
@@ -30,7 +30,7 @@ class PushUpozorenja
 
     private static function zaKorisnika(User $user): bool
     {
-        $stavke = Upozorenja::za($user)->filter(fn ($s) => str_starts_with($s['kljuc'], self::VRSTE[0]) || str_starts_with($s['kljuc'], self::VRSTE[1]))->values();
+        $stavke = Upozorenja::za($user)->filter(fn ($s) => collect(self::VRSTE)->contains(fn ($v) => str_starts_with($s['kljuc'], $v)))->values();
         $kljucevi = $stavke->pluck('kljuc');
 
         // ono što više nije aktivno se zaboravlja: kad sredstvo opet padne pri kraj, javlja se ponovno

@@ -152,8 +152,20 @@ class GorivoUnos extends Component
             $user->forceFill(['gorivo_kasnije' => null])->save();
         }
         $this->otvoren = false;
-        $this->javi('Gorivo za ' . Carbon::parse($this->datum)->format('d.m.Y.') . ' je spremljeno.');
+        $this->javi('Gorivo za ' . Carbon::parse($this->datum)->format('d.m.Y.') . ' je spremljeno.' . self::ostaloDizela($uid, (int) Carbon::parse($this->datum)->year));
         $this->dispatch('troskovi-promijenjeni');
+    }
+
+    /** Uz poruku nakon spremanja: koliko je plavog dizela ostalo, ako je upisana odobrena količina. */
+    private static function ostaloDizela(int $uid, int $godina): string
+    {
+        $k = \App\Models\DizelKvota::where('user_id', $uid)->where('godina', $godina)->whereNotNull('odobreno_l')->first();
+        if (! $k || (float) $k->odobreno_l <= 0) {
+            return '';
+        }
+        $iz = \App\Support\PlaviDizel::izracun($uid, $godina, $k);
+
+        return ' Plavi dizel: ostalo ' . number_format($iz['ostalo'], 0, ',', '.') . ' l (' . $iz['posto'] . ' % potrošeno).';
     }
 
     /** "Unijet ću na kraju dana": taj dan bez popupa, traka podsjeća. */

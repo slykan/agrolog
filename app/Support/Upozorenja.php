@@ -97,6 +97,11 @@ class Upozorenja
             }
         }
 
+        // plavi dizel: 80 %, 90 %, prekoračenje i neiskorištene litre u prosincu
+        foreach (PlaviDizel::upozorenja($user->id) as $s) {
+            $stavke->push($s);
+        }
+
         // preporuke: samo vlasniku računa, ne savjetniku koji radi u tuđem gospodarstvu
         if (! request()->attributes->has('pristup')) {
             $nove = \App\Models\Preporuka::where('vlasnik_id', $user->id)->where('status', 'poslano')->latest('id')->get();

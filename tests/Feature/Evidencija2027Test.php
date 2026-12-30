@@ -131,7 +131,8 @@ class Evidencija2027Test extends TestCase
 
     public function test_novost_je_objavljena_i_istaknuta(): void
     {
-        $this->get('/novosti?page=2')->assertOk()->assertSee('AgroLog je spreman za 2027.'); // starije novosti su na 2. stranici
+        $mjesto = collect(\App\Http\Controllers\SadrzajController::novosti())->search(fn ($n) => $n['slug'] === 'evidencija-szb-format-ministarstva-2027');
+        $this->get('/novosti?page=' . (intdiv($mjesto, 10) + 1))->assertOk()->assertSee('AgroLog je spreman za 2027.'); // starije novosti su na kasnijim stranicama
         $this->get('/novosti/evidencija-szb-format-ministarstva-2027')->assertOk()->assertSee('Excel (Ministarstvo)');
         $this->get('/novosti/ne-postoji')->assertNotFound();
         // naslovnica ističe najnoviju novost; sve novosti se otvaraju

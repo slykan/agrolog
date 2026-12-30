@@ -112,6 +112,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/berba', fn() => view('berba'))->name('berba');
     Route::get('/radovi', fn() => view('radovi'))->name('radovi');
     Route::get('/eko-sheme', fn() => view('eko-sheme'))->name('eko-sheme');
+    Route::get('/plavi-dizel', fn() => view('plavi-dizel'))->name('plavi-dizel');
     Route::get('/kalendar', fn() => view('kalendar'))->name('kalendar');
     Route::get('/prskanje/izvoz.csv', [EvidencijaIzvozController::class, 'prskanja'])->name('prskanje.csv');
     Route::get('/parcele/{parcela}/arkod', ParcelaArkodController::class)->name('parcela.arkod');
