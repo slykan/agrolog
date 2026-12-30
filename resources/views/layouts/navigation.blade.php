@@ -102,6 +102,12 @@
                         <x-dropdown-link :href="route('izvjestaji')">
                             Izvještaji
                         </x-dropdown-link>
+                        <x-dropdown-link :href="route('potpore')">
+                            💶 Procjena potpora
+                        </x-dropdown-link>
+                        <x-dropdown-link :href="route('plavi-dizel')">
+                            ⛽ Plavi dizel
+                        </x-dropdown-link>
                         @if($brojKlijenata || $jaStvarni->je_savjetnik)
                         <x-dropdown-link :href="route('klijenti')">
                             Klijenti ({{ $brojKlijenata }})
@@ -207,6 +213,12 @@
                 @endunless
                 <x-responsive-nav-link :href="route('izvjestaji')" :active="request()->routeIs('izvjestaji*')">
                     Izvještaji
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('potpore')" :active="request()->routeIs('potpore')">
+                    💶 Procjena potpora
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('plavi-dizel')" :active="request()->routeIs('plavi-dizel')">
+                    ⛽ Plavi dizel
                 </x-responsive-nav-link>
                 @if($brojKlijenata || $jaStvarni->je_savjetnik)
                 <x-responsive-nav-link :href="route('klijenti')">
