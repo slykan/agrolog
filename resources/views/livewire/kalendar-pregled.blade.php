@@ -75,8 +75,13 @@
                 <label class="block text-xs text-gray-600 sm:col-span-2">
                     {{ match ($plan['vrsta']) { 'prskanje' => 'Sredstvo (iz registra FIS-a)', 'gnojidba' => 'Gnojivo', 'rad' => 'Vrsta rada (npr. rezidba, košnja)', 'berba' => 'Opis (nije obavezno)', default => 'Što treba napraviti' } }}
                     <input type="text" wire:model.live.blur="plan.opis" maxlength="200" class="form-input mt-1 block w-full" wire:key="plan-opis-{{ $plan['vrsta'] }}"
-                           @if($plan['vrsta'] === 'prskanje') data-prijedlozi="szb-sredstva" autocomplete="off" placeholder="počnite tipkati, npr. Roundup"
-                           @elseif($plan['vrsta'] === 'gnojidba') data-prijedlozi="tipovi-gnojiva" autocomplete="off" placeholder="npr. KAN 27% N" @endif>
+                           @if($plan['vrsta'] === 'prskanje') data-prijedlozi="szb-sredstva" data-prijedlozi-prvo="plan-za-kulturu" autocomplete="off" placeholder="počnite tipkati, npr. Roundup"
+                           @elseif($plan['vrsta'] === 'gnojidba') data-prijedlozi="tipovi-gnojiva" data-prijedlozi-prvo="plan-za-kulturu" autocomplete="off" placeholder="npr. KAN 27% N" @endif>
+                    @if(in_array($plan['vrsta'], ['prskanje', 'gnojidba'], true))
+                        @include('partials.prijedlozi-prvo', $plan['vrsta'] === 'prskanje'
+                            ? ['id' => 'plan-za-kulturu', 'stavke' => \App\Support\PrijedloziZaKulturu::szb(\intval($plan['kultura_id'] ?: 0) ?: null, auth()->id()), 'naslov' => 'Registrirano za odabranu kulturu', 'sve' => 'Prikaži sva sredstva']
+                            : ['id' => 'plan-za-kulturu', 'stavke' => \App\Support\PrijedloziZaKulturu::gnojiva(\intval($plan['kultura_id'] ?: 0) ?: null, auth()->id()), 'naslov' => 'Već korišteno na ovoj kulturi', 'sve' => 'Prikaži sva gnojiva'])
+                    @endif
                     @error('plan.opis')<span class="text-red-500">{{ $message }}</span>@enderror
                     @if($plan['vrsta'] === 'prskanje' && filled($plan['opis']) && ! \App\Models\SzbSredstvo::poNazivu($plan['opis']) && \App\Models\SzbSredstvo::exists())
                         <span class="mt-1 block text-amber-700">Sredstvo nije pronađeno u registru FIS-a — provjerite naziv s etikete.</span>

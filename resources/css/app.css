@@ -150,5 +150,7 @@
 .prijedlozi-izbornik li:hover, .prijedlozi-izbornik li.aktivna { background: #f0fdf4; }
 .prijedlozi-naziv { font-size: 0.875rem; font-weight: 600; color: #1f2937; }
 .prijedlozi-opis { font-size: 0.75rem; color: #6b7280; }
+.prijedlozi-izbornik li.prijedlozi-naslov { cursor: default; padding: 6px 12px 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #15803d; background: #f9fafb; }
+.prijedlozi-izbornik li.prijedlozi-vise { font-size: 0.85rem; font-weight: 600; color: #15803d; text-align: center; }
 .prijedlozi-izbornik mark { background: #bbf7d0; color: inherit; border-radius: 2px; }
 @media (pointer: coarse) { .prijedlozi-izbornik li { padding: 11px 14px; } .prijedlozi-naziv { font-size: 0.95rem; } }

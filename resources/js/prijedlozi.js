@@ -26,6 +26,7 @@ function izbornikEl() {
     izbornik.addEventListener('pointerdown', (e) => e.preventDefault());
     izbornik.addEventListener('mousedown', (e) => e.preventDefault());
     izbornik.addEventListener('click', (e) => {
+        if (e.target.closest('li[data-vise]') && polje) { polje.dataset.sve = '1'; prikazi(polje); return; }
         const li = e.target.closest('li[data-i]');
         if (li) odaberi(Number(li.dataset.i));
     });
@@ -33,8 +34,8 @@ function izbornikEl() {
     return izbornik;
 }
 
-function opcije(input) {
-    const lista = document.getElementById(input.dataset.prijedlozi);
+function opcije(input, id = input.dataset.prijedlozi) {
+    const lista = document.getElementById(id);
     if (!lista) return [];
     const vidjeno = new Set();
     const out = [];
@@ -47,10 +48,9 @@ function opcije(input) {
     return out;
 }
 
-function filtriraj(input) {
+function filtriraj(input, sve = opcije(input)) {
     const upit = normaliziraj(input.value);
     const rijeci = upit ? upit.split(' ') : [];
-    const sve = opcije(input);
     if (!rijeci.length) return sve.slice(0, NAJVISE);
     const pocinje = [];
     const sadrzi = [];
@@ -96,16 +96,38 @@ function postavi() {
     if (desno > window.innerWidth - 4) izbornik.style.left = Math.max(4, window.innerWidth - 4 - izbornik.offsetWidth) + 'px';
 }
 
+// Uži popis (data-prijedlozi-prvo="id-datalista", npr. sredstva registrirana za odabranu kulturu) ide prvi,
+// a na dnu je "Prikaži sve" koji otvori cijeli popis. Kad u užem popisu nema traženog, odmah se vide ostali.
+function odjeljci(input) {
+    const lista = input.dataset.prijedloziPrvo ? document.getElementById(input.dataset.prijedloziPrvo) : null;
+    const uze = lista ? opcije(input, lista.id) : [];
+    if (!uze.length) return [{ stavke: filtriraj(input) }];
+    const uzi = filtriraj(input, uze);
+    const uUzem = new Set(uze.map((o) => o.vrijednost.toUpperCase()));
+    const ostali = () => filtriraj(input, opcije(input).filter((o) => !uUzem.has(o.vrijednost.toUpperCase())));
+    if (input.dataset.sve === '1') {
+        return [{ naslov: lista.dataset.naslov, stavke: uzi }, { naslov: 'Ostalo', stavke: ostali() }];
+    }
+    if (!uzi.length) {
+        return input.value.trim() ? [{ naslov: 'Nije na popisu „' + lista.dataset.naslov + '”', stavke: ostali() }] : [{ stavke: filtriraj(input) }];
+    }
+    return [{ naslov: lista.dataset.naslov, stavke: uzi, vise: lista.dataset.sve || 'Prikaži sve' }];
+}
+
 function prikazi(input) {
     polje = input;
-    stavke = filtriraj(input);
+    const dijelovi = odjeljci(input).filter((d) => d.stavke.length);
+    stavke = dijelovi.flatMap((d) => d.stavke);
     const ul = izbornikEl();
     const tocno = stavke.length === 1 && stavke[0].vrijednost.toUpperCase() === input.value.trim().toUpperCase();
     if (!stavke.length || tocno) { zatvori(); return; }
     aktivna = -1;
-    ul.innerHTML = stavke.map((s, i) =>
-        `<li data-i="${i}" role="option"><span class="prijedlozi-naziv">${oznaci(s.vrijednost, input.value)}</span>`
-        + (s.opis ? `<span class="prijedlozi-opis">${oznaci(s.opis, '')}</span>` : '') + '</li>').join('');
+    let i = 0;
+    ul.innerHTML = dijelovi.map((d) =>
+        (d.naslov ? `<li class="prijedlozi-naslov" aria-hidden="true">${oznaci(d.naslov, '')}</li>` : '')
+        + d.stavke.map((s) => `<li data-i="${i++}" role="option"><span class="prijedlozi-naziv">${oznaci(s.vrijednost, input.value)}</span>`
+            + (s.opis ? `<span class="prijedlozi-opis">${oznaci(s.opis, '')}</span>` : '') + '</li>').join('')
+        + (d.vise ? `<li class="prijedlozi-vise" data-vise="1">${oznaci(d.vise, '')} ▾</li>` : '')).join('');
     ul.hidden = false;
     ul.scrollTop = 0;
     postavi();
@@ -131,7 +153,7 @@ function odaberi(i) {
 function pomakni(smjer) {
     if (!izbornik || izbornik.hidden || !stavke.length) return;
     aktivna = (aktivna + smjer + stavke.length) % stavke.length;
-    izbornik.querySelectorAll('li').forEach((li, i) => li.classList.toggle('aktivna', i === aktivna));
+    izbornik.querySelectorAll('li[data-i]').forEach((li) => li.classList.toggle('aktivna', Number(li.dataset.i) === aktivna));
     izbornik.querySelector('li.aktivna')?.scrollIntoView({ block: 'nearest' });
 }
 
@@ -140,7 +162,7 @@ export function pokreniPrijedloge() {
 
     document.addEventListener('focusin', (e) => { if (jePolje(e.target)) prikazi(e.target); });
     document.addEventListener('input', (e) => { if (jePolje(e.target) && e.isTrusted) prikazi(e.target); });
-    document.addEventListener('focusout', (e) => { if (e.target === polje) zatvori(); });
+    document.addEventListener('focusout', (e) => { if (e.target === polje) { delete polje.dataset.sve; zatvori(); } });
     document.addEventListener('keydown', (e) => {
         if (e.target !== polje || !izbornik || izbornik.hidden) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); pomakni(1); }

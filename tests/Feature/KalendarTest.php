@@ -148,6 +148,33 @@ class KalendarTest extends TestCase
         $this->assertNull(PlaniraniRad::where('vrsta', 'ostalo')->first()->doza);
     }
 
+    public function test_prijedlozi_prvo_sredstva_registrirana_za_kulturu_i_gnojiva_s_te_kulture(): void
+    {
+        $u = User::factory()->create();
+        $k = $this->kultura($u, 'Kukuruz');
+        $reg = fn (string $kultura, int $dana) => [['kultura' => $kultura, 'karenca_dana' => $dana, 'karenca' => "$dana dana", 'mala_namjena' => false, 'max' => null, 'primjene' => []]];
+        SzbSredstvo::forceCreate(['fis_id' => 11, 'naziv' => 'Herbicid K', 'aktivno' => true, 'detalji' => $reg('Kukuruz', 60), 'detalji_at' => now()]);
+        SzbSredstvo::forceCreate(['fis_id' => 12, 'naziv' => 'ALIETTE FLASH', 'aktivno' => true, 'detalji' => $reg('Krastavac', 3), 'detalji_at' => now()]);
+        SzbSredstvo::forceCreate(['fis_id' => 13, 'naziv' => 'Staro K', 'aktivno' => false, 'detalji' => $reg('Kukuruz', 30), 'detalji_at' => now()]);
+
+        $this->assertSame(['Herbicid K' => 'karenca 60 dana'], \App\Support\PrijedloziZaKulturu::szb($k->id, $u->id));
+        $this->assertSame([], \App\Support\PrijedloziZaKulturu::szb($this->kultura(User::factory()->create())->id, $u->id));   // tuđa kultura
+
+        // gnojiva: ono što je korisnik već stavljao na kukuruz (i prošlih godina), najčešće prvo
+        $lani = $this->kultura($u, 'kukuruz');
+        Gnojidba::create(['user_id' => $u->id, 'kultura_id' => $lani->id, 'datum' => now()->subYear()->toDateString(), 'tip_gnojiva' => 'UREA', 'kolicina_kg_ha' => 150]);
+        Gnojidba::create(['user_id' => $u->id, 'kultura_id' => $lani->id, 'datum' => now()->subYear()->addDay()->toDateString(), 'tip_gnojiva' => 'UREA', 'kolicina_kg_ha' => 100]);
+        Gnojidba::create(['user_id' => $u->id, 'kultura_id' => $k->id, 'datum' => now()->toDateString(), 'tip_gnojiva' => 'KAN', 'kolicina_kg_ha' => 200]);
+        Gnojidba::create(['user_id' => $u->id, 'kultura_id' => $this->kultura($u, 'Pšenica')->id, 'datum' => now()->toDateString(), 'tip_gnojiva' => 'NPK 15-15-15', 'kolicina_kg_ha' => 300]);
+        $this->assertSame(['UREA', 'KAN'], array_keys(\App\Support\PrijedloziZaKulturu::gnojiva($k->id, $u->id)));
+
+        // plan u kalendaru dobiva uži popis uz polje
+        $this->actingAs($u);
+        Livewire::test(KalendarPregled::class)->call('noviPlan')->set('plan.kultura_id', $k->id)
+            ->assertSeeHtml('data-prijedlozi-prvo="plan-za-kulturu"')->assertSeeHtml('<option value="Herbicid K" label="karenca 60 dana">')
+            ->assertDontSeeHtml('<option value="ALIETTE FLASH"');
+    }
+
     public function test_datum_iz_kalendara_i_tudji_plan_se_ne_preuzima(): void
     {
         $u = User::factory()->create();

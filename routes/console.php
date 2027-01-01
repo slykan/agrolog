@@ -20,7 +20,7 @@ Artisan::command('szb:registar', function () {
 
 Schedule::command('szb:registar')->weeklyOn(1, '04:30');
 
-Artisan::command('szb:detalji', function () {
+Artisan::command('szb:detalji {--najvise=60 : koliko ostalih aktivnih sredstava iz registra osvježiti}', function () {
     // detalji registracije (kulture, karenca, broj tretmana) za sredstva iz evidencije zadnjih 150 dana
     $nazivi = \App\Models\Prskanje::where('datum_tretiranja', '>=', now()->subDays(150)->toDateString())->whereNotNull('trgovacki_naziv_sredstva')->distinct()->pluck('trgovacki_naziv_sredstva');
     $n = 0;
@@ -28,8 +28,19 @@ Artisan::command('szb:detalji', function () {
         $s = \App\Models\SzbSredstvo::poNazivu($naziv);
         if ($s && (! $s->detalji_at || $s->detalji_at->lt(now()->subDays(25))) && \App\Support\ProvjeraSzb::detalji($s) !== null) { $n++; usleep(300000); }
     }
+    // ostala aktivna sredstva (najprije ona bez detalja, pa najstarija): za prijedloge "registrirano za odabranu kulturu"
+    $ostala = \App\Models\SzbSredstvo::where('aktivno', true)
+        ->where(fn ($q) => $q->whereNull('detalji_at')->orWhere('detalji_at', '<', now()->subDays(25)))
+        ->orderByRaw('detalji_at IS NOT NULL')->orderBy('detalji_at')->limit(max(0, (int) $this->option('najvise')))->get();
+    foreach ($ostala as $s) {
+        if (\Illuminate\Support\Facades\Cache::has('fis-nedostupan')) {
+            break;
+        }
+        if (\App\Support\ProvjeraSzb::detalji($s) !== null && $s->detalji_at?->gt(now()->subMinute())) { $n++; }
+        usleep(300000);
+    }
     $this->info("Osvježeno sredstava: $n");
-})->purpose('Dohvati iz FIS-a detalje registracije za sredstva iz evidencije');
+})->purpose('Dohvati iz FIS-a detalje registracije za sredstva iz evidencije i dio ostalih iz registra');
 
 Schedule::command('szb:detalji')->dailyAt('05:00');
 
