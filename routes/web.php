@@ -25,6 +25,7 @@ Route::post('/oglas/{oglas}/{mjesto}/prikaz', [\App\Http\Controllers\OglasContro
 Route::get('/oglas/{oglas}/{mjesto}/klik', [\App\Http\Controllers\OglasController::class, 'klik'])->name('oglas.klik');
 Route::view('/kolacici', 'pravno.kolacici')->name('kolacici');
 Route::view('/brisanje-racuna', 'pravno.brisanje')->name('brisanje');
+Route::view('/izvori-podataka', 'pravno.izvori')->name('izvori');   // Google Play: izvori službenih podataka + napomena da nismo državna aplikacija
 Route::view('/android', 'pravno.android')->name('android');
 Route::view('/azuriranje', 'pravno.azuriranje')->name('azuriranje');   // push "nova verzija" vodi ovamo
 Route::get('/widget/danas', [\App\Http\Controllers\WidgetController::class, 'danas'])->name('widget.danas');   // Android widget AgroLog danas (kolačići aplikacije)
@@ -67,6 +68,7 @@ Route::get('/sitemap.xml', function () {
         ['loc' => route('uvjeti'), 'priority' => '0.3', 'changefreq' => 'yearly'],
         ['loc' => route('kolacici'), 'priority' => '0.3', 'changefreq' => 'yearly'],
         ['loc' => route('brisanje'), 'priority' => '0.3', 'changefreq' => 'yearly'],
+        ['loc' => route('izvori'), 'priority' => '0.4', 'changefreq' => 'yearly'],
     ];
     $urls[] = ['loc' => route('alati'), 'priority' => '0.9', 'changefreq' => 'monthly'];
     foreach (array_keys(SadrzajController::ALATI) as $s) {

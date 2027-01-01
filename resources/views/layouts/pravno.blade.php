@@ -33,6 +33,7 @@
             <a href="{{ route('privacy') }}" class="text-green-700 hover:underline">Pravila privatnosti</a>
             <a href="{{ route('kolacici') }}" class="text-green-700 hover:underline">Pravila o kolačićima</a>
             <a href="{{ route('brisanje') }}" class="text-green-700 hover:underline">Brisanje računa</a>
+            <a href="{{ route('izvori') }}" class="text-green-700 hover:underline">Izvori podataka</a>
         </nav>
     </main>
 

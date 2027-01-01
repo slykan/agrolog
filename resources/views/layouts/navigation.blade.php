@@ -121,6 +121,9 @@
                         <x-dropdown-link :href="route('docs')">
                             Upute
                         </x-dropdown-link>
+                        <x-dropdown-link :href="route('izvori')">
+                            Izvori podataka
+                        </x-dropdown-link>
 
                         @can('admin')
                             <x-dropdown-link :href="route('admin.korisnici')">
@@ -232,6 +235,9 @@
                 @endif
                 <x-responsive-nav-link :href="route('docs')">
                     Upute
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('izvori')">
+                    Izvori podataka
                 </x-responsive-nav-link>
 
                 @can('admin')

@@ -61,6 +61,7 @@
                     <a href="{{ route('privacy') }}" class="hover:text-white transition">Pravila privatnosti</a>
                     <a href="{{ route('kolacici') }}" class="hover:text-white transition">Pravila o kolačićima</a>
                     <a href="{{ route('brisanje') }}" class="hover:text-white transition">Brisanje računa</a>
+                    <a href="{{ route('izvori') }}" class="hover:text-white transition">Izvori podataka</a>
                     <button type="button" onclick="window.dispatchEvent(new CustomEvent('agro-kolacici'))" class="hover:text-white transition">Postavke kolačića</button>
                 </div>
                 <span class="text-xs text-gray-500 text-center">© {{ date('Y') }} AgroLog. Sva prava pridržana. Izradio <a href="https://on-click.hr" target="_blank" class="hover:text-white transition">@on-click.hr</a></span>
