@@ -12,6 +12,8 @@
     <!-- widget -->
     <string name="widget_danas">AgroLog danas</string>
     <string name="widget_danas_mali">AgroLog danas (malo)</string>
-    <string name="widget_danas_opis">Radovi iz kalendara, karence i brzi unos</string>
+    <string name="widget_danas_opis">Svi radovi iz kalendara i karence (popis ili kalendar), brzi unos</string>
+    <string name="widget_kalendar">AgroLog kalendar</string>
+    <string name="widget_kalendar_opis">Mjesec s upisanim i planiranim radovima; dodir na dan pokaže poslove</string>
     <string name="widget_danas_mali_opis">Broj poslova za danas i karenci</string>
 </resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jedan dan u kalendaru widgeta: broj (danas u krugu), ispod do 3 točkice u boji kategorije i "+" kad ih je više -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/d_celija" android:layout_width="match_parent" android:layout_height="40dp"
+    android:gravity="center" android:orientation="vertical">
+    <TextView android:id="@+id/d_broj" android:layout_width="22dp" android:layout_height="20dp" android:gravity="center"
+        android:textColor="#1F2A24" android:textSize="12sp" android:includeFontPadding="false" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="11dp" android:orientation="horizontal" android:gravity="center">
+        <TextView android:id="@+id/d_t1" style="@style/KalendarTocka" />
+        <TextView android:id="@+id/d_t2" style="@style/KalendarTocka" />
+        <TextView android:id="@+id/d_t3" style="@style/KalendarTocka" />
+        <TextView android:id="@+id/d_vise" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="+" android:textSize="8sp" android:textStyle="bold" android:includeFontPadding="false" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

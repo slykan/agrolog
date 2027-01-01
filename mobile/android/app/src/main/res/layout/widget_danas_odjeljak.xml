@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Naslov odjeljka u popisu widgeta: RADOVI / KARENCA (NE BRATI) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/odjeljak" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="10sp" android:letterSpacing="0.06" android:textColor="#6B7C72" />

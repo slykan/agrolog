@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Red u popisu widgeta "AgroLog danas" (posao ili karenca); razmak ispod je padding jer ListView ne poštuje margine -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/red_okvir" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="4dp">
+    <LinearLayout android:id="@+id/red" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="8dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+        android:background="@drawable/widget_red_svijetli">
+        <TextView android:id="@+id/red_crta" android:layout_width="4dp" android:layout_height="28dp"
+            android:background="@drawable/widget_crta_zelena" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:layout_marginStart="9dp">
+            <TextView android:id="@+id/red_naslov" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="13sp" android:textColor="#1F2A24" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/red_opis" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="11sp" android:textColor="#6B7C72" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <TextView android:id="@+id/red_oznaka" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+</FrameLayout>

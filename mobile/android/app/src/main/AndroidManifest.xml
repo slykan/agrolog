@@ -54,7 +54,7 @@
                 <data android:pathPrefix="/upute" />
             </intent-filter>
         </activity>
-        <!-- widget "AgroLog danas": veliki (radovi + karence + gumbi) i mali 2×2 (brojke) -->
+        <!-- widgeti: "AgroLog danas" (popis s klizačem ili kalendar), "AgroLog kalendar" (isti, zadano kalendar) i mali 2×2 (brojke) -->
         <receiver android:name=".DanasWidget" android:exported="false" android:label="@string/widget_danas">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -62,6 +62,14 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_danas_info" />
         </receiver>
+        <receiver android:name=".DanasWidgetKalendar" android:exported="false" android:label="@string/widget_kalendar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_danas_kalendar_info" />
+        </receiver>
+        <service android:name=".DanasWidgetServis" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <service android:name=".DanasKalendarServis" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <activity android:name=".DanasWidgetDan" android:exported="false" android:excludeFromRecents="true" android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar" />
         <receiver android:name=".DanasWidgetMali" android:exported="false" android:label="@string/widget_danas_mali">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_danas_mali_info" />

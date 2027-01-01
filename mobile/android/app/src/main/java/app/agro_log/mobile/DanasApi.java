@@ -15,12 +15,15 @@ import org.json.JSONObject;
 final class DanasApi {
     private DanasApi() {}
 
-    /** @return {prijavljen, datum, radovi[], radova, danas, kasni, karence[], karenci, prva_karenca} ili null bez mreže */
-    static JSONObject podaci() {
+    /** @return {prijavljen, datum, radovi[], radova, danas, kasni, karence[], karenci, prva_karenca, kalendar} ili null bez mreže */
+    static JSONObject podaci() { return podaci(null); }
+
+    /** @param mjesec Y-m za kalendarski prikaz (odgovor ima i kalendar.dani), ili null */
+    static JSONObject podaci(String mjesec) {
         HttpURLConnection c = null;
         try {
             CookieManager cm = CookieManager.getInstance();
-            c = (HttpURLConnection) new URL(NavigationPolicy.ORIGIN + "/widget/danas").openConnection();
+            c = (HttpURLConnection) new URL(NavigationPolicy.ORIGIN + "/widget/danas" + (mjesec != null && mjesec.matches("\\d{4}-\\d{2}") ? "?mjesec=" + mjesec : "")).openConnection();
             c.setConnectTimeout(10000);
             c.setReadTimeout(15000);
             c.setInstanceFollowRedirects(false);

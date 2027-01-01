@@ -12,7 +12,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Postavke widgeta "AgroLog danas" (⚙ na widgetu, ili dugi pritisak → Postavke widgeta): pozadina svijetla, tamna ili prozirna.
+ * Postavke widgeta "AgroLog danas" / "AgroLog kalendar" (⚙ na widgetu, ili dugi pritisak → Postavke widgeta):
+ * prikaz (popis s klizačem ili mjesečni kalendar) i pozadina svijetla, tamna ili prozirna.
  * Služi i kao configure aktivnost (vraća RESULT_OK s ID-em widgeta).
  */
 public class DanasWidgetPostavke extends Activity {
@@ -28,11 +29,29 @@ public class DanasWidgetPostavke extends Activity {
         LinearLayout k = new LinearLayout(this);
         k.setOrientation(LinearLayout.VERTICAL);
         k.setPadding((int) (24 * dp), (int) (20 * dp), (int) (24 * dp), (int) (16 * dp));
-        TextView naslov = new TextView(this);
-        naslov.setText("Pozadina widgeta");
-        naslov.setTextSize(18);
-        naslov.setTextColor(Color.parseColor("#033728"));
-        naslov.setPadding(0, 0, 0, (int) (12 * dp));
+        // prikaz: samo veliki widget (mali 2×2 ima samo brojke)
+        AppWidgetManager am = AppWidgetManager.getInstance(this);
+        android.appwidget.AppWidgetProviderInfo info = am.getAppWidgetInfo(widgetId);
+        boolean veliki = info == null || info.provider == null || !DanasWidgetMali.class.getName().equals(info.provider.getClassName());
+        if (veliki) {
+            k.addView(naslov("Prikaz", dp));
+            boolean kal = DanasWidget.kalendar(this, widgetId);
+            String[] prikazi = {"Popis (svi radovi, pomicanje prstom)", "Kalendar (mjesec, dodir na dan)"};
+            for (int i = 0; i < prikazi.length; i++) {
+                final boolean izborKal = i == 1;
+                Button b = new Button(this);
+                b.setText((izborKal == kal ? "✓ " : "") + prikazi[i]);
+                b.setAllCaps(false);
+                b.setGravity(Gravity.CENTER);
+                b.setOnClickListener(v -> {
+                    getSharedPreferences(DanasWidget.PREFS, Context.MODE_PRIVATE).edit().putBoolean("prikaz_" + widgetId, izborKal).putInt("mjesec_" + widgetId, 0).apply();
+                    spremi(DanasWidget.pozadina(this, widgetId));
+                });
+                k.addView(b, new LinearLayout.LayoutParams(-1, -2));
+            }
+        }
+        TextView naslov = naslov("Pozadina widgeta", dp);
+        if (veliki) naslov.setPadding(0, (int) (16 * dp), 0, (int) (12 * dp));
         k.addView(naslov);
 
         int trenutna = DanasWidget.pozadina(this, widgetId);
@@ -47,6 +66,15 @@ public class DanasWidgetPostavke extends Activity {
             k.addView(b, new LinearLayout.LayoutParams(-1, -2));
         }
         setContentView(k);
+    }
+
+    private TextView naslov(String t, float dp) {
+        TextView n = new TextView(this);
+        n.setText(t);
+        n.setTextSize(18);
+        n.setTextColor(Color.parseColor("#033728"));
+        n.setPadding(0, 0, 0, (int) (12 * dp));
+        return n;
     }
 
     private void spremi(int izbor) {
