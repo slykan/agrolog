@@ -21,6 +21,12 @@ class Parcela extends Model
      */
     protected static function booted(): void
     {
+        // nova lokacija = županija se ponovno određuje (savjetodavna:dohvati, App\Support\Savjetodavna::popuniZupanije)
+        static::saving(function (Parcela $p) {
+            if ($p->isDirty(['lat', 'lng'])) {
+                $p->zupanija = null;
+            }
+        });
         static::deleting(function (Parcela $p) {
             if ($p->imaZapise()) {
                 throw new \LogicException('Parcela ' . $p->arkod_broj . ' ima zapise u evidenciji i ne smije se obrisati; arhivirajte je.');

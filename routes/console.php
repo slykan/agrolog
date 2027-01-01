@@ -141,3 +141,13 @@ Artisan::command('ndvi:dohvati {--parcela= : samo ova parcela (id)}', function (
 })->purpose('Dohvati NDVI parcela iz Sentinel-2 snimaka');
 
 Schedule::command('ndvi:dohvati')->dailyAt('03:15')->timezone('Europe/Zagreb')->withoutOverlapping(180)->runInBackground();
+
+Artisan::command('savjetodavna:dohvati', function () {
+    // županije parcela, nove preporuke Savjetodavne službe i push korisnicima iz iste županije
+    $z = \App\Support\Savjetodavna::popuniZupanije();
+    $n = \App\Support\Savjetodavna::uvezi();
+    $p = \App\Support\Savjetodavna::posalji();
+    $this->info("Županija parcela: $z, novih preporuka: $n, push korisnicima: $p");
+})->purpose('Preporuke za zaštitu bilja sa savjetodavna.mps.hr i push po županiji');
+
+Schedule::command('savjetodavna:dohvati')->hourlyAt(20)->between('07:00', '21:00')->timezone('Europe/Zagreb')->withoutOverlapping();

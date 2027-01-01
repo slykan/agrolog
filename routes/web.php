@@ -118,6 +118,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/plavi-dizel', fn() => view('plavi-dizel'))->name('plavi-dizel');
     Route::get('/potpore', fn() => view('potpore'))->name('potpore');
     Route::get('/kalendar', fn() => view('kalendar'))->name('kalendar');
+    Route::get('/savjetodavna', [\App\Http\Controllers\SavjetodavnaController::class, 'index'])->name('savjetodavna');
     Route::get('/prskanje/izvoz.csv', [EvidencijaIzvozController::class, 'prskanja'])->name('prskanje.csv');
     Route::get('/parcele/{parcela}/arkod', ParcelaArkodController::class)->name('parcela.arkod');
     Route::get('/parcele/{parcela}/ndvi', [\App\Http\Controllers\NdviController::class, 'show'])->name('parcela.ndvi');

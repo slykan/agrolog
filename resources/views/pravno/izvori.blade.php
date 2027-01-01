@@ -32,6 +32,7 @@
         <ul class="{{ $lista }}">
             <li><strong>Vremenska prognoza</strong>: Open-Meteo, <a href="https://open-meteo.com/" class="{{ $a }}" target="_blank" rel="noopener">open-meteo.com</a>.</li>
             <li><strong>Satelitske snimke i NDVI</strong>: program Copernicus Europske unije (Sentinel-2), <a href="https://dataspace.copernicus.eu/" class="{{ $a }}" target="_blank" rel="noopener">dataspace.copernicus.eu</a>.</li>
+            <li><strong>Granice županija</strong> (za preporuke Savjetodavne službe po županiji): geoBoundaries, CC BY 4.0, <a href="https://www.geoboundaries.org/" class="{{ $a }}" target="_blank" rel="noopener">geoboundaries.org</a>. Županija se određuje na našem serveru, koordinate se nikamo ne šalju.</li>
         </ul>
     </section>
 
