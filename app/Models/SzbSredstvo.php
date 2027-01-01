@@ -14,7 +14,8 @@ class SzbSredstvo extends Model
     /** Sredstvo po trgovačkom nazivu (bez obzira na velika/mala slova i razmake), ili po starom nazivu. */
     public static function poNazivu(?string $naziv): ?self
     {
-        $naziv = mb_strtoupper(trim(preg_replace('/\s+/u', ' ', (string) $naziv)));
+        // navodnici oko naziva (npr. 'ADENGO' ili ´CORAGEN 20 SC´ prepisano s etikete) ne smetaju
+        $naziv = mb_strtoupper(preg_replace('/^[\s"\'`´‘’‚„“”«»]+|[\s"\'`´‘’‚„“”«»]+$/u', '', preg_replace('/\s+/u', ' ', (string) $naziv)));
         if ($naziv === '') {
             return null;
         }

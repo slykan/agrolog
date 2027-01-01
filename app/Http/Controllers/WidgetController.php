@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 /**
  * GET /widget/danas: podaci za Android widget "AgroLog danas" (prijava = kolačići iz WebViewa aplikacije).
- * Radovi iz kalendara (kasne + danas + idućih 7 dana) i karence u tijeku. Neprijavljen korisnik dobije prijavljen=false.
+ * Radovi iz kalendara (kasne, danas i do 60 dana unaprijed), karence u tijeku i, uz ?mjesec=Y-m, svi događaji tog mjeseca po danima. Neprijavljen korisnik dobije prijavljen=false.
  */
 class WidgetController extends Controller
 {
@@ -23,9 +23,10 @@ class WidgetController extends Controller
         }
 
         $danas = now()->startOfDay();
+        // svi otvoreni planovi: kasne, danas i do 60 dana unaprijed (widget ih lista s klizačem; stari widget s 3 reda uzme prva tri)
         $planovi = PlaniraniRad::where('user_id', $user->id)->otvoreni()
-            ->whereDate('datum', '<=', $danas->copy()->addDays(7))
-            ->with('kultura.parcela')->orderBy('datum')->orderBy('id')->get();
+            ->whereDate('datum', '<=', $danas->copy()->addDays(60))
+            ->with('kultura.parcela')->orderBy('datum')->orderBy('id')->limit(50)->get();
 
         $radovi = $planovi->map(function (PlaniraniRad $p) use ($danas) {
             $dana = (int) $danas->diffInDays($p->datum->copy()->startOfDay(), false);
@@ -66,14 +67,41 @@ class WidgetController extends Controller
         return response()->json([
             'prijavljen' => true,
             'datum' => $danas->format('d.m.'),
-            'radovi' => $radovi->take(3)->values(),
+            'radovi' => $radovi->values(),
             'radova' => $radovi->count(),
             'danas' => $danasIliKasni,
             'kasni' => $radovi->where('boja', 'crveno')->count(),
-            'karence' => $karence->take(2)->values(),
+            'karence' => $karence->take(20)->values(),
             'karenci' => $karence->count(),
             'prva_karenca' => $karence->first(),
+            'kalendar' => $this->kalendar($user, $request->query('mjesec')),
         ]);
+    }
+
+    /**
+     * Mjesec za widget u načinu kalendara (?mjesec=Y-m): svi događaji iz App\Support\Kalendar po danima mreže
+     * (od ponedjeljka prije 1. do nedjelje nakon zadnjeg dana). Bez parametra null.
+     *
+     * @return array{mjesec: string, dani: array<string, array<int, array{naslov: string, opis: string, boja: string, url: ?string, plan: bool, kasni: bool}>>}|null
+     */
+    private function kalendar($user, $mjesec): ?array
+    {
+        if (! is_string($mjesec) || ! preg_match('/^(\d{4})-(\d{2})$/', $mjesec, $m) || (int) $m[2] < 1 || (int) $m[2] > 12) {
+            return null;
+        }
+        $prvi = \Illuminate\Support\Carbon::create((int) $m[1], (int) $m[2], 1)->startOfDay();
+        $dani = \App\Support\Kalendar::dogadaji($user, $prvi->copy()->startOfWeek(\Illuminate\Support\Carbon::MONDAY), $prvi->copy()->endOfMonth()->endOfWeek(\Illuminate\Support\Carbon::SUNDAY))
+            ->groupBy('datum')
+            ->map(fn ($lista) => $lista->map(fn ($e) => [
+                'naslov' => $e['naslov'],
+                'opis' => collect([$e['kultura'], $e['parcela'], $e['detalj']])->filter()->implode(' · '),
+                'boja' => $e['boja'],
+                'url' => $e['link'],
+                'plan' => (bool) $e['plan_id'],
+                'kasni' => $e['stanje'] === 'kasni',
+            ])->values());
+
+        return ['mjesec' => $prvi->format('Y-m'), 'dani' => $dani];
     }
 
     private static function parcela($parcela): string
