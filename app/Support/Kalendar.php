@@ -30,6 +30,7 @@ class Kalendar
         'rad' => ['Ostali radovi', '#a24ea8'],
         'karenca' => ['Karence', '#d97706'],
         'mehanizacija' => ['Mehanizacija', '#64748b'],
+        'tlo' => ['Analiza tla', '#8b5e34'],
         'preporuka' => ['Preporuke', '#0d9488'],
         'plan' => ['Planirano', '#334155'],
     ];
@@ -115,6 +116,19 @@ class Kalendar
                 $d->push(['datum' => $s->datum->format('Y-m-d'), 'grupa' => 'mehanizacija', 'boja' => self::GRUPE['mehanizacija'][1],
                     'naslov' => 'Servis: ' . ($s->stroj?->naziv ?? 'stroj'), 'detalj' => $s->opis, 'kultura' => null, 'parcela' => null, 'kultura_id' => null, 'parcela_id' => null,
                     'link' => route('mehanizacija'), 'stanje' => null, 'plan_id' => null]);
+            }
+        }
+
+        if ($ima('tlo')) {
+            // istek zadnje analize tla parcele (vrijedi 4 godine)
+            foreach (Parcela::where('user_id', $uid)->aktivne()->when($parcelaId, fn ($q) => $q->whereKey($parcelaId))->with('zadnjaAnalizaTla')->whereHas('analizeTla')->get() as $p) {
+                $a = $p->zadnjaAnalizaTla;
+                if ($a && $a->vrijediDo()->between($od, $do)) {
+                    $d->push(['datum' => $a->vrijediDo()->format('Y-m-d'), 'grupa' => 'tlo', 'boja' => self::GRUPE['tlo'][1],
+                        'naslov' => 'Istječe analiza tla', 'detalj' => 'zadnja ' . $a->datum->format('d.m.Y.'), 'kultura' => null,
+                        'parcela' => Parcela::oznaka($p->arkod_broj, $p->rucno_ucrtana, $p->naziv), 'kultura_id' => null, 'parcela_id' => $p->id,
+                        'link' => route('parcela.analiza-tla', $p), 'stanje' => $a->vrijediDo()->lt($danas) ? 'kasni' : null, 'plan_id' => null]);
+                }
             }
         }
 

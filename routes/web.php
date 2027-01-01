@@ -122,6 +122,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/prskanje/izvoz.csv', [EvidencijaIzvozController::class, 'prskanja'])->name('prskanje.csv');
     Route::get('/parcele/{parcela}/arkod', ParcelaArkodController::class)->name('parcela.arkod');
     Route::get('/parcele/{parcela}/ndvi', [\App\Http\Controllers\NdviController::class, 'show'])->name('parcela.ndvi');
+    Route::get('/parcele/{parcela}/analiza-tla', [\App\Http\Controllers\AnalizaTlaController::class, 'show'])->name('parcela.analiza-tla');
+    Route::post('/parcele/{parcela}/analiza-tla', [\App\Http\Controllers\AnalizaTlaController::class, 'spremi'])->middleware('throttle:30,1')->name('parcela.analiza-tla.spremi');
+    Route::delete('/analiza-tla/{analiza}', [\App\Http\Controllers\AnalizaTlaController::class, 'obrisi'])->name('analiza-tla.obrisi');
     Route::get('/parcele/{parcela}/ndvi/{datum}.png', [\App\Http\Controllers\NdviController::class, 'slika'])->middleware('throttle:300,1')->name('parcela.ndvi.slika');
     Route::get('/skladiste', fn() => view('skladiste'))->name('skladiste');
     Route::get('/mehanizacija', fn() => view('mehanizacija'))->name('mehanizacija');

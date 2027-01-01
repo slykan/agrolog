@@ -50,7 +50,7 @@ class ParcelaManager extends Component
     {
         // Sortiraj po datumu unosa, najnovija prva
         $sve = Parcela::where('user_id', auth()->id())->aktivne()
-            ->with(['kulture' => fn($q) => $q->withCount(['gnojidbe', 'prskanja', 'berbe'])
+            ->with(['zadnjaAnalizaTla', 'kulture' => fn($q) => $q->withCount(['gnojidbe', 'prskanja', 'berbe'])
                 ->orderByRaw('zavrsena_at IS NOT NULL')->orderByDesc('godina')->orderByDesc('zavrsena_at')->orderBy('naziv')])
             ->orderByDesc('created_at')
             ->get();

@@ -109,6 +109,12 @@
                             🛰 NDVI @if($parcela->ndvi_zadnji !== null)<b style="color: {{ \App\Support\Copernicus::boja($parcela->ndvi_zadnji) }}">{{ \App\Support\NdviDohvat::broj($parcela->ndvi_zadnji) }}</b>@endif
                         </a>
                     @endif
+                    {{-- analiza tla (vrijedi 4 godine): siva = nije upisana, zelena = vrijedi, žuta = ističe unutar 90 dana, crvena = istekla --}}
+                    @php $tlo = $parcela->zadnjaAnalizaTla; $tloStatus = $tlo?->status(); @endphp
+                    <a href="{{ route('parcela.analiza-tla', $parcela) }}" class="text-xs rounded-full px-2 py-0.5 border flex items-center gap-1 {{ match ($tloStatus) { 'ok' => 'border-green-200 bg-white text-green-800 hover:border-green-600', 'uskoro' => 'border-amber-300 bg-amber-50 text-amber-800 hover:border-amber-500', 'isteklo' => 'border-red-300 bg-red-50 text-red-700 hover:border-red-500', default => 'border-gray-200 bg-white text-gray-600 hover:border-green-600' } }}"
+                       title="{{ $tlo ? 'Zadnja analiza tla ' . $tlo->datum->format('d.m.Y.') . ', vrijedi do ' . $tlo->vrijediDo()->format('d.m.Y.') : 'Upišite datum i rezultate zadnje analize tla' }}">
+                        🧪 @if(! $tlo) Analiza tla @elseif($tloStatus === 'isteklo') Analiza tla istekla @else Tlo do {{ $tlo->vrijediDo()->format('d.m.Y.') }} @endif
+                    </a>
                     @if($parcela->arkod_povrsina_ha !== null && (float) $parcela->povrsina_ha > (float) $parcela->arkod_povrsina_ha + 0.005)
                         <span class="text-xs text-amber-700" title="Upisana površina veća je od površine u ARKOD-u">ARKOD: {{ number_format($parcela->arkod_povrsina_ha, 2) }} ha</span>
                     @endif

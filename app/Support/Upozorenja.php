@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * Obavijesti uz zvono u izborniku: rokovi mehanizacije, zapisi za dopuniti (evidencija 2027.) i skladište pri kraju.
+ * Obavijesti uz zvono u izborniku: rokovi mehanizacije, analiza tla pred istekom, zapisi za dopuniti (evidencija 2027.) i skladište pri kraju.
  * Svaka stavka: naslov, kratki tekst, poveznica "Više" i razina (crveno = hitno, žuto = upozorenje).
  */
 class Upozorenja
@@ -95,6 +95,21 @@ class Upozorenja
                     'razina' => 'zuto',
                 ]);
             }
+        }
+
+        // analiza tla (vrijedi 4 godine): ističe unutar 90 dana ili je istekla, zadnja analiza svake aktivne parcele
+        foreach (\App\Models\Parcela::where('user_id', $user->id)->aktivne()->with('zadnjaAnalizaTla')->whereHas('analizeTla')->get() as $p) {
+            $a = $p->zadnjaAnalizaTla;
+            if (! $a || $a->status() === 'ok') {
+                continue;
+            }
+            $stavke->push([
+                'kljuc' => 'tlo-' . $p->id . '-' . $a->id . '-' . $a->status(),
+                'naslov' => 'Analiza tla: ' . \App\Models\Parcela::kratko($p->arkod_broj, $p->naziv),
+                'tekst' => ($a->status() === 'isteklo' ? 'Istekla ' : 'Ističe ') . $a->vrijediDo()->format('d.m.Y.') . ' (zadnja ' . $a->datum->format('d.m.Y.') . ')',
+                'link' => route('parcela.analiza-tla', $p),
+                'razina' => $a->status() === 'isteklo' ? 'crveno' : 'zuto',
+            ]);
         }
 
         // plavi dizel: 80 %, 90 %, prekoračenje i neiskorištene litre u prosincu

@@ -34,6 +34,10 @@ class Parcela extends Model
         });
     }
 
+    public function analizeTla() { return $this->hasMany(AnalizaTla::class)->orderByDesc('datum')->orderByDesc('id'); }
+
+    public function zadnjaAnalizaTla() { return $this->hasOne(AnalizaTla::class)->ofMany(['datum' => 'max', 'id' => 'max']); }
+
     public function imaZapise(): bool
     {
         // evidencija ili troškovi/prihod bilo koje kulture (i završene) — sve to ide u izvještaje i troškove
