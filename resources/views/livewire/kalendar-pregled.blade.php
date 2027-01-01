@@ -176,8 +176,14 @@
                     @php $lista = $dogadaji[$d] ?? collect(); $vrijeme = $prognoza[$d] ?? null; $karenca = $podKarencom[$d] ?? []; @endphp
                     @continue($lista->isEmpty() && ! $vrijeme && $d !== $danas)
                     @php $imaDana = true; @endphp
+                    {{-- lijevi rub u boji kategorija tog dana (više kategorija = pruge jedna ispod druge) --}}
+                    @php $boje = $lista->pluck('boja')->unique()->values(); $n = max(1, $boje->count()); @endphp
                     <button type="button" wire:click="odaberi('{{ $d }}')" wire:key="m-{{ $d }}"
-                            class="block w-full rounded-lg border p-3 text-left {{ $d === $dan ? 'border-green-600 bg-green-50' : 'border-gray-200 bg-white' }}">
+                            class="relative block w-full overflow-hidden rounded-lg border p-3 text-left {{ $boje->isNotEmpty() ? 'pl-4' : '' }} {{ $d === $dan ? 'border-green-600 bg-green-50' : 'border-gray-200 bg-white' }}">
+                        @if($boje->isNotEmpty())
+                            <span class="absolute inset-y-0 left-0 w-1.5" aria-hidden="true"
+                                  style="background: linear-gradient(to bottom, {{ $boje->map(fn ($b, $i) => $b . ' ' . round($i * 100 / $n) . '% ' . round(($i + 1) * 100 / $n) . '%')->implode(', ') }})"></span>
+                        @endif
                         <span class="flex items-center justify-between">
                             <span class="text-sm font-semibold text-gray-800">{{ $d === $danas ? 'Danas · ' : '' }}{{ $danUTjednu($d) }} {{ $hrDatum($d) }}</span>
                             @if($vrijeme)
@@ -187,9 +193,11 @@
                             @endif
                         </span>
                         @foreach($lista as $e)
-                            <span class="mt-1.5 flex items-start gap-2 text-sm">
-                                <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full {{ $e['plan_id'] ? 'border-2 border-dashed bg-white' : '' }}" style="{{ $e['plan_id'] ? 'border-color:' . $e['boja'] : 'background:' . $e['boja'] }}"></span>
+                            {{-- svaki posao: crta u boji kategorije (isprekidana = planirano) i lagana podloga iste boje --}}
+                            <span class="mt-2 flex items-start gap-2 rounded-md py-1.5 pe-2 ps-2.5 text-sm"
+                                  style="border-left: 4px {{ $e['plan_id'] ? 'dashed' : 'solid' }} {{ $e['boja'] }}; background: {{ $e['boja'] }}14">
                                 <span class="min-w-0">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wide" style="color: {{ $e['boja'] }}">{{ $grupeSve[$e['grupa']][0] ?? '' }}</span>
                                     <span class="text-gray-800">{{ $e['naslov'] }}</span>
                                     @if($e['stanje'] === 'kasni')<span class="ms-1 text-xs font-medium text-red-600">kasni</span>@endif
                                     @if($e['kultura'] || $e['parcela'])<span class="block text-xs text-gray-500">{{ collect([$e['kultura'], $e['parcela']])->filter()->implode(' · ') }}</span>@endif
