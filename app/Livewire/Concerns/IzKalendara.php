@@ -31,7 +31,7 @@ trait IzKalendara
         }
         if ($plan) {
             $this->planId = $plan->id;
-            $this->planOpis = $plan->naslov() . ($plan->napomena ? ' · ' . $plan->napomena : '');
+            $this->planOpis = collect([$plan->naslov(), $plan->dozaTekst(), $plan->napomena])->filter()->implode(' · ');
             if ($plan->kultura_id) {
                 $this->form['kultura_id'] = $plan->kultura_id;
             }

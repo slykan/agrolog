@@ -111,6 +111,43 @@ class KalendarTest extends TestCase
         $this->assertSame(Prskanje::first()->id, $plan->zapis_id);
     }
 
+    public function test_plan_iz_fisa_s_dozom_provjerom_i_potvrdom_prije_upisa(): void
+    {
+        $u = User::factory()->create();
+        $k = $this->kultura($u, 'Pšenica');
+        SzbSredstvo::forceCreate(['fis_id' => 7, 'naziv' => 'Fungicid Y', 'detalji' => [['kultura' => 'Pšenica', 'karenca_dana' => 21, 'karenca' => '21 dan', 'mala_namjena' => false, 'max' => null, 'primjene' => []]], 'detalji_at' => now()]);
+        $this->actingAs($u);
+        $dan = now()->addDays(3);
+
+        // plan prskanja: sredstvo iz registra FIS-a, provjera registracije i karence od planiranog dana, doza
+        $t = Livewire::test(KalendarPregled::class)
+            ->call('noviPlan', $dan->toDateString())
+            ->set('plan.kultura_id', $k->id)->set('plan.opis', 'Fungicid Y')->set('plan.doza', '1.25')
+            ->assertSee('Registriran za kulturu Pšenica')
+            ->assertSee('ne prije ' . $dan->copy()->addDays(21)->format('d.m.Y.'))
+            ->assertSeeHtml('data-prijedlozi="szb-sredstva"')
+            ->call('spremiPlan')->assertHasNoErrors();
+        $plan = PlaniraniRad::firstOrFail();
+        $this->assertSame('1.250', $plan->doza);
+        $this->assertSame('1,25 l/ha', $plan->dozaTekst());
+
+        // "Odrađeno, upiši" traži potvrdu; forma se samo popuni, ništa se ne sprema bez klika na Spremi
+        $t->call('odaberi', $dan->toDateString())->assertSeeHtml('wire:confirm="Jeste li obavili ovaj posao?');
+        Livewire::withQueryParams(['plan' => $plan->id])->test(PrskanjeTable::class)
+            ->assertSet('form.trgovacki_naziv_sredstva', 'Fungicid Y')->assertSet('form.kolicina_sredstva_l_ha', '1.25');
+        $this->assertSame(0, Prskanje::count());
+        $this->assertNull($plan->fresh()->obavljeno_at);
+
+        // gnojidba: doza u kg/ha prenosi se u formu
+        $g = PlaniraniRad::create(['user_id' => $u->id, 'kultura_id' => $k->id, 'datum' => now()->toDateString(), 'vrsta' => 'gnojidba', 'opis' => 'KAN', 'doza' => 200]);
+        Livewire::withQueryParams(['plan' => $g->id])->test(GnojidbaTable::class)
+            ->assertSet('form.tip_gnojiva', 'KAN')->assertSet('form.kolicina_kg_ha', '200');
+
+        // doza se ne sprema uz vrstu koja je nema
+        Livewire::test(KalendarPregled::class)->call('noviPlan')->set('plan.vrsta', 'ostalo')->set('plan.opis', 'Kupiti mreže')->set('plan.doza', '5')->call('spremiPlan');
+        $this->assertNull(PlaniraniRad::where('vrsta', 'ostalo')->first()->doza);
+    }
+
     public function test_datum_iz_kalendara_i_tudji_plan_se_ne_preuzima(): void
     {
         $u = User::factory()->create();

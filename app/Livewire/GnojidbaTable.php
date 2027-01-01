@@ -58,6 +58,9 @@ class GnojidbaTable extends Component
                 $this->form['tip_gnojiva'] = $plan->opis;
                 $this->updatedFormTipGnojiva($plan->opis);
             }
+            if ($plan?->doza !== null) {
+                $this->form['kolicina_kg_ha'] = (string) (float) $plan->doza;
+            }
             $this->showForm = $otvori;
         }
     }

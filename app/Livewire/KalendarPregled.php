@@ -7,6 +7,7 @@ use App\Models\Parcela;
 use App\Models\PlaniraniRad;
 use App\Support\Kalendar;
 use App\Support\Prognoza;
+use App\Support\ProvjeraSzb;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
@@ -31,7 +32,7 @@ class KalendarPregled extends Component
     public array $plan = [];
 
     protected array $validationAttributes = [
-        'plan.datum' => 'datum', 'plan.vrsta' => 'vrsta posla', 'plan.kultura_id' => 'kultura', 'plan.opis' => 'opis', 'plan.napomena' => 'napomena',
+        'plan.datum' => 'datum', 'plan.vrsta' => 'vrsta posla', 'plan.kultura_id' => 'kultura', 'plan.opis' => 'opis', 'plan.doza' => 'doza', 'plan.napomena' => 'napomena',
     ];
 
     public function mount(): void
@@ -46,7 +47,7 @@ class KalendarPregled extends Component
 
     private function prazanPlan(?string $datum = null): array
     {
-        return ['datum' => $datum ?: ($this->dan ?: now()->format('Y-m-d')), 'vrsta' => 'prskanje', 'kultura_id' => '', 'opis' => '', 'napomena' => ''];
+        return ['datum' => $datum ?: ($this->dan ?: now()->format('Y-m-d')), 'vrsta' => 'prskanje', 'kultura_id' => '', 'opis' => '', 'doza' => '', 'napomena' => ''];
     }
 
     private function prvi(): Carbon
@@ -101,7 +102,7 @@ class KalendarPregled extends Component
     {
         $p = PlaniraniRad::where('user_id', auth()->id())->otvoreni()->findOrFail($id);
         $this->planEditId = $p->id;
-        $this->plan = ['datum' => $p->datum->format('Y-m-d'), 'vrsta' => $p->vrsta, 'kultura_id' => $p->kultura_id ?? '', 'opis' => $p->opis ?? '', 'napomena' => $p->napomena ?? ''];
+        $this->plan = ['datum' => $p->datum->format('Y-m-d'), 'vrsta' => $p->vrsta, 'kultura_id' => $p->kultura_id ?? '', 'opis' => $p->opis ?? '', 'doza' => $p->doza !== null ? (string) (float) $p->doza : '', 'napomena' => $p->napomena ?? ''];
         $this->showPlan = true;
         $this->resetErrorBag();
     }
@@ -122,6 +123,7 @@ class KalendarPregled extends Component
             'plan.kultura_id' => [in_array($this->plan['vrsta'] ?? '', ['prskanje', 'gnojidba', 'berba'], true) ? 'required' : 'nullable',
                 Rule::exists('kulture', 'id')->where('user_id', $uid)],
             'plan.opis' => [($this->plan['vrsta'] ?? '') === 'ostalo' ? 'required' : 'nullable', 'string', 'max:200'],
+            'plan.doza' => 'nullable|numeric|min:0|max:999999.999',
             'plan.napomena' => 'nullable|string|max:500',
         ]);
 
@@ -129,6 +131,7 @@ class KalendarPregled extends Component
             'datum' => $this->plan['datum'], 'vrsta' => $this->plan['vrsta'],
             'kultura_id' => blank($this->plan['kultura_id']) ? null : (int) $this->plan['kultura_id'],
             'opis' => blank($this->plan['opis']) ? null : trim($this->plan['opis']),
+            'doza' => blank($this->plan['doza'] ?? null) || ! isset(PlaniraniRad::JEDINICE[$this->plan['vrsta']]) ? null : $this->plan['doza'],
             'napomena' => blank($this->plan['napomena']) ? null : trim($this->plan['napomena']),
         ];
         if ($this->planEditId) {
@@ -138,6 +141,14 @@ class KalendarPregled extends Component
         }
         $this->odaberi($podaci['datum']);
         $this->odustani();
+    }
+
+    /** Provjera planiranog prskanja prema registru FIS-a: registracija za kulturu, karenca od planiranog dana, broj tretmana. */
+    public function provjeraPlana(): ?array
+    {
+        return ($this->plan['vrsta'] ?? '') === 'prskanje'
+            ? ProvjeraSzb::provjeri(auth()->user(), $this->plan['kultura_id'] ?: null, $this->plan['opis'] ?? null, $this->plan['datum'] ?? null)
+            : null;
     }
 
     public function obrisiPlan(int $id): void

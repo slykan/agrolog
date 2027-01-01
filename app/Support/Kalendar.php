@@ -137,7 +137,7 @@ class Kalendar
 
         if ($ima('plan')) {
             foreach ($naParceli(PlaniraniRad::with($sa)->where('user_id', $uid)->otvoreni()->whereBetween('datum', [$od->toDateString(), $do->toDateString()]))->get() as $p) {
-                $e = $osnova($p, 'plan', $p->naslov(), $p->napomena, $p->linkZaUnos(), $p->datum);
+                $e = $osnova($p, 'plan', $p->naslov(), collect([$p->dozaTekst(), $p->napomena])->filter()->implode(' · ') ?: null, $p->linkZaUnos(), $p->datum);
                 $e['boja'] = self::GRUPE[$p->vrsta === 'rad' ? 'rad' : ($p->vrsta === 'ostalo' ? 'plan' : $p->vrsta)][1];
                 $e['stanje'] = $p->datum->lt($danas) ? 'kasni' : 'plan';
                 $e['plan_id'] = $p->id;

@@ -100,6 +100,9 @@ class PrskanjeTable extends Component
                 $this->form['trgovacki_naziv_sredstva'] = $plan->opis;
                 $this->updatedFormTrgovackiNazivSredstva($plan->opis);
             }
+            if ($plan?->doza !== null) {
+                $this->form['kolicina_sredstva_l_ha'] = (string) (float) $plan->doza;
+            }
             $this->showForm = $otvori;
             if ($otvori && request()->boolean('ponovi') && $this->form['kultura_id']) {
                 $this->ponoviZadnje();

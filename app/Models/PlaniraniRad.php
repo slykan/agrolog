@@ -9,9 +9,9 @@ class PlaniraniRad extends Model
 {
     protected $table = 'planirani_radovi';
 
-    protected $fillable = ['user_id', 'kultura_id', 'datum', 'vrsta', 'opis', 'napomena', 'obavljeno_at', 'zapis_vrsta', 'zapis_id'];
+    protected $fillable = ['user_id', 'kultura_id', 'datum', 'vrsta', 'opis', 'doza', 'napomena', 'obavljeno_at', 'zapis_vrsta', 'zapis_id'];
 
-    protected $casts = ['datum' => 'date', 'obavljeno_at' => 'datetime'];
+    protected $casts = ['datum' => 'date', 'obavljeno_at' => 'datetime', 'doza' => 'decimal:3'];
 
     public const VRSTE = ['prskanje' => 'Prskanje', 'gnojidba' => 'Gnojidba', 'berba' => 'Berba / žetva', 'rad' => 'Ostali rad', 'ostalo' => 'Ostalo'];
 
@@ -25,6 +25,16 @@ class PlaniraniRad extends Model
     public function naslov(): string
     {
         return trim((self::VRSTE[$this->vrsta] ?? $this->vrsta) . ($this->opis ? ': ' . $this->opis : ''));
+    }
+
+    /** Jedinica doze po vrsti posla (samo prskanje i gnojidba imaju dozu). */
+    public const JEDINICE = ['prskanje' => 'l/ha', 'gnojidba' => 'kg/ha'];
+
+    /** Doza za prikaz, npr. "1,5 l/ha"; null kad nije upisana. */
+    public function dozaTekst(): ?string
+    {
+        return $this->doza !== null && isset(self::JEDINICE[$this->vrsta])
+            ? \App\Support\Skladiste::broj($this->doza) . ' ' . self::JEDINICE[$this->vrsta] : null;
     }
 
     /** Poveznica za upis obavljenog posla s popunjenim podacima iz plana; null za "ostalo". */

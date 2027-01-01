@@ -7,6 +7,8 @@
             <div class="bg-white shadow rounded-lg p-3 sm:p-6">
                 <livewire:gorivo-unos />
                 <livewire:kalendar-pregled />
+                @include('partials.szb-sredstva-datalist')
+                @include('partials.tipovi-gnojiva-datalist')
             </div>
         </div>
     </div>

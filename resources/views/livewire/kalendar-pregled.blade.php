@@ -73,16 +73,30 @@
                     @error('plan.kultura_id')<span class="text-red-500">{{ $message }}</span>@enderror
                 </label>
                 <label class="block text-xs text-gray-600 sm:col-span-2">
-                    {{ match ($plan['vrsta']) { 'prskanje' => 'Sredstvo', 'gnojidba' => 'Gnojivo', 'rad' => 'Vrsta rada (npr. rezidba, košnja)', 'berba' => 'Opis (nije obavezno)', default => 'Što treba napraviti' } }}
-                    <input type="text" wire:model="plan.opis" maxlength="200" class="form-input mt-1 block w-full">
+                    {{ match ($plan['vrsta']) { 'prskanje' => 'Sredstvo (iz registra FIS-a)', 'gnojidba' => 'Gnojivo', 'rad' => 'Vrsta rada (npr. rezidba, košnja)', 'berba' => 'Opis (nije obavezno)', default => 'Što treba napraviti' } }}
+                    <input type="text" wire:model.live.blur="plan.opis" maxlength="200" class="form-input mt-1 block w-full" wire:key="plan-opis-{{ $plan['vrsta'] }}"
+                           @if($plan['vrsta'] === 'prskanje') data-prijedlozi="szb-sredstva" autocomplete="off" placeholder="počnite tipkati, npr. Roundup"
+                           @elseif($plan['vrsta'] === 'gnojidba') data-prijedlozi="tipovi-gnojiva" autocomplete="off" placeholder="npr. KAN 27% N" @endif>
                     @error('plan.opis')<span class="text-red-500">{{ $message }}</span>@enderror
+                    @if($plan['vrsta'] === 'prskanje' && filled($plan['opis']) && ! \App\Models\SzbSredstvo::poNazivu($plan['opis']) && \App\Models\SzbSredstvo::exists())
+                        <span class="mt-1 block text-amber-700">Sredstvo nije pronađeno u registru FIS-a — provjerite naziv s etikete.</span>
+                    @endif
+                    @if($plan['vrsta'] === 'prskanje')
+                        @include('partials.provjera-szb', ['provjera' => $this->provjeraPlana()])
+                    @endif
                 </label>
+                @if(isset(\App\Models\PlaniraniRad::JEDINICE[$plan['vrsta']]))
+                    <label class="block text-xs text-gray-600">Doza ({{ \App\Models\PlaniraniRad::JEDINICE[$plan['vrsta']] }}, nije obavezno)
+                        <input type="number" step="any" min="0" inputmode="decimal" wire:model="plan.doza" class="form-input mt-1 block w-full">
+                        @error('plan.doza')<span class="text-red-500">{{ $message }}</span>@enderror
+                    </label>
+                @endif
                 <label class="block text-xs text-gray-600 sm:col-span-2">Napomena
                     <input type="text" wire:model="plan.napomena" maxlength="500" class="form-input mt-1 block w-full">
                     @error('plan.napomena')<span class="text-red-500">{{ $message }}</span>@enderror
                 </label>
             </div>
-            <p class="mt-3 text-xs text-gray-500">Plan nije zapis u evidenciji. Kad posao obavite, kliknite „Odrađeno” i upišite ga, a plan se zatvara sam.</p>
+            <p class="mt-3 text-xs text-gray-500">Plan nije zapis u evidenciji. Kad posao obavite, kliknite „Odrađeno, upiši”: potvrdite, pa se otvori forma s podacima iz plana (kultura, sredstvo, doza). Podatke provjerite i ispravite; zapis nastaje i plan se zatvara tek kad kliknete Spremi.</p>
             <div class="mt-3 flex flex-wrap gap-2">
                 <button type="button" wire:click="spremiPlan" class="btn-primary">Spremi</button>
                 <button type="button" wire:click="odustani" class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Odustani</button>
@@ -231,7 +245,7 @@
                                 @if($e['detalj'])<p class="text-xs text-gray-500">{{ $e['detalj'] }}</p>@endif
                                 <div class="mt-1 flex flex-wrap gap-3 text-xs">
                                     @if($e['plan_id'])
-                                        <button type="button" wire:click="obavljeno({{ $e['plan_id'] }})" class="font-medium text-green-700 underline">{{ $e['link'] ? 'Odrađeno, upiši' : 'Odrađeno' }}</button>
+                                        <button type="button" wire:click="obavljeno({{ $e['plan_id'] }})" wire:confirm="{{ $e['link'] ? 'Jeste li obavili ovaj posao? Otvorit će se forma za upis s podacima iz plana; ništa se ne sprema dok ne kliknete Spremi.' : 'Jeste li obavili ovaj posao? Plan će se označiti obavljenim.' }}" class="font-medium text-green-700 underline">{{ $e['link'] ? 'Odrađeno, upiši' : 'Odrađeno' }}</button>
                                         <button type="button" wire:click="urediPlan({{ $e['plan_id'] }})" class="text-gray-600 underline">Uredi</button>
                                     @elseif($e['link'])
                                         <a href="{{ $e['link'] }}" class="text-green-700 underline">{{ $e['grupa'] === 'preporuka' ? 'Otvori preporuku' : 'Otvori' }}</a>
