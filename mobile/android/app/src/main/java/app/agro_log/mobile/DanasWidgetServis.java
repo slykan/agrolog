@@ -74,7 +74,7 @@ public final class DanasWidgetServis extends RemoteViewsService {
             boolean jeKarenca = karenca.get(i);
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_danas_red);
             v.setInt(R.id.red, "setBackgroundResource", svijetla ? R.drawable.widget_red_svijetli : R.drawable.widget_red_tamni);
-            v.setInt(R.id.red_crta, "setBackgroundResource", DanasWidget.crta(r.optString("boja")));
+            v.setInt(R.id.red_crta, "setColorFilter", DanasWidget.kategorija(r, svijetla));
             v.setTextViewText(R.id.red_naslov, r.optString("naslov"));
             v.setTextColor(R.id.red_naslov, svijetla ? Color.parseColor("#1F2A24") : Color.WHITE);
             String opis = jeKarenca ? "do " + r.optString("do") : r.optString("opis");

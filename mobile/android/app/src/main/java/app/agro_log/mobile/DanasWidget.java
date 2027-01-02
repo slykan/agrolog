@@ -221,6 +221,20 @@ public class DanasWidget extends AppWidgetProvider {
         return "crveno".equals(boja) ? R.drawable.widget_crta_crvena : "zuto".equals(boja) ? R.drawable.widget_crta_zuta : R.drawable.widget_crta_zelena;
     }
 
+    /** Boja crte = boja vrste rada iz kalendara (polje "kategorija"), na tamnoj pozadini posvijetljena 35 %; bez polja (stari server) boja stanja. */
+    static int kategorija(org.json.JSONObject r, boolean svijetla) {
+        int b;
+        try { b = Color.parseColor(r.optString("kategorija")); } catch (Exception e) { return boja(r.optString("boja"), svijetla); }
+        return posvijetli(b, svijetla);
+    }
+
+    /** Boja vrste rada na tamnoj pozadini widgeta posvijetljena 35 % da se vidi; na svijetloj ista kao u aplikaciji. */
+    static int posvijetli(int b, boolean svijetla) {
+        if (svijetla) return b;
+        int cr = Color.red(b), cg = Color.green(b), cb = Color.blue(b);
+        return Color.rgb(cr + (255 - cr) * 35 / 100, cg + (255 - cg) * 35 / 100, cb + (255 - cb) * 35 / 100);
+    }
+
     static int boja(String boja, boolean svijetla) {
         if ("crveno".equals(boja)) return Color.parseColor(svijetla ? "#B91C1C" : "#FCA5A5");
         if ("zuto".equals(boja)) return Color.parseColor(svijetla ? "#B45309" : "#FCD34D");

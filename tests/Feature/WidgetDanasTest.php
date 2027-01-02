@@ -32,6 +32,7 @@ class WidgetDanasTest extends TestCase
 
         $this->assertSame(['kasni 2 d', 'danas'], array_column(array_slice($r->json('radovi'), 0, 2), 'oznaka'));
         $this->assertSame(['crveno', 'zuto', 'zeleno', 'zeleno'], array_column($r->json('radovi'), 'boja'));
+        $this->assertSame(['#008300', '#2a78d6', '#334155', '#b45309'], array_column($r->json('radovi'), 'kategorija'));
         $this->assertStringContainsString('/gnojidba?plan=', $r->json('radovi.0.url'));
         $this->assertStringEndsWith('/kalendar', $r->json('radovi.2.url'));
     }

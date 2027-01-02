@@ -6,8 +6,8 @@
         android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingStart="8dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp"
         android:background="@drawable/widget_red_svijetli">
-        <TextView android:id="@+id/red_crta" android:layout_width="4dp" android:layout_height="28dp"
-            android:background="@drawable/widget_crta_zelena" />
+        <ImageView android:id="@+id/red_crta" android:layout_width="4dp" android:layout_height="28dp"
+            android:scaleType="fitXY" android:src="@drawable/widget_crta_bijela" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:orientation="vertical" android:layout_marginStart="9dp">
             <TextView android:id="@+id/red_naslov" android:layout_width="match_parent" android:layout_height="wrap_content"

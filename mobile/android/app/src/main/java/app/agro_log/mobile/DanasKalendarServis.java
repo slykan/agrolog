@@ -116,7 +116,7 @@ public final class DanasKalendarServis extends RemoteViewsService {
             for (int t = 0; t < TOCKE.length; t++) {
                 JSONObject e = t < n ? dog.optJSONObject(t) : null;
                 r.setViewVisibility(TOCKE[t], e == null ? View.GONE : View.VISIBLE);
-                if (e != null) r.setTextColor(TOCKE[t], boja(e.optString("boja")));
+                if (e != null) r.setTextColor(TOCKE[t], DanasWidget.posvijetli(boja(e.optString("boja")), svijetla));
             }
             for (int t = 0; t < n; t++) { JSONObject e = dog.optJSONObject(t); if (e != null && e.optBoolean("kasni")) kasni = true; }
             r.setViewVisibility(R.id.d_vise, n > TOCKE.length ? View.VISIBLE : View.GONE);

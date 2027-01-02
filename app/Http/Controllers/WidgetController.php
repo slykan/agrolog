@@ -45,6 +45,8 @@ class WidgetController extends Controller
                     ->filter()->implode(' · '),
                 'oznaka' => $oznaka,
                 'boja' => $boja,
+                // boja crte lijevo = boja vrste rada kao u kalendaru aplikacije ('boja' je stanje roka)
+                'kategorija' => \App\Support\Kalendar::GRUPE[isset(\App\Support\Kalendar::GRUPE[$p->vrsta]) ? $p->vrsta : 'plan'][1],
                 'url' => $p->linkZaUnos() ?? route('kalendar'),
             ];
         })->values();
@@ -58,6 +60,7 @@ class WidgetController extends Controller
                     'naslov' => $k['kultura']->naziv . ($k['kultura']->parcela ? ' – ' . self::parcela($k['kultura']->parcela) : ''),
                     'oznaka' => $dana <= 1 ? 'smije od sutra' : 'još ' . $dana . ' dana',
                     'boja' => $dana <= 1 ? 'zeleno' : 'zuto',
+                    'kategorija' => \App\Support\Kalendar::GRUPE['karenca'][1],
                     'do' => $k['do']->format('d.m.Y.'),
                 ];
             })->values();
